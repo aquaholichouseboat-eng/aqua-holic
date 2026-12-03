@@ -15,6 +15,7 @@ import foodCourse from './objects/foodCourse';
 import houseboatFaq from './objects/houseboatFaq';
 import videoItem from './objects/videoItem';
 import optionalActivityItem from './objects/optionalActivityItem';
+import facilityItem from './objects/facilityItem';
 
 export const schemaTypes = [
   // Documents
@@ -32,6 +33,7 @@ export const schemaTypes = [
   cruisePackage,
   routeStop,
   foodCourse,
+  facilityItem,
   houseboatFaq,
   videoItem,
   optionalActivityItem,

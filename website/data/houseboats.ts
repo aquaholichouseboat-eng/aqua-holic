@@ -11,6 +11,8 @@ export interface CruisePackageConfig {
   duration?: string;
   price?: number | null;
   priceUnit?: string;
+  acType?: string;
+  maxGuests?: number | null;
   extraGuestCharge?: number | null;
   includedMeals?: string[];
   facilities?: string[];
@@ -31,6 +33,7 @@ export interface RouteStopItem {
 
 export interface FoodCourseItem {
   _key?: string;
+  orderNumber?: number | null;
   mealType: 'welcomeDrink' | 'lunch' | 'eveningSnacks' | 'dinner' | 'breakfast';
   title?: string;
   timing?: string;
@@ -93,6 +96,13 @@ export interface HouseboatPolicies {
   bookingInstructions?: string;
 }
 
+export interface FacilityItem {
+  _key?: string;
+  title: string;
+  description?: string;
+  icon?: string;
+}
+
 export interface HouseboatFaqItem {
   _key?: string;
   question: string;
@@ -110,8 +120,10 @@ export interface Houseboat {
   reviews?: number | null;
   stay: string;
   capacity: string;
+  minGuests?: number | null;
   maxGuests?: number | null;
   baseGuests?: number | null;
+  bedroomType?: string | null;
   bedrooms: number;
   bathrooms?: number | null;
   price: number;
@@ -128,6 +140,7 @@ export interface Houseboat {
   chips: string[];
   amenities?: string[] | null;
   inclusions: string[];
+  facilitiesDetailed?: FacilityItem[] | null;
   highlights: string[];
   menu: string[];
   acDetails?: {

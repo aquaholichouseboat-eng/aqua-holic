@@ -75,6 +75,19 @@ interface HouseboatDetailClientProps {
   };
 }
 
+const FACILITY_ICONS: Record<string, typeof CheckCircle2> = {
+  check: CheckCircle2,
+  bed: BedDouble,
+  utensils: UtensilsCrossed,
+  ship: Ship,
+  compass: Compass,
+  snowflake: Snowflake,
+  shield: ShieldCheck,
+  users: Users,
+  coffee: UtensilsCrossed,
+  sparkles: Sparkles,
+};
+
 const STOP_ICONS: Record<NonNullable<RouteStopItem['stopType']>, typeof Compass> = {
   boarding: Ship,
   cruise: Compass,
@@ -169,14 +182,27 @@ export default function HouseboatDetailClient({
     });
   }, [cardCheckInDate, activeCruise]);
 
-  const cardAcAlreadyIncluded = boat.acDetails?.availabilityType === 'fullTime';
+  const effectiveMaxGuests = activeCruise.maxGuests || guestLimits.max;
+  const effectiveMinGuests = guestLimits.min;
+  const cardAcAlreadyIncluded =
+    activeCruise.acType === 'Full AC' ||
+    boat.acDetails?.availabilityType === 'fullTime';
+  const cardAcNotIncluded = activeCruise.acType === 'No AC';
 
   // Reset image index, active cruise, and guest bounds cleanly if selected vessel changes
   useEffect(() => {
     setActiveImgIndex(0);
     setSelectedCruiseType(defaultCruiseType);
-    setCardGuests((prev) => Math.min(Math.max(1, prev), guestLimits.max || 2));
-  }, [boat.slug, defaultCruiseType, guestLimits.max]);
+    setCardGuests((prev) =>
+      Math.min(Math.max(effectiveMinGuests, prev), effectiveMaxGuests || 2)
+    );
+  }, [boat.slug, defaultCruiseType, effectiveMinGuests, effectiveMaxGuests]);
+
+  useEffect(() => {
+    setCardGuests((prev) =>
+      Math.min(Math.max(effectiveMinGuests, prev), effectiveMaxGuests || 2)
+    );
+  }, [effectiveMinGuests, effectiveMaxGuests]);
 
   const optionalActivities = useMemo(
     () => resolveOptionalActivities(boat, services),
@@ -601,6 +627,7 @@ export default function HouseboatDetailClient({
                             </div>
                             <span className="text-xs text-slate-500 block mt-0.5">
                               {opt.timingLabel || `${opt.checkInTime} – ${opt.checkOutTime}`}
+                              {opt.acType ? ` · ${opt.acType}` : ''}
                             </span>
                           </div>
                         </div>
@@ -622,9 +649,14 @@ export default function HouseboatDetailClient({
                 {/* 2. FULL-TIME AC ("FULL AC" Toggle Button) */}
                 <div className="col-span-2">
                   <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
-                    Full-Time AC
+                    Air Conditioning
                   </span>
-                  {cardAcAlreadyIncluded ? (
+                  {cardAcNotIncluded ? (
+                    <div className="w-full h-11 rounded-xl border border-slate-200 px-3 flex items-center justify-between bg-slate-50 text-xs sm:text-sm font-semibold text-slate-600">
+                      <span>No AC (Non-AC Cruise)</span>
+                      <Snowflake size={15} className="shrink-0 text-slate-400" />
+                    </div>
+                  ) : cardAcAlreadyIncluded ? (
                     <div className="w-full h-11 rounded-xl border border-sky-200 px-3 flex items-center justify-between bg-sky-50 text-xs sm:text-sm font-semibold text-sky-700">
                       <span>FULL AC</span>
                       <Check size={15} className="shrink-0" />
@@ -724,9 +756,11 @@ export default function HouseboatDetailClient({
                     <button
                       type="button"
                       onClick={() =>
-                        setCardGuests((prev) => Math.min(guestLimits.max, prev + 1))
+                        setCardGuests((prev) =>
+                          Math.min(effectiveMaxGuests, prev + 1)
+                        )
                       }
-                      disabled={cardGuests >= guestLimits.max}
+                      disabled={cardGuests >= effectiveMaxGuests}
                       aria-label="Increase guests"
                       className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-35 font-semibold cursor-pointer"
                     >
@@ -748,7 +782,7 @@ export default function HouseboatDetailClient({
                   </span>
                 )}
                 <span className="text-right shrink-0 font-medium text-slate-600 leading-snug">
-                  {boat.baseGuests || guestLimits.min} incl. · max {guestLimits.max}
+                  {boat.baseGuests || effectiveMinGuests} incl. · max {effectiveMaxGuests}
                 </span>
               </div>
 
@@ -976,9 +1010,16 @@ export default function HouseboatDetailClient({
                     </span>
                     <span>Bedrooms</span>
                   </div>
-                  <span className="font-semibold text-sm text-slate-800">
-                    {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
-                  </span>
+                  <div className="text-right">
+                    <span className="font-semibold text-sm text-slate-800 block">
+                      {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
+                    </span>
+                    {boat.bedroomType && (
+                      <span className="text-[11px] text-slate-500 block">
+                        {boat.bedroomType}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="py-3 last:pb-1 flex items-center justify-between gap-3">
@@ -986,10 +1027,14 @@ export default function HouseboatDetailClient({
                     <span className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-sky-600 flex items-center justify-center shrink-0">
                       <Users size={16} />
                     </span>
-                    <span>Max Capacity</span>
+                    <span>Guest Capacity</span>
                   </div>
                   <span className="font-semibold text-sm text-slate-800">
-                    {boat.maxGuests ? `Up to ${boat.maxGuests} Guests` : boat.capacity}
+                    {boat.minGuests && effectiveMaxGuests
+                      ? `${boat.minGuests}–${effectiveMaxGuests} Guests`
+                      : effectiveMaxGuests
+                        ? `Up to ${effectiveMaxGuests} Guests`
+                        : boat.capacity}
                   </span>
                 </div>
 
@@ -1007,16 +1052,16 @@ export default function HouseboatDetailClient({
                   </div>
                 )}
 
-                {boat.acDetails?.timingText && (
+                {(activeCruise.acType || boat.acDetails?.timingText) && (
                   <div className="py-3 last:pb-1 flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5 text-slate-600 text-xs sm:text-sm shrink-0">
                       <span className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-sky-600 flex items-center justify-center shrink-0">
                         <Snowflake size={16} />
                       </span>
-                      <span>AC Schedule</span>
+                      <span>Air Conditioning</span>
                     </div>
                     <span className="font-semibold text-xs sm:text-sm text-slate-800 text-right leading-snug">
-                      {boat.acDetails.timingText}
+                      {activeCruise.acType || boat.acDetails?.timingText}
                     </span>
                   </div>
                 )}
@@ -1225,7 +1270,7 @@ export default function HouseboatDetailClient({
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span className="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-100 w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
-                              {String(idx + 1).padStart(2, '0')}
+                              {String(course.orderNumber ?? idx + 1).padStart(2, '0')}
                             </span>
                             <h3 className="font-semibold text-base text-slate-800 truncate">
                               {course.title}
@@ -1296,40 +1341,96 @@ export default function HouseboatDetailClient({
         )}
 
         {/* SECTION G: FACILITIES & IMPORTANT INFORMATION (only rendered when items or policies exist in Sanity) */}
-        {(boat.inclusions.length > 0 ||
+        {((boat.facilitiesDetailed && boat.facilitiesDetailed.length > 0) ||
+          activeCruise.facilities.length > 0 ||
+          boat.inclusions.length > 0 ||
           (boat.amenities && boat.amenities.length > 0) ||
           policyEntries.length > 0) && (
           <section
             id="facilities-policies"
             className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10 space-y-6"
           >
-            {(boat.inclusions.length > 0 || (boat.amenities && boat.amenities.length > 0)) && (
+            {((boat.facilitiesDetailed && boat.facilitiesDetailed.length > 0) ||
+              activeCruise.facilities.length > 0 ||
+              boat.inclusions.length > 0 ||
+              (boat.amenities && boat.amenities.length > 0)) && (
               <div>
                 <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2] mb-5">
                   Facilities & Important Information
                 </h2>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {Array.from(
-                    new Set([...(boat.inclusions || []), ...(boat.amenities || [])])
-                  ).map((item, idx) => (
-                    <div
-                      key={`${item}-${idx}`}
-                      className="flex items-center gap-3 text-xs sm:text-sm text-slate-700 font-medium bg-white hover:bg-sky-50/35 px-4 py-3.5 rounded-2xl border border-slate-200/80 hover:border-sky-200 transition-colors"
-                    >
-                      <span className="w-7 h-7 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-                        <CheckCircle2 size={15} />
-                      </span>
-                      <span className="leading-snug">{item}</span>
+                {boat.facilitiesDetailed && boat.facilitiesDetailed.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+                    {boat.facilitiesDetailed.map((fac, idx) => {
+                      const Icon = FACILITY_ICONS[fac.icon || 'check'] || CheckCircle2;
+                      return (
+                        <div
+                          key={fac._key || `${fac.title}-${idx}`}
+                          className="flex items-start gap-3 text-xs sm:text-sm text-slate-700 bg-white hover:bg-sky-50/35 px-4 py-3.5 rounded-2xl border border-slate-200/80 hover:border-sky-200 transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <Icon size={15} />
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-medium text-slate-800 leading-snug block">
+                              {fac.title}
+                            </span>
+                            {fac.description && (
+                              <span className="text-xs text-slate-500 leading-relaxed block mt-0.5">
+                                {fac.description}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {(() => {
+                  const detailedTitles = new Set(
+                    (boat.facilitiesDetailed || []).map((f) => f.title.trim().toLowerCase())
+                  );
+                  const mergedStrings = Array.from(
+                    new Set([
+                      ...(activeCruise.facilities || []),
+                      ...(boat.inclusions || []),
+                      ...(boat.amenities || []),
+                    ])
+                  ).filter((item) => !detailedTitles.has(item.trim().toLowerCase()));
+
+                  if (mergedStrings.length === 0) return null;
+                  return (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {mergedStrings.map((item, idx) => (
+                        <div
+                          key={`${item}-${idx}`}
+                          className="flex items-center gap-3 text-xs sm:text-sm text-slate-700 font-medium bg-white hover:bg-sky-50/35 px-4 py-3.5 rounded-2xl border border-slate-200/80 hover:border-sky-200 transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                            <CheckCircle2 size={15} />
+                          </span>
+                          <span className="leading-snug">{item}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  );
+                })()}
               </div>
             )}
 
             {/* Verified Sanity Policies (strictly shown only if configured in Sanity) */}
             {policyEntries.length > 0 && (
-              <div className={boat.inclusions.length > 0 || (boat.amenities && boat.amenities.length > 0) ? 'pt-6 border-t border-slate-100' : ''}>
+              <div
+                className={
+                  (boat.facilitiesDetailed && boat.facilitiesDetailed.length > 0) ||
+                  activeCruise.facilities.length > 0 ||
+                  boat.inclusions.length > 0 ||
+                  (boat.amenities && boat.amenities.length > 0)
+                    ? 'pt-6 border-t border-slate-100'
+                    : ''
+                }
+              >
                 <div className="flex items-center gap-2 mb-4">
                   <ShieldCheck size={18} className="text-sky-600" />
                   <h3 className="text-base sm:text-lg font-semibold text-slate-800">

@@ -43,13 +43,13 @@ export default defineType({
     }),
     defineField({
       name: 'checkInTime',
-      title: 'Check-in / Boarding Time',
+      title: 'Start Time (Check-in / Boarding)',
       type: 'string',
       description: 'e.g. 12:00 PM (Overnight) or 11:00 AM (Day Cruise)',
     }),
     defineField({
       name: 'checkOutTime',
-      title: 'Check-out / Return Time',
+      title: 'End Time (Check-out / Return)',
       type: 'string',
       description: 'e.g. 9:00 AM Next Day or 5:00 PM',
     }),
@@ -61,7 +61,7 @@ export default defineType({
     }),
     defineField({
       name: 'price',
-      title: 'Package Price in INR (₹)',
+      title: 'Price (₹)',
       type: 'number',
       description: 'Leave blank to show "Price on Request" for this cruise option.',
       validation: (Rule) => Rule.min(0),
@@ -70,7 +70,28 @@ export default defineType({
       name: 'priceUnit',
       title: 'Price Unit',
       type: 'string',
-      description: 'e.g. / night, / cruise, / stay, / person',
+      description: 'e.g. / cruise, / night, / stay, / person',
+    }),
+    defineField({
+      name: 'acType',
+      title: 'AC Type',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Full AC', value: 'Full AC' },
+          { title: 'Bedroom AC', value: 'Bedroom AC' },
+          { title: 'No AC', value: 'No AC' },
+        ],
+        layout: 'radio',
+      },
+      description: 'Select the air-conditioning level included in this cruise package.',
+    }),
+    defineField({
+      name: 'maxGuests',
+      title: 'Maximum Guest Capacity',
+      type: 'number',
+      validation: (Rule) => Rule.min(1),
+      description: 'Maximum guests allowed for this cruise option (optional override).',
     }),
     defineField({
       name: 'extraGuestCharge',

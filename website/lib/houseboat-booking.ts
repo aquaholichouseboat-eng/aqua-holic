@@ -19,6 +19,8 @@ export interface ResolvedCruiseOption {
   isPopular?: boolean;
   price: number | null;
   priceUnit: string;
+  acType?: string;
+  maxGuests?: number | null;
   extraGuestCharge: number | null;
   includedMeals: string[];
   facilities: string[];
@@ -41,6 +43,7 @@ export interface ResolvedActivityOption {
 
 export interface ResolvedFoodCourse {
   key: string;
+  orderNumber?: number | null;
   mealType: 'welcomeDrink' | 'lunch' | 'eveningSnacks' | 'dinner' | 'breakfast';
   title: string;
   timing?: string;
@@ -199,6 +202,11 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
           isPopular: type === 'overnight',
           price: typeof pkg.price === 'number' && pkg.price > 0 ? pkg.price : fallbackPrice,
           priceUnit: pkg.priceUnit || (type === 'dayCruise' ? '/ cruise' : '/ night'),
+          acType: pkg.acType || undefined,
+          maxGuests:
+            typeof pkg.maxGuests === 'number' && pkg.maxGuests > 0
+              ? pkg.maxGuests
+              : null,
           extraGuestCharge:
             typeof pkg.extraGuestCharge === 'number' && pkg.extraGuestCharge > 0
               ? pkg.extraGuestCharge
@@ -238,7 +246,10 @@ export function parseMaxGuests(boat: Houseboat): {
 
   if (typeof boat.maxGuests === 'number' && boat.maxGuests > 0) {
     return {
-      min: 1,
+      min:
+        typeof boat.minGuests === 'number' && boat.minGuests > 0
+          ? boat.minGuests
+          : 1,
       max: boat.maxGuests,
       isPerSeat,
     };
@@ -339,8 +350,15 @@ export function resolveFoodMenuForCruise(
       return allowedMealTypes.includes(course.mealType);
     });
 
-    return filtered.map((course, idx) => ({
+    const sorted = [...filtered].sort((a, b) => {
+      const aNum = typeof a.orderNumber === 'number' ? a.orderNumber : Number.MAX_SAFE_INTEGER;
+      const bNum = typeof b.orderNumber === 'number' ? b.orderNumber : Number.MAX_SAFE_INTEGER;
+      return aNum - bNum;
+    });
+
+    return sorted.map((course, idx) => ({
       key: course._key || `${course.mealType}-${idx}`,
+      orderNumber: typeof course.orderNumber === 'number' ? course.orderNumber : null,
       mealType: course.mealType,
       title: course.title || MEAL_TYPE_TITLES[course.mealType] || 'Course',
       timing: course.timing,
