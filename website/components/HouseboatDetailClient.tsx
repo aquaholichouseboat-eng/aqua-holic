@@ -128,7 +128,6 @@ export default function HouseboatDetailClient({
   const [todayStr, setTodayStr] = useState<string>('');
   const [cardCheckInDate, setCardCheckInDate] = useState<string>('');
   const [cardCheckOutDate, setCardCheckOutDate] = useState<string>('');
-  const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
   const [cardGuests, setCardGuests] = useState<number>(() =>
     Math.min(2, guestLimits.max || 2)
   );
@@ -573,14 +572,14 @@ export default function HouseboatDetailClient({
                   </select>
                 </div>
 
-                {/* 2. FULL-TIME AC (Add or Not Toggle) */}
+                {/* 2. FULL-TIME AC ("FULL AC" Toggle Button) */}
                 <div>
                   <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
                     Full-Time AC
                   </span>
                   {cardAcAlreadyIncluded ? (
                     <div className="w-full h-11 rounded-xl border border-emerald-200 px-3 flex items-center justify-between bg-emerald-50 text-xs sm:text-sm font-semibold text-[#0f8a4b]">
-                      <span>Included</span>
+                      <span>FULL AC</span>
                       <Check size={15} className="shrink-0" />
                     </div>
                   ) : (
@@ -595,8 +594,12 @@ export default function HouseboatDetailClient({
                           : 'bg-white border-slate-200 hover:border-slate-300'
                       }`}
                     >
-                      <span className="text-sm font-medium text-slate-900">
-                        {cardFullTimeAc ? 'Added' : 'Add'}
+                      <span
+                        className={`text-xs sm:text-sm font-semibold ${
+                          cardFullTimeAc ? 'text-[#0f8a4b]' : 'text-slate-900'
+                        }`}
+                      >
+                        FULL AC
                       </span>
                       <span
                         className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center ${
@@ -613,27 +616,44 @@ export default function HouseboatDetailClient({
                   )}
                 </div>
 
-                {/* 3. CHECK-IN DATE & TIME ONLY */}
+                {/* 3. CHECK-IN DATE (One-click direct native calendar selector) */}
                 <div>
-                  <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
+                  <label
+                    htmlFor="widget-checkin-date"
+                    className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block"
+                  >
                     {activeCruise.cruiseType === 'dayCruise'
                       ? 'Cruise Date'
                       : 'Check-in Date'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDatePickerOpen((prev) => !prev)}
-                    className={`w-full h-11 rounded-xl border px-3 flex items-center justify-between gap-2 bg-white hover:border-slate-300 transition-colors cursor-pointer text-left ${
-                      datePickerOpen ? 'border-[#0f8a4b]' : 'border-slate-200'
-                    }`}
-                  >
-                    <span className="text-xs sm:text-sm font-medium text-slate-800 truncate">
+                  </label>
+                  <div className="relative w-full h-11 rounded-xl border border-slate-200 hover:border-[#0f8a4b] focus-within:border-[#0f8a4b] px-3 flex items-center justify-between gap-2 bg-white transition-colors">
+                    <span className="text-xs sm:text-sm font-medium text-slate-800 truncate pointer-events-none">
                       {cardCheckInDate
                         ? `${formatDisplayDate(cardCheckInDate).replace(/\s\d{4}$/, '')} · ${activeCruise.checkInTime}`
                         : `Select date · ${activeCruise.checkInTime}`}
                     </span>
-                    <Calendar size={15} className="text-slate-500 shrink-0" />
-                  </button>
+                    <Calendar size={15} className="text-slate-500 shrink-0 pointer-events-none" />
+                    <input
+                      id="widget-checkin-date"
+                      type="date"
+                      min={todayStr}
+                      value={cardCheckInDate}
+                      onChange={(e) => setCardCheckInDate(e.target.value)}
+                      onClick={(e) => {
+                        try {
+                          (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+                        } catch {
+                          // Fallback for browsers where showPicker is unsupported
+                        }
+                      }}
+                      aria-label={
+                        activeCruise.cruiseType === 'dayCruise'
+                          ? 'Select Cruise Date'
+                          : 'Select Check-in Date'
+                      }
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
                 </div>
 
                 {/* 4. GUESTS */}
@@ -668,55 +688,6 @@ export default function HouseboatDetailClient({
                   </div>
                 </div>
               </div>
-
-              {/* Inline Check-in Date Selector Drawer */}
-              <AnimatePresence initial={false}>
-                {datePickerOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-3 p-3.5 rounded-2xl bg-[#fbfaf7] border border-slate-200/90 space-y-2.5">
-                      <div>
-                        <label
-                          htmlFor="widget-checkin-date"
-                          className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1"
-                        >
-                          {activeCruise.cruiseType === 'dayCruise'
-                            ? `Cruise Date (Boarding ${activeCruise.checkInTime})`
-                            : `Check-in Date (Check-in ${activeCruise.checkInTime})`}
-                        </label>
-                        <input
-                          id="widget-checkin-date"
-                          type="date"
-                          min={todayStr}
-                          value={cardCheckInDate}
-                          onChange={(e) => {
-                            setCardCheckInDate(e.target.value);
-                          }}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0f8a4b]"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>
-                          Check-in: <strong className="text-slate-700">{activeCruise.checkInTime}</strong> · Return:{' '}
-                          <strong className="text-slate-700">{activeCruise.checkOutTime}</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setDatePickerOpen(false)}
-                          className="font-semibold text-[#0f8a4b] hover:underline cursor-pointer"
-                        >
-                          Done
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
 
               {/* Helper Micro Row */}
               <div className="flex items-start justify-between gap-2 text-[11px] text-slate-500 mt-3.5 pb-3.5 border-b border-slate-200">
@@ -1045,174 +1016,6 @@ export default function HouseboatDetailClient({
               ))}
             </div>
           )}
-        </section>
-
-        {/* SECTION C: CRUISE TYPE SELECTION */}
-        <section id="cruise-types" className="mb-10">
-          <div className="mb-5">
-            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a]">
-              Select Your Cruise Experience
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-1">
-              Choose a cruise option below to update schedules, included meals, and booking details dynamically.
-            </p>
-          </div>
-
-          <div
-            className={`grid grid-cols-1 ${
-              cruiseOptions.length === 1
-                ? 'md:grid-cols-1 max-w-2xl'
-                : cruiseOptions.length === 2
-                  ? 'md:grid-cols-2'
-                  : 'md:grid-cols-3'
-            } gap-5`}
-          >
-            {cruiseOptions.map((option) => {
-              const isSelected = activeCruise.cruiseType === option.cruiseType;
-              return (
-                <div
-                  key={option.cruiseType}
-                  onClick={() => setSelectedCruiseType(option.cruiseType)}
-                  className={`rounded-3xl p-5 sm:p-6 border transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'bg-emerald-50/55 text-slate-900 border-[#0f8a4b] ring-2 ring-[#0f8a4b]/15 shadow-sm'
-                      : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300 shadow-xs'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2 mb-3">
-                      <div>
-                        <span
-                          className={`inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 ${
-                            isSelected
-                              ? 'bg-[#0f8a4b] text-white'
-                              : option.availabilityStatus === 'onRequest'
-                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : 'bg-emerald-50 text-[#0f8a4b] border border-emerald-200'
-                          }`}
-                        >
-                          {isSelected
-                            ? 'Selected Option'
-                            : option.availabilityStatus === 'onRequest'
-                              ? 'Availability on Request'
-                              : 'Available Option'}
-                        </span>
-                        <h3 className="font-playfair text-xl font-bold text-slate-900">
-                          {option.title}
-                        </h3>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        {option.price ? (
-                          <>
-                            <span className="text-lg sm:text-xl font-bold block text-slate-900">
-                              ₹{option.price.toLocaleString('en-IN')}
-                            </span>
-                            <span className="text-[11px] text-slate-500">
-                              {option.priceUnit}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                            Price on Request
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <p className="text-xs sm:text-sm leading-relaxed mb-4 text-slate-600">
-                      {option.description}
-                    </p>
-
-                    {/* Timings Grid */}
-                    <div
-                      className={`grid grid-cols-3 gap-2 p-3 rounded-2xl text-xs mb-4 ${
-                        isSelected
-                          ? 'bg-white border border-emerald-200/80'
-                          : 'bg-[#fbfaf7] border border-slate-200/80'
-                      }`}
-                    >
-                      <div>
-                        <span className="text-[10px] block text-slate-400">
-                          {option.cruiseType === 'dayCruise' ? 'Boarding' : 'Check-in'}
-                        </span>
-                        <span className="font-semibold text-slate-900">{option.checkInTime}</span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] block text-slate-400">
-                          {option.cruiseType === 'dayCruise' ? 'Return' : 'Check-out'}
-                        </span>
-                        <span className="font-semibold text-slate-900">{option.checkOutTime}</span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] block text-slate-400">Duration</span>
-                        <span className="font-semibold text-slate-900">{option.duration}</span>
-                      </div>
-                    </div>
-
-                    {/* Included Meals */}
-                    {option.includedMeals.length > 0 && (
-                      <div className="mb-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 text-slate-500">
-                          Included Meals
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {option.includedMeals.map((meal) => (
-                            <span
-                              key={meal}
-                              className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${
-                                isSelected
-                                  ? 'bg-white text-slate-800 border border-emerald-200'
-                                  : 'bg-slate-100 text-slate-700'
-                              }`}
-                            >
-                              {meal}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Available Facilities */}
-                    {option.facilities.length > 0 && (
-                      <div className="space-y-1.5 mb-5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                          Key Facilities
-                        </p>
-                        {option.facilities.slice(0, 3).map((fac) => (
-                          <div
-                            key={fac}
-                            className="flex items-start gap-2 text-xs text-slate-600"
-                          >
-                            <CheckCircle2
-                              size={14}
-                              className="shrink-0 mt-0.5 text-[#0f8a4b]"
-                            />
-                            <span>{fac}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openBookingForCruise(option.cruiseType, 4);
-                    }}
-                    className={`w-full py-2.5 rounded-full font-semibold text-xs sm:text-sm transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#0f8a4b] hover:bg-[#0c723e] text-white'
-                        : 'bg-slate-900 hover:bg-slate-800 text-white'
-                    }`}
-                  >
-                    Enquire for {option.label}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
         </section>
 
         {/* SECTION D: CRUISE ROUTE & SCHEDULE TIMELINE */}
