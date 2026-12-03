@@ -476,6 +476,7 @@ export interface EstimateCalculationInput {
   cruise: ResolvedCruiseOption;
   nights: number;
   totalGuests: number;
+  baseGuests?: number | null;
   fullTimeAcRequested: boolean;
   fullTimeAcCharge?: number | null;
   selectedActivities: ResolvedActivityOption[];
@@ -495,8 +496,15 @@ export interface EstimateCalculationResult {
 export function calculateBookingEstimate(
   input: EstimateCalculationInput
 ): EstimateCalculationResult {
-  const { cruise, nights, totalGuests, fullTimeAcRequested, fullTimeAcCharge, selectedActivities } =
-    input;
+  const {
+    cruise,
+    nights,
+    totalGuests,
+    baseGuests,
+    fullTimeAcRequested,
+    fullTimeAcCharge,
+    selectedActivities,
+  } = input;
 
   if (cruise.price === null || cruise.price <= 0) {
     return {
@@ -529,6 +537,24 @@ export function calculateBookingEstimate(
       amountText: `₹${baseSubtotal.toLocaleString('en-IN')}`,
     },
   ];
+
+  let extraGuestTotal = 0;
+  if (
+    !isPerPerson &&
+    typeof baseGuests === 'number' &&
+    baseGuests > 0 &&
+    totalGuests > baseGuests &&
+    typeof cruise.extraGuestCharge === 'number' &&
+    cruise.extraGuestCharge > 0
+  ) {
+    const extraCount = totalGuests - baseGuests;
+    const stays = cruise.cruiseType === 'overnight' ? Math.max(1, nights) : 1;
+    extraGuestTotal = extraCount * cruise.extraGuestCharge * stays;
+    breakdown.push({
+      label: `Extra Guests (${extraCount} × ${stays} ${stays > 1 ? 'nights' : 'stay'})`,
+      amountText: `₹${extraGuestTotal.toLocaleString('en-IN')}`,
+    });
+  }
 
   let acUpgradeTotal = 0;
   if (fullTimeAcRequested && typeof fullTimeAcCharge === 'number' && fullTimeAcCharge > 0) {
@@ -567,7 +593,7 @@ export function calculateBookingEstimate(
     }
   });
 
-  const totalEstimate = baseSubtotal + acUpgradeTotal + activitiesTotal;
+  const totalEstimate = baseSubtotal + extraGuestTotal + acUpgradeTotal + activitiesTotal;
 
   return {
     hasEstimate: true,

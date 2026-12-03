@@ -51,6 +51,14 @@ export interface HouseboatBookingModalProps {
   onToggleActivity: (id: string) => void;
   initialFoodPreference?: 'Vegetarian' | 'Non-Vegetarian' | 'Mixed (Veg & Non-Veg)';
   whatsappNumber?: string | null;
+  syncedCheckInDate?: string;
+  syncedCheckOutDate?: string;
+  syncedGuestsCount?: number;
+  syncedFullTimeAc?: boolean;
+  initialStep?: number;
+  onSyncCheckInDate?: (date: string) => void;
+  onSyncCheckOutDate?: (date: string) => void;
+  onSyncFullTimeAc?: (val: boolean) => void;
 }
 
 const STEPS = [
@@ -90,16 +98,24 @@ export default function HouseboatBookingModal({
   onToggleActivity,
   initialFoodPreference = 'Non-Vegetarian',
   whatsappNumber,
+  syncedCheckInDate,
+  syncedCheckOutDate,
+  syncedGuestsCount,
+  syncedFullTimeAc,
+  initialStep = 1,
+  onSyncCheckInDate,
+  onSyncCheckOutDate,
+  onSyncFullTimeAc,
 }: HouseboatBookingModalProps) {
-  const [step, setStep] = useState<number>(1);
+  const [step, setStep] = useState<number>(initialStep);
   const [todayStr, setTodayStr] = useState<string>('');
-  const [checkInDate, setCheckInDate] = useState<string>('');
-  const [checkOutDate, setCheckOutDate] = useState<string>('');
-  const [adults, setAdults] = useState<number>(2);
+  const [checkInDate, setCheckInDate] = useState<string>(syncedCheckInDate || '');
+  const [checkOutDate, setCheckOutDate] = useState<string>(syncedCheckOutDate || '');
+  const [adults, setAdults] = useState<number>(syncedGuestsCount || 2);
   const [children, setChildren] = useState<number>(0);
   const [childrenAges, setChildrenAges] = useState<string[]>([]);
   const [foodPreference, setFoodPreference] = useState<string>(initialFoodPreference);
-  const [fullTimeAc, setFullTimeAc] = useState<boolean>(false);
+  const [fullTimeAc, setFullTimeAc] = useState<boolean>(Boolean(syncedFullTimeAc));
   const [specialOccasion, setSpecialOccasion] = useState<string>('None');
   const [additionalNotes, setAdditionalNotes] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
@@ -117,6 +133,20 @@ export default function HouseboatBookingModal({
       cruiseOptions[0],
     [cruiseOptions, selectedCruiseType]
   );
+
+  // Sync parent card selections whenever modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    setStep(initialStep);
+    if (syncedCheckInDate) setCheckInDate(syncedCheckInDate);
+    if (syncedCheckOutDate) setCheckOutDate(syncedCheckOutDate);
+    if (typeof syncedFullTimeAc === 'boolean') setFullTimeAc(syncedFullTimeAc);
+    if (typeof syncedGuestsCount === 'number' && syncedGuestsCount >= 1) {
+      const safeAdults = Math.max(1, syncedGuestsCount - children);
+      setAdults(safeAdults);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialStep, syncedCheckInDate, syncedCheckOutDate, syncedGuestsCount, syncedFullTimeAc]);
 
   // Sync food preference when opened from Food section toggle
   useEffect(() => {
@@ -208,11 +238,12 @@ export default function HouseboatBookingModal({
         cruise: activeCruise,
         nights: Math.max(1, nights),
         totalGuests,
+        baseGuests: boat.baseGuests,
         fullTimeAcRequested: fullTimeAc,
         fullTimeAcCharge: boat.acDetails?.fullTimeAcCharge,
         selectedActivities,
       }),
-    [activeCruise, nights, totalGuests, fullTimeAc, boat.acDetails?.fullTimeAcCharge, selectedActivities]
+    [activeCruise, nights, totalGuests, boat.baseGuests, fullTimeAc, boat.acDetails?.fullTimeAcCharge, selectedActivities]
   );
 
   const acSupported = Boolean(
@@ -659,7 +690,9 @@ export default function HouseboatBookingModal({
                           min={todayStr}
                           value={checkInDate}
                           onChange={(e) => {
-                            setCheckInDate(e.target.value);
+                            const nextVal = e.target.value;
+                            setCheckInDate(nextVal);
+                            onSyncCheckInDate?.(nextVal);
                             setErrorMessage('');
                           }}
                           className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-sky-600"
@@ -698,6 +731,7 @@ export default function HouseboatBookingModal({
                             onChange={(e) => {
                               const nextIn = e.target.value;
                               setCheckInDate(nextIn);
+                              onSyncCheckInDate?.(nextIn);
                               setErrorMessage('');
                             }}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-sky-600"
@@ -718,7 +752,9 @@ export default function HouseboatBookingModal({
                             disabled={!activeCruise.supportsMultiNight}
                             value={checkOutDate}
                             onChange={(e) => {
-                              setCheckOutDate(e.target.value);
+                              const nextOut = e.target.value;
+                              setCheckOutDate(nextOut);
+                              onSyncCheckOutDate?.(nextOut);
                               setErrorMessage('');
                             }}
                             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-sky-600 disabled:bg-slate-100 disabled:text-slate-500"
@@ -917,7 +953,10 @@ export default function HouseboatBookingModal({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button
                           type="button"
-                          onClick={() => setFullTimeAc(false)}
+                          onClick={() => {
+                            setFullTimeAc(false);
+                            onSyncFullTimeAc?.(false);
+                          }}
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             !fullTimeAc
                               ? 'bg-sky-50 border-sky-600 text-slate-900'
@@ -935,7 +974,10 @@ export default function HouseboatBookingModal({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setFullTimeAc(true)}
+                          onClick={() => {
+                            setFullTimeAc(true);
+                            onSyncFullTimeAc?.(true);
+                          }}
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                             fullTimeAc
                               ? 'bg-sky-50 border-sky-600 text-slate-900'

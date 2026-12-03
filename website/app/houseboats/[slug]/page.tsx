@@ -170,6 +170,8 @@ export default async function HouseboatPage({
 
   const resolvedWhatsApp =
     contactData?.whatsappRaw || settingsData?.primaryWhatsApp || null;
+  const resolvedPhone =
+    contactData?.phoneRaw || settingsData?.supportPhone || '+919876543210';
 
   return (
     <HouseboatDetailClient
@@ -178,6 +180,7 @@ export default async function HouseboatPage({
       services={cmsServices && cmsServices.length > 0 ? cmsServices : activities}
       globalFaqs={cmsGlobalFaqs || []}
       whatsappNumber={resolvedWhatsApp}
+      supportPhone={resolvedPhone}
       footerSettings={settingsData || undefined}
     />
   );

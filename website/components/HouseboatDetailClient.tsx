@@ -10,12 +10,14 @@ import {
   Users,
   Clock,
   CheckCircle2,
+  Phone,
   ShieldCheck,
   ArrowLeft,
   UtensilsCrossed,
   Sparkles,
   MapPin,
   Maximize2,
+  Calendar,
   X,
   ChevronLeft,
   ChevronRight,
@@ -40,6 +42,11 @@ import type {
   RouteStopItem,
 } from '@/data/houseboats';
 import {
+  addDaysToIsoDate,
+  calculateBookingEstimate,
+  calculateNights,
+  formatDisplayDate,
+  parseMaxGuests,
   resolveCruiseOptions,
   resolveFoodMenuForCruise,
   resolveOptionalActivities,
@@ -58,6 +65,7 @@ interface HouseboatDetailClientProps {
   services: any[];
   globalFaqs: HouseboatFaqItem[];
   whatsappNumber?: string | null;
+  supportPhone?: string | null;
   footerSettings?: {
     siteName?: string;
     footerCopyright?: string;
@@ -79,6 +87,7 @@ export default function HouseboatDetailClient({
   services,
   globalFaqs,
   whatsappNumber,
+  supportPhone,
   footerSettings,
 }: HouseboatDetailClientProps) {
   const galleryImages = useMemo(
@@ -105,6 +114,55 @@ export default function HouseboatDetailClient({
   const [selectedActivityIds, setSelectedActivityIds] = useState<string[]>([]);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [bookingOpen, setBookingOpen] = useState<boolean>(false);
+  const [modalInitialStep, setModalInitialStep] = useState<number>(1);
+
+  // Synced inline Booking Card state
+  const guestLimits = useMemo(() => parseMaxGuests(boat), [boat]);
+  const [todayStr, setTodayStr] = useState<string>('');
+  const [cardCheckInDate, setCardCheckInDate] = useState<string>('');
+  const [cardCheckOutDate, setCardCheckOutDate] = useState<string>('');
+  const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
+  const [cardGuests, setCardGuests] = useState<number>(() =>
+    Math.min(2, guestLimits.max || 2)
+  );
+  const [cardFullTimeAc, setCardFullTimeAc] = useState<boolean>(false);
+
+  // Initialize default tomorrow/next-day dates cleanly on client
+  useEffect(() => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const today = `${yyyy}-${mm}-${dd}`;
+    setTodayStr(today);
+    const tomorrow = addDaysToIsoDate(today, 1);
+    setCardCheckInDate((prev) => prev || tomorrow);
+    setCardCheckOutDate((prev) => prev || addDaysToIsoDate(tomorrow, 1));
+  }, []);
+
+  // Keep check-out valid when cruise type or check-in changes
+  useEffect(() => {
+    if (!cardCheckInDate) return;
+    if (activeCruise.cruiseType === 'dayCruise') {
+      setCardCheckOutDate(cardCheckInDate);
+      return;
+    }
+    const minOut = addDaysToIsoDate(cardCheckInDate, 1);
+    setCardCheckOutDate((prev) => {
+      if (!prev || prev <= cardCheckInDate || !activeCruise.supportsMultiNight) {
+        return minOut;
+      }
+      return prev;
+    });
+  }, [cardCheckInDate, activeCruise]);
+
+  const cardAcSupported = Boolean(
+    activeCruise?.supportsFullTimeAc || boat.acDetails?.fullTimeAcAvailable
+  );
+
+  useEffect(() => {
+    if (!cardAcSupported) setCardFullTimeAc(false);
+  }, [cardAcSupported]);
 
   const optionalActivities = useMemo(
     () => resolveOptionalActivities(boat, services),
@@ -174,10 +232,45 @@ export default function HouseboatDetailClient({
     );
   };
 
-  const openBookingForCruise = (type?: CruiseTypeKey) => {
+  const openBookingForCruise = (type?: CruiseTypeKey, jumpStep = 1) => {
     if (type) setSelectedCruiseType(type);
+    setModalInitialStep(jumpStep);
     setBookingOpen(true);
   };
+
+  const cardNights =
+    activeCruise.cruiseType === 'dayCruise'
+      ? 1
+      : calculateNights(cardCheckInDate, cardCheckOutDate);
+
+  const selectedActivitiesObjects = useMemo(
+    () => optionalActivities.filter((a) => selectedActivityIds.includes(a.id)),
+    [optionalActivities, selectedActivityIds]
+  );
+
+  const cardEstimate = useMemo(
+    () =>
+      calculateBookingEstimate({
+        cruise: activeCruise,
+        nights: cardNights,
+        totalGuests: cardGuests,
+        baseGuests: boat.baseGuests,
+        fullTimeAcRequested: cardFullTimeAc,
+        fullTimeAcCharge: boat.acDetails?.fullTimeAcCharge,
+        selectedActivities: selectedActivitiesObjects,
+      }),
+    [
+      activeCruise,
+      cardNights,
+      cardGuests,
+      boat.baseGuests,
+      cardFullTimeAc,
+      boat.acDetails?.fullTimeAcCharge,
+      selectedActivitiesObjects,
+    ]
+  );
+
+  const dialPhone = (supportPhone || '+919876543210').replace(/\s+/g, '');
 
   const activeImage = galleryImages[activeImgIndex] || boat.image;
   const hasRating = typeof boat.rating === 'number' && boat.rating > 0;
@@ -225,183 +318,427 @@ export default function HouseboatDetailClient({
           </Link>
         </div>
 
-        {/* SECTION A: HERO HEADER & IMAGE GALLERY */}
+        {/* SECTION A: HERO HEADER, GALLERY & LIVE PRICING BOOKING CARD */}
         <section aria-labelledby="houseboat-hero-title" className="mb-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
-            <div className="space-y-2.5 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-[#0b1f3a] text-white px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
-                  {boat.category === 'sharing'
-                    ? 'Sharing Houseboat'
-                    : 'Private Houseboat'}
+          <div className="space-y-2.5 max-w-4xl mb-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-[#0b1f3a] text-white px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
+                {boat.category === 'sharing'
+                  ? 'Sharing Houseboat'
+                  : 'Private Houseboat'}
+              </span>
+              {boat.tag && (
+                <span className="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full text-xs font-semibold">
+                  {boat.tag}
                 </span>
-                {boat.tag && (
-                  <span className="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full text-xs font-semibold">
-                    {boat.tag}
-                  </span>
-                )}
-                {hasRating && (
-                  <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200/80 px-2.5 py-1 rounded-full text-xs font-semibold">
-                    <Star size={13} className="fill-amber-400 text-amber-400" />
-                    <span>{boat.rating}</span>
-                    {hasReviews && (
-                      <span className="text-slate-500 font-normal">
-                        ({boat.reviews} reviews)
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <h1
-                id="houseboat-hero-title"
-                className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-[#0b1f3a] break-words leading-[1.15]"
-              >
-                {boat.title}
-              </h1>
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600 font-medium">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={15} className="text-sky-600 shrink-0" />
-                  <span>{boat.location || 'Alleppey / Alappuzha Backwaters'}</span>
-                </span>
-                <span className="text-slate-300 hidden sm:inline">|</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <BedDouble size={15} className="text-sky-600 shrink-0" />
-                  <span>
-                    {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
-                  </span>
-                </span>
-                <span className="text-slate-300 hidden sm:inline">|</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Users size={15} className="text-sky-600 shrink-0" />
-                  <span>{boat.capacity}</span>
-                </span>
-              </div>
-
-              {boat.desc && (
-                <p className="text-slate-600 text-[15px] sm:text-base leading-[1.7] pt-1">
-                  {boat.desc}
-                </p>
+              )}
+              {hasRating && (
+                <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200/80 px-2.5 py-1 rounded-full text-xs font-semibold">
+                  <Star size={13} className="fill-amber-400 text-amber-400" />
+                  <span>{boat.rating}</span>
+                  {hasReviews && (
+                    <span className="text-slate-500 font-normal">
+                      ({boat.reviews} reviews)
+                    </span>
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Hero Primary Book Now CTA & Rate Summary */}
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex flex-row lg:flex-col items-center lg:items-end justify-between gap-4 shrink-0">
-              <div className="text-left lg:text-right">
-                <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">
-                  {activeCruise.label}
-                </span>
-                {activeCruise.price ? (
-                  <div className="text-xl sm:text-2xl font-bold text-[#0b1f3a] leading-tight">
-                    ₹{activeCruise.price.toLocaleString('en-IN')}
-                    <span className="text-xs font-normal text-slate-500">
-                      {' '}
-                      {activeCruise.priceUnit}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="text-base sm:text-lg font-bold text-[#0b1f3a]">
-                    Price on Request
-                  </div>
-                )}
-              </div>
+            <h1
+              id="houseboat-hero-title"
+              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-[#0b1f3a] break-words leading-[1.15]"
+            >
+              {boat.title}
+            </h1>
 
-              <button
-                type="button"
-                onClick={() => openBookingForCruise(activeCruise.cruiseType)}
-                className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1fb959] text-white px-5 py-3 rounded-xl font-semibold text-xs sm:text-sm shadow-md shadow-[#25D366]/20 transition-all hover:-translate-y-0.5 cursor-pointer shrink-0"
-              >
-                <WhatsAppIcon size={17} className="text-white fill-white shrink-0" />
-                <span>Book Now on WhatsApp</span>
-              </button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600 font-medium">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin size={15} className="text-sky-600 shrink-0" />
+                <span>{boat.location || 'Alleppey / Alappuzha Backwaters'}</span>
+              </span>
+              <span className="text-slate-300 hidden sm:inline">|</span>
+              <span className="inline-flex items-center gap-1.5">
+                <BedDouble size={15} className="text-sky-600 shrink-0" />
+                <span>
+                  {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
+                </span>
+              </span>
+              <span className="text-slate-300 hidden sm:inline">|</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Users size={15} className="text-sky-600 shrink-0" />
+                <span>{boat.capacity}</span>
+              </span>
             </div>
+
+            {boat.desc && (
+              <p className="text-slate-600 text-[15px] sm:text-base leading-[1.7] pt-1">
+                {boat.desc}
+              </p>
+            )}
           </div>
 
-          {/* Interactive Gallery Showcase */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 w-full min-w-0">
-            <div className="lg:col-span-9 relative h-72 sm:h-[400px] md:h-[460px] rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900 group">
-              <Image
-                src={activeImage}
-                alt={`${boat.title} photo ${activeImgIndex + 1}`}
-                fill
-                priority
-                className="object-cover transition-all duration-500"
-                sizes="(max-width: 1024px) 100vw, 75vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
+          {/* 2-Column Layout: Left Image Gallery + Right Live Booking Card */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full min-w-0">
+            {/* Left Column: Main Photo + Horizontal Thumbnails */}
+            <div className="lg:col-span-7 space-y-3 w-full min-w-0">
+              <div className="relative h-72 sm:h-[390px] md:h-[430px] rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900">
+                <Image
+                  src={activeImage}
+                  alt={`${boat.title} photo ${activeImgIndex + 1}`}
+                  fill
+                  priority
+                  className="object-cover transition-all duration-500"
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
 
-              {/* Gallery Controls */}
-              {galleryImages.length > 1 && (
-                <>
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveImgIndex(
+                          (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
+                        )
+                      }
+                      aria-label="Previous image"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveImgIndex((prev) => (prev + 1) % galleryImages.length)
+                      }
+                      aria-label="Next image"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label="View full screen gallery"
+                  className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-black/55 hover:bg-black/75 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20 transition-colors cursor-pointer"
+                >
+                  <Maximize2 size={13} />
+                  <span>Full Screen</span>
+                </button>
+
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs sm:text-sm">
+                  <span className="bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 font-medium">
+                    {activeCruise.label} · {activeCruise.checkInTime} – {activeCruise.checkOutTime}
+                  </span>
+                  <span className="bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs">
+                    {activeImgIndex + 1} / {galleryImages.length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Thumbnail Strip */}
+              <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+                {galleryImages.map((img, idx) => (
                   <button
+                    key={`${img}-${idx}`}
                     type="button"
-                    onClick={() =>
-                      setActiveImgIndex(
-                        (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
-                      )
-                    }
-                    aria-label="Previous image"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                    onClick={() => setActiveImgIndex(idx)}
+                    className={`relative flex-none w-24 sm:w-28 h-18 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
+                      activeImgIndex === idx
+                        ? 'border-sky-600 ring-2 ring-sky-500/25 opacity-100'
+                        : 'border-slate-200 opacity-75 hover:opacity-100'
+                    }`}
                   >
-                    <ChevronLeft size={20} />
+                    <Image
+                      src={img}
+                      alt={`${boat.title} thumbnail ${idx + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="160px"
+                    />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveImgIndex((prev) => (prev + 1) % galleryImages.length)
-                    }
-                    aria-label="Next image"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </>
-              )}
-
-              {/* Fullscreen button */}
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                aria-label="View full screen gallery"
-                className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-black/55 hover:bg-black/75 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20 transition-colors cursor-pointer"
-              >
-                <Maximize2 size={13} />
-                <span>Full Screen</span>
-              </button>
-
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs sm:text-sm">
-                <span className="bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 font-medium">
-                  {activeCruise.label} · {activeCruise.checkInTime} – {activeCruise.checkOutTime}
-                </span>
-                <span className="bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs">
-                  {activeImgIndex + 1} / {galleryImages.length}
-                </span>
+                ))}
               </div>
             </div>
 
-            {/* Thumbnail Strip */}
-            <div className="lg:col-span-3 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto lg:max-h-[460px] pb-1 lg:pb-0 scrollbar-none">
-              {galleryImages.map((img, idx) => (
-                <button
-                  key={`${img}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveImgIndex(idx)}
-                  className={`relative flex-none w-28 sm:w-36 lg:w-full h-22 sm:h-28 lg:h-[144px] rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
-                    activeImgIndex === idx
-                      ? 'border-sky-600 ring-2 ring-sky-500/25 opacity-100'
-                      : 'border-slate-200 opacity-75 hover:opacity-100'
-                  }`}
+            {/* Right Column: Clean Booking Widget Card Matching Reference Style with Auto Live Price */}
+            <div className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-md w-full">
+              {/* 2x2 Control Grid */}
+              <div className="grid grid-cols-2 gap-3">
+                {/* 1. CRUISE TYPE */}
+                <div>
+                  <label
+                    htmlFor="widget-cruise-type"
+                    className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block"
+                  >
+                    Cruise Type
+                  </label>
+                  <select
+                    id="widget-cruise-type"
+                    value={activeCruise.cruiseType}
+                    onChange={(e) =>
+                      setSelectedCruiseType(e.target.value as CruiseTypeKey)
+                    }
+                    className="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-900 bg-white focus:outline-none focus:border-[#0f8a4b] cursor-pointer"
+                  >
+                    {cruiseOptions.map((opt) => (
+                      <option key={opt.cruiseType} value={opt.cruiseType}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 2. FULL-TIME AC */}
+                <div>
+                  <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
+                    Full-Time AC
+                  </span>
+                  {cardAcSupported ? (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={cardFullTimeAc}
+                      onClick={() => setCardFullTimeAc((prev) => !prev)}
+                      className="w-full h-11 rounded-xl border border-slate-200 px-3 flex items-center justify-between bg-white hover:border-slate-300 transition-colors cursor-pointer"
+                    >
+                      <span className="text-sm font-medium text-slate-900">
+                        {cardFullTimeAc ? 'Added' : 'Add'}
+                      </span>
+                      <span
+                        className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                          cardFullTimeAc ? 'bg-[#0f8a4b]' : 'bg-slate-200'
+                        }`}
+                      >
+                        <span
+                          className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                            cardFullTimeAc ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="w-full h-11 rounded-xl border border-slate-200 px-3 flex items-center justify-between bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
+                      <span className="truncate">
+                        {boat.acDetails?.availabilityType === 'fullTime'
+                          ? 'Included'
+                          : boat.acDetails?.timingText || 'Scheduled AC'}
+                      </span>
+                      <Snowflake size={14} className="text-sky-600 shrink-0" />
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. DATES */}
+                <div>
+                  <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
+                    Dates
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDatePickerOpen((prev) => !prev)}
+                    className={`w-full h-11 rounded-xl border px-3 flex items-center justify-between gap-2 bg-white hover:border-slate-300 transition-colors cursor-pointer text-left ${
+                      datePickerOpen ? 'border-[#0f8a4b]' : 'border-slate-200'
+                    }`}
+                  >
+                    <span className="text-xs sm:text-sm font-medium text-slate-800 truncate">
+                      {cardCheckInDate
+                        ? activeCruise.cruiseType === 'dayCruise'
+                          ? formatDisplayDate(cardCheckInDate)
+                          : `${formatDisplayDate(cardCheckInDate).replace(/\s\d{4}$/, '')} – ${formatDisplayDate(cardCheckOutDate).replace(/\s\d{4}$/, '')}`
+                        : 'Select dates'}
+                    </span>
+                    <Calendar size={15} className="text-slate-500 shrink-0" />
+                  </button>
+                </div>
+
+                {/* 4. GUESTS */}
+                <div>
+                  <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
+                    Guests
+                  </span>
+                  <div className="w-full h-11 rounded-xl border border-slate-200 px-2 flex items-center justify-between bg-white">
+                    <button
+                      type="button"
+                      onClick={() => setCardGuests((prev) => Math.max(1, prev - 1))}
+                      disabled={cardGuests <= 1}
+                      aria-label="Decrease guests"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-35 font-semibold cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <span className="text-sm font-semibold text-slate-900">
+                      {cardGuests}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCardGuests((prev) => Math.min(guestLimits.max, prev + 1))
+                      }
+                      disabled={cardGuests >= guestLimits.max}
+                      aria-label="Increase guests"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-35 font-semibold cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Inline Date Selector Drawer */}
+              <AnimatePresence initial={false}>
+                {datePickerOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-3 p-3.5 rounded-2xl bg-[#fbfaf7] border border-slate-200/90 space-y-3">
+                      <div
+                        className={`grid grid-cols-1 ${
+                          activeCruise.cruiseType === 'dayCruise'
+                            ? 'sm:grid-cols-1'
+                            : 'sm:grid-cols-2'
+                        } gap-2.5`}
+                      >
+                        <div>
+                          <label
+                            htmlFor="widget-checkin-date"
+                            className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1"
+                          >
+                            {activeCruise.cruiseType === 'dayCruise'
+                              ? 'Cruise Date'
+                              : 'Check-in Date'}
+                          </label>
+                          <input
+                            id="widget-checkin-date"
+                            type="date"
+                            min={todayStr}
+                            value={cardCheckInDate}
+                            onChange={(e) => setCardCheckInDate(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0f8a4b]"
+                          />
+                        </div>
+
+                        {activeCruise.cruiseType !== 'dayCruise' && (
+                          <div>
+                            <label
+                              htmlFor="widget-checkout-date"
+                              className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1"
+                            >
+                              Check-out Date
+                            </label>
+                            <input
+                              id="widget-checkout-date"
+                              type="date"
+                              min={addDaysToIsoDate(cardCheckInDate, 1)}
+                              disabled={!activeCruise.supportsMultiNight}
+                              value={cardCheckOutDate}
+                              onChange={(e) => setCardCheckOutDate(e.target.value)}
+                              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0f8a4b] disabled:bg-slate-100"
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                        <span>
+                          {activeCruise.checkInTime} – {activeCruise.checkOutTime}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDatePickerOpen(false)}
+                          className="font-semibold text-[#0f8a4b] hover:underline cursor-pointer"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Helper Micro Row */}
+              <div className="flex items-start justify-between gap-2 text-[11px] text-slate-500 mt-3.5 pb-3.5 border-b border-slate-200">
+                <span className="leading-snug">
+                  •{' '}
+                  {boat.bookingRestrictions?.bookingNotice ||
+                    'Weekends & holidays book out first'}
+                </span>
+                <span className="text-right shrink-0 font-medium text-slate-600 leading-snug">
+                  {boat.baseGuests || guestLimits.min} incl. · max {guestLimits.max}
+                </span>
+              </div>
+
+              {/* Auto Live Price Display */}
+              <div className="py-4 space-y-1.5">
+                {cardEstimate.hasEstimate ? (
+                  <>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-semibold text-slate-500 block">
+                          Estimated Total
+                        </span>
+                        <div className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight mt-0.5">
+                          {cardEstimate.priceDisplay}
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-1 rounded-full shrink-0">
+                        {activeCruise.cruiseType === 'dayCruise'
+                          ? activeCruise.duration
+                          : `${cardNights} night${cardNights > 1 ? 's' : ''}`}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {cardEstimate.breakdown.map((b) => `${b.label}: ${b.amountText}`).join(' · ')}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Live availability and final rate confirmed directly on WhatsApp.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-base sm:text-lg font-bold text-slate-900">
+                      Price on Request
+                    </p>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Rates for {activeCruise.label} vary by date and availability. Send your enquiry on WhatsApp for the exact quote.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* Bottom Action Buttons (Call + Green WhatsApp Booking Button) */}
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={`tel:${dialPhone}`}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full border border-slate-300 hover:border-slate-400 bg-white text-slate-800 font-semibold text-sm transition-colors shrink-0"
                 >
-                  <Image
-                    src={img}
-                    alt={`${boat.title} thumbnail ${idx + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="240px"
-                  />
+                  <Phone size={15} className="text-slate-700" />
+                  <span>Call</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#0f8a4b] hover:bg-[#0c723e] text-white font-semibold text-sm transition-all shadow-sm cursor-pointer"
+                >
+                  <WhatsAppIcon size={17} className="text-white fill-white shrink-0" />
+                  <span>Book on WhatsApp</span>
                 </button>
-              ))}
+              </div>
+
+              {/* Trust Notice */}
+              <div className="mt-3.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 text-center">
+                <ShieldCheck size={14} className="text-[#0f8a4b] shrink-0" />
+                <span>No payment until we confirm · Direct WhatsApp booking</span>
+              </div>
             </div>
           </div>
 
@@ -1414,14 +1751,13 @@ export default function HouseboatDetailClient({
           <div className="flex-1 bg-[#fbfaf7] text-[#0b1f3a] py-2.5 sm:py-3 px-3 sm:px-4 rounded-full flex flex-col items-center justify-center text-center border border-slate-200/80">
             <span className="text-[10px] text-slate-500 font-medium leading-none mb-0.5">
               {activeCruise.label}
+              {activeCruise.cruiseType !== 'dayCruise'
+                ? ` · ${cardNights}n`
+                : ''}
             </span>
-            {activeCruise.price ? (
+            {cardEstimate.hasEstimate ? (
               <div className="text-sm sm:text-base font-bold leading-none">
-                ₹{activeCruise.price.toLocaleString('en-IN')}
-                <span className="text-[10px] text-slate-500 font-normal">
-                  {' '}
-                  {activeCruise.priceUnit}
-                </span>
+                {cardEstimate.priceDisplay}
               </div>
             ) : (
               <span className="text-xs sm:text-sm font-bold leading-none">
@@ -1432,11 +1768,11 @@ export default function HouseboatDetailClient({
 
           <button
             type="button"
-            onClick={() => openBookingForCruise(activeCruise.cruiseType)}
-            className="flex-1 bg-[#25D366] hover:bg-[#1fb959] text-white py-3 sm:py-3.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
+            onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
+            className="flex-1 bg-[#0f8a4b] hover:bg-[#0c723e] text-white py-3 sm:py-3.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
           >
             <WhatsAppIcon size={18} className="text-white fill-white shrink-0" />
-            <span>Book Now</span>
+            <span>Book on WhatsApp</span>
           </button>
         </div>
       </aside>
@@ -1522,6 +1858,14 @@ export default function HouseboatDetailClient({
         onToggleActivity={toggleActivity}
         initialFoodPreference={bookingModalFoodPref}
         whatsappNumber={whatsappNumber}
+        syncedCheckInDate={cardCheckInDate}
+        syncedCheckOutDate={cardCheckOutDate}
+        syncedGuestsCount={cardGuests}
+        syncedFullTimeAc={cardFullTimeAc}
+        initialStep={modalInitialStep}
+        onSyncCheckInDate={setCardCheckInDate}
+        onSyncCheckOutDate={setCardCheckOutDate}
+        onSyncFullTimeAc={setCardFullTimeAc}
       />
 
       <Footer settings={footerSettings} />
