@@ -160,6 +160,8 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
     ];
   }
 
+  const is24Hours = (boat.stay || '').toLowerCase().includes('24');
+
   return [
     {
       cruiseType: 'overnight',
@@ -167,8 +169,8 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
       title: boat.stay || 'Overnight Cruise',
       description: '',
       checkInTime: '12:00 PM',
-      checkOutTime: '9:00 AM Next Day',
-      duration: '1 Night',
+      checkOutTime: is24Hours ? '12:00 PM Next Day' : '9:00 AM Next Day',
+      duration: is24Hours ? '24 Hours' : '1 Night',
       price: basePrice,
       priceUnit: boat.unit || '/ night',
       extraGuestCharge: null,

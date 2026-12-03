@@ -129,7 +129,14 @@ export default defineType({
       type: 'string',
       fieldset: 'capacity',
       initialValue: 'Overnight Stay',
-      description: 'e.g. Overnight Stay, Day Cruise, 24 Hours',
+      options: {
+        list: [
+          { title: 'Overnight Stay', value: 'Overnight Stay' },
+          { title: 'Day Cruise', value: 'Day Cruise' },
+          { title: '24 Hours', value: '24 Hours' },
+        ],
+        layout: 'radio',
+      },
     }),
     defineField({
       name: 'acDetails',
