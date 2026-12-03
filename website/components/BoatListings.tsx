@@ -199,7 +199,7 @@ function BoatCard({ boat, onBook }: { boat: Boat; onBook: (b: Boat) => void }) {
               <div>
                 <p className="text-[10px] text-slate-400">Starting from</p>
                 <div className="flex items-baseline gap-1">
-                  <span className="font-playfair text-2xl font-bold text-slate-800">₹{boat.priceNight.toLocaleString('en-IN')}</span>
+                  <span className="text-2xl font-bold text-slate-800">₹{boat.priceNight.toLocaleString('en-IN')}</span>
                   <span className="text-xs text-slate-400">/night</span>
                 </div>
                 {boat.priceDay > 0 && (
@@ -211,7 +211,7 @@ function BoatCard({ boat, onBook }: { boat: Boat; onBook: (b: Boat) => void }) {
               <div>
                 <p className="text-[10px] text-slate-400">Starting from</p>
                 <div className="flex items-baseline gap-1">
-                  <span className="font-playfair text-2xl font-bold text-slate-800">₹{boat.priceDay.toLocaleString('en-IN')}</span>
+                  <span className="text-2xl font-bold text-slate-800">₹{boat.priceDay.toLocaleString('en-IN')}</span>
                   <span className="text-xs text-slate-400">/day</span>
                 </div>
               </div>

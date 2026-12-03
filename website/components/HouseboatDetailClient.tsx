@@ -258,7 +258,7 @@ export default function HouseboatDetailClient({ boat }: { boat: Houseboat }) {
                           <h3 className="font-semibold text-xs sm:text-sm text-white group-hover:text-sky-300 transition-colors tracking-tight leading-tight truncate">
                             {other.title}
                           </h3>
-                          <div className="bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-full text-white font-bold text-[10px] sm:text-xs border border-white/10 w-fit shrink-0 shadow-xs font-playfair">
+                          <div className="bg-black/50 backdrop-blur-md px-2 py-0.5 rounded-full text-white font-bold text-[10px] sm:text-xs border border-white/10 w-fit shrink-0 shadow-xs">
                             ₹{other.price.toLocaleString('en-IN')}
                           </div>
                         </div>
@@ -302,10 +302,10 @@ export default function HouseboatDetailClient({ boat }: { boat: Houseboat }) {
         <div className="pointer-events-auto bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-full shadow-[0_12px_40px_rgba(0,0,0,0.18)] border border-slate-200/90 flex items-center gap-2 sm:gap-2.5 w-full max-w-sm sm:max-w-md">
           {/* Left Pill: Price Button */}
           <div className="flex-1 bg-[#dcead7] text-[#21381c] py-3 sm:py-3.5 px-3 sm:px-4 rounded-full flex items-center justify-center gap-1.5 text-center shadow-xs">
-            <span className="font-playfair text-base sm:text-lg font-bold leading-none">
+            <span className="text-base sm:text-lg font-bold leading-none">
               ₹{boat.price.toLocaleString('en-IN')}
             </span>
-            <span className="text-[10px] sm:text-xs text-[#21381c]/75 font-medium leading-none font-sans">
+            <span className="text-[10px] sm:text-xs text-[#21381c]/75 font-medium leading-none">
               {boat.unit}
             </span>
           </div>

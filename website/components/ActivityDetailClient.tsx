@@ -264,7 +264,7 @@ export default function ActivityDetailClient({ act }: { act: Activity }) {
         <div className="pointer-events-auto bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-full shadow-[0_12px_40px_rgba(0,0,0,0.18)] border border-slate-200/90 flex items-center gap-2 sm:gap-2.5 w-full max-w-sm sm:max-w-md">
           {/* Left Pill: Price Button */}
           <div className="flex-1 bg-[#dcead7] text-[#21381c] py-3 sm:py-3.5 px-3 sm:px-4 rounded-full flex items-center justify-center gap-1.5 text-center shadow-xs">
-            <span className="font-playfair text-base sm:text-lg font-bold leading-none">
+            <span className="text-base sm:text-lg font-bold leading-none">
               ₹{act.price.toLocaleString('en-IN')}
             </span>
             <span className="text-[10px] sm:text-xs text-[#21381c]/75 font-medium leading-none">

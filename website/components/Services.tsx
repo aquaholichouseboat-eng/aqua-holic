@@ -147,7 +147,7 @@ export default function Services() {
                   <div className="absolute bottom-2 left-2.5 sm:bottom-3 sm:left-3">
                     <p className="text-[10px] sm:text-xs text-slate-300">Starting from</p>
                     <div className="flex items-baseline gap-1">
-                      <span className="font-playfair text-lg sm:text-2xl font-bold text-white">
+                      <span className="text-lg sm:text-2xl font-bold text-white">
                         ₹{pkg.price.toLocaleString('en-IN')}
                       </span>
                       <span className="text-[10px] sm:text-xs text-slate-400">{pkg.unit}</span>

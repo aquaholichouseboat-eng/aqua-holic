@@ -120,9 +120,9 @@ export default function AllHouseboatsClient({ initialBoats }: AllHouseboatsClien
                 <span className="text-[10px] text-white/50 block font-normal uppercase tracking-wider">
                   Starts From
                 </span>
-                <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight font-playfair">
+                <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight">
                   ₹{price.toLocaleString('en-IN')}
-                  <span className="text-[11px] text-white/60 font-normal font-sans"> {unit}</span>
+                  <span className="text-[11px] text-white/60 font-normal"> {unit}</span>
                 </div>
               </div>
 
