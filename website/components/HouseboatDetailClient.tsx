@@ -1933,44 +1933,9 @@ export default function HouseboatDetailClient({
     <div className="min-h-screen bg-[#fbfaf7] text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-28">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-14">
         {content}
       </main>
-
-      {/* FLOATING BOTTOM ACTION BAR */}
-      <aside
-        aria-label="Book houseboat"
-        className="fixed bottom-4 sm:bottom-5 left-3 sm:left-4 right-3 sm:right-4 z-40 flex justify-center pointer-events-none"
-      >
-        <div className="pointer-events-auto bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-full shadow-[0_12px_40px_rgba(15,23,42,0.16)] border border-slate-200 flex items-center gap-2 sm:gap-2.5 w-full max-w-md">
-          <div className="flex-1 bg-[#fbfaf7] text-slate-900 py-2.5 sm:py-3 px-3 sm:px-4 rounded-full flex flex-col items-center justify-center text-center border border-slate-200/80">
-            <span className="text-[10px] text-slate-500 font-medium leading-none mb-0.5">
-              {activeCruise.label}
-              {activeCruise.cruiseType !== 'dayCruise'
-                ? ` · ${cardNights}n`
-                : ''}
-            </span>
-            {cardEstimate.hasEstimate ? (
-              <div className="text-sm sm:text-base font-bold leading-none">
-                {cardEstimate.priceDisplay}
-              </div>
-            ) : (
-              <span className="text-xs sm:text-sm font-bold leading-none">
-                Price on Request
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
-            className="flex-1 bg-[#0f8a4b] hover:bg-[#0c723e] text-white py-3 sm:py-3.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
-          >
-            <WhatsAppIcon size={18} className="text-white fill-white shrink-0" />
-            <span>Book on WhatsApp</span>
-          </button>
-        </div>
-      </aside>
 
       {overlays}
 
