@@ -350,16 +350,11 @@ export default function AllHouseboatsClient({
           <HouseboatDetailClient
             embedded={true}
             boat={selectedBoat}
-            allBoats={boats}
             similarBoats={[]}
             services={services}
             globalFaqs={globalFaqs}
             whatsappNumber={whatsappNumber}
             supportPhone={supportPhone}
-            onSelectEmbeddedBoat={(b) => {
-              setActiveCategory(b.category === 'sharing' ? 'sharing' : 'private');
-              setSelectedSlug(b.slug);
-            }}
           />
         </section>
       )}

@@ -60,7 +60,6 @@ import Footer from './Footer';
 
 interface HouseboatDetailClientProps {
   boat: Houseboat;
-  allBoats?: Houseboat[];
   similarBoats: Houseboat[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   services: any[];
@@ -68,7 +67,6 @@ interface HouseboatDetailClientProps {
   whatsappNumber?: string | null;
   supportPhone?: string | null;
   embedded?: boolean;
-  onSelectEmbeddedBoat?: (boat: Houseboat) => void;
   footerSettings?: {
     siteName?: string;
     footerCopyright?: string;
@@ -86,14 +84,12 @@ const STOP_ICONS: Record<NonNullable<RouteStopItem['stopType']>, typeof Compass>
 
 export default function HouseboatDetailClient({
   boat,
-  allBoats = [],
   similarBoats,
   services,
   globalFaqs,
   whatsappNumber,
   supportPhone,
   embedded = false,
-  onSelectEmbeddedBoat,
   footerSettings,
 }: HouseboatDetailClientProps) {
   const galleryImages = useMemo(
@@ -170,25 +166,12 @@ export default function HouseboatDetailClient({
     if (!cardAcSupported) setCardFullTimeAc(false);
   }, [cardAcSupported]);
 
-  // Reset image index, active cruise, and guest bounds cleanly if selected vessel changes (e.g. embedded switcher)
+  // Reset image index, active cruise, and guest bounds cleanly if selected vessel changes
   useEffect(() => {
     setActiveImgIndex(0);
     setSelectedCruiseType(cruiseOptions[0]?.cruiseType || 'overnight');
     setCardGuests((prev) => Math.min(Math.max(1, prev), guestLimits.max || 2));
   }, [boat.slug, cruiseOptions, guestLimits.max]);
-
-  const switcherCategory: 'private' | 'sharing' =
-    boat.category === 'sharing' ? 'sharing' : 'private';
-  const privateFleet = useMemo(
-    () => allBoats.filter((b) => b.category !== 'sharing'),
-    [allBoats]
-  );
-  const sharingFleet = useMemo(
-    () => allBoats.filter((b) => b.category === 'sharing'),
-    [allBoats]
-  );
-  const switcherBoats =
-    switcherCategory === 'sharing' ? sharingFleet : privateFleet;
 
   const optionalActivities = useMemo(
     () => resolveOptionalActivities(boat, services),
@@ -340,102 +323,6 @@ export default function HouseboatDetailClient({
             <ArrowLeft size={14} />
             <span>All Houseboats</span>
           </Link>
-        </div>
-      )}
-
-      {/* DELUXE-STYLE INTERACTIVE CATEGORY & BEDROOM SWITCHER */}
-      {allBoats.length > 1 && (
-        <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs mb-7 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200/80">
-              {(['private', 'sharing'] as const).map((cat) => {
-                const targetFleet = cat === 'sharing' ? sharingFleet : privateFleet;
-                const firstTarget = targetFleet[0];
-                const isCatActive = switcherCategory === cat;
-                if (!firstTarget) return null;
-
-                if (embedded && onSelectEmbeddedBoat) {
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => onSelectEmbeddedBoat(firstTarget)}
-                      className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                        isCatActive
-                          ? 'bg-[#0f8a4b] text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {cat === 'private' ? 'Private Houseboats' : 'Sharing Houseboats'}
-                    </button>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={cat}
-                    href={`/houseboats/${firstTarget.slug}`}
-                    className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                      isCatActive
-                        ? 'bg-[#0f8a4b] text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {cat === 'private' ? 'Private Houseboats' : 'Sharing Houseboats'}
-                  </Link>
-                );
-              })}
-            </div>
-
-            <span className="text-[11px] font-medium text-slate-500">
-              Switch bedroom configuration or vessel tier
-            </span>
-          </div>
-
-          {/* Bedroom / Vessel Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
-            {switcherBoats.map((item) => {
-              const isCurrent = item.slug === boat.slug;
-              const chipClasses = `flex-none inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                isCurrent
-                  ? 'bg-emerald-50 text-[#0f8a4b] border-[#0f8a4b] shadow-xs'
-                  : 'bg-[#fbfaf7] text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-[#0f8a4b]'
-              }`;
-
-              if (embedded && onSelectEmbeddedBoat) {
-                return (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    onClick={() => onSelectEmbeddedBoat(item)}
-                    className={`${chipClasses} cursor-pointer`}
-                  >
-                    <span>{item.title}</span>
-                    {item.price > 0 && (
-                      <span className="text-[11px] font-normal text-slate-500">
-                        · ₹{item.price.toLocaleString('en-IN')}
-                      </span>
-                    )}
-                  </button>
-                );
-              }
-
-              return (
-                <Link
-                  key={item.slug}
-                  href={`/houseboats/${item.slug}`}
-                  className={chipClasses}
-                >
-                  <span>{item.title}</span>
-                  {item.price > 0 && (
-                    <span className="text-[11px] font-normal text-slate-500">
-                      · ₹{item.price.toLocaleString('en-IN')}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
         </div>
       )}
 

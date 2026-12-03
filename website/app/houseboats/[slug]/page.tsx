@@ -186,7 +186,6 @@ export default async function HouseboatPage({
   return (
     <HouseboatDetailClient
       boat={normalizedBoat}
-      allBoats={normalizedAllBoats}
       similarBoats={similarBoats}
       services={cmsServices && cmsServices.length > 0 ? cmsServices : activities}
       globalFaqs={cmsGlobalFaqs || []}
