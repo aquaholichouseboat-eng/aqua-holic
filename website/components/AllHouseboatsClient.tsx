@@ -92,8 +92,8 @@ export default function AllHouseboatsClient({
         <div
           className={`relative rounded-2xl overflow-hidden bg-white text-slate-800 shadow-xs border transition-all duration-300 flex flex-col h-full group hover:shadow-lg ${
             isSelectedBelow
-              ? 'border-[#0f8a4b] ring-2 ring-[#0f8a4b]/15'
-              : 'border-slate-200/90 hover:border-emerald-300'
+              ? 'border-sky-600 ring-2 ring-sky-500/20'
+              : 'border-slate-200/90 hover:border-sky-300'
           }`}
         >
           {/* Photo links directly to full boat page */}
@@ -124,7 +124,7 @@ export default function AllHouseboatsClient({
             )}
 
             {tag && (
-              <span className="absolute top-3 right-3 bg-[#0f8a4b]/90 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md">
+              <span className="absolute top-3 right-3 bg-sky-600/90 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md">
                 {tag}
               </span>
             )}
@@ -134,16 +134,16 @@ export default function AllHouseboatsClient({
           <div className="p-4 flex flex-col flex-1 justify-between gap-3">
             <div className="space-y-2">
               <Link href={`/houseboats/${boat.slug}`} className="block">
-                <h3 className="font-playfair font-bold text-base sm:text-lg text-slate-900 group-hover:text-[#0f8a4b] transition-colors leading-snug line-clamp-1">
+                <h3 className="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-sky-600 transition-colors leading-snug line-clamp-1">
                   {boat.title}
                 </h3>
               </Link>
 
               <div className="flex items-center gap-2 text-xs text-slate-600 flex-wrap font-medium">
-                <span className="inline-flex items-center gap-1 bg-[#fbfaf7] border border-slate-200 px-2 py-0.5 rounded-md text-[11px]">
+                <span className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md text-[11px]">
                   🛏️ {bedrooms} {bedrooms === 1 ? 'Bed' : 'Beds'}
                 </span>
-                <span className="inline-flex items-center gap-1 bg-[#fbfaf7] border border-slate-200 px-2 py-0.5 rounded-md text-[11px]">
+                <span className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md text-[11px]">
                   👥 {capacity}
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function AllHouseboatsClient({
                   Starts From
                 </span>
                 {price > 0 ? (
-                  <div className="text-slate-900 font-bold text-base sm:text-lg leading-tight">
+                  <div className="text-slate-800 font-bold text-base sm:text-lg leading-tight">
                     ₹{price.toLocaleString('en-IN')}
                     <span className="text-[11px] text-slate-500 font-normal">
                       {' '}
@@ -189,7 +189,7 @@ export default function AllHouseboatsClient({
 
               <Link
                 href={`/houseboats/${boat.slug}`}
-                className="text-xs text-[#0f8a4b] font-semibold hover:underline flex items-center gap-1 shrink-0"
+                className="text-xs text-sky-600 font-semibold hover:underline flex items-center gap-1 shrink-0"
               >
                 <span>View Details</span>
                 <span className="group-hover:translate-x-0.5 transition-transform">
@@ -208,7 +208,7 @@ export default function AllHouseboatsClient({
       {/* Breadcrumb & Navigation */}
       <div className="flex items-center justify-between gap-4 mb-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-500">
-          <Link href="/" className="hover:text-[#0f8a4b] transition-colors">
+          <Link href="/" className="hover:text-sky-600 transition-colors">
             Home
           </Link>
           <span>/</span>
@@ -216,7 +216,7 @@ export default function AllHouseboatsClient({
         </nav>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#0f8a4b] transition-colors bg-white hover:bg-emerald-50 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-xs"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-sky-600 transition-colors bg-white hover:bg-sky-50 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-xs"
         >
           <ArrowLeft size={14} />
           <span>Back to Home</span>
@@ -225,8 +225,8 @@ export default function AllHouseboatsClient({
 
       {/* Section Header */}
       <div className="mb-8 sm:mb-10">
-        <h1 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 leading-[1.2]">
-          Explore All <span className="text-[#0f8a4b]">Houseboats</span>
+        <h1 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-800 leading-[1.2]">
+          Explore All <span className="text-sky-600">Houseboats</span>
         </h1>
         <p className="text-slate-600 text-[15px] sm:text-base mt-2 max-w-2xl leading-[1.7]">
           Select your private charter or sharing houseboat package in Alleppey. Compare bedrooms, view full itineraries & food menus below, and book directly on WhatsApp.
@@ -241,13 +241,13 @@ export default function AllHouseboatsClient({
             onClick={() => handleCategoryChange('private')}
             className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${
               activeCategory === 'private'
-                ? 'bg-[#0f8a4b] text-white shadow-sm'
-                : 'text-slate-600 hover:text-[#0f8a4b]'
+                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25'
+                : 'text-slate-600 hover:text-sky-600'
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
-                activeCategory === 'private' ? 'bg-white' : 'bg-[#0f8a4b]'
+                activeCategory === 'private' ? 'bg-white' : 'bg-sky-600'
               }`}
             />
             <span className="truncate">
@@ -271,13 +271,13 @@ export default function AllHouseboatsClient({
             onClick={() => handleCategoryChange('sharing')}
             className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer ${
               activeCategory === 'sharing'
-                ? 'bg-[#0f8a4b] text-white shadow-sm'
-                : 'text-slate-600 hover:text-[#0f8a4b]'
+                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-500/25'
+                : 'text-slate-600 hover:text-sky-600'
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
-                activeCategory === 'sharing' ? 'bg-white' : 'bg-[#0f8a4b]'
+                activeCategory === 'sharing' ? 'bg-white' : 'bg-sky-600'
               }`}
             />
             <span className="truncate">
@@ -301,19 +301,19 @@ export default function AllHouseboatsClient({
       {/* Selected Category Header & Cards Grid */}
       <div className="mb-14">
         <div className="flex items-center gap-2.5 mb-2 pb-2 border-b border-slate-200">
-          <span className="w-3 h-3 rounded-full bg-[#0f8a4b]" />
-          <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-900 leading-[1.2]">
+          <span className="w-3 h-3 rounded-full bg-sky-600" />
+          <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
             {activeCategory === 'private' ? (
               <>
-                Private <span className="text-[#0f8a4b]">Houseboats</span>
+                Private <span className="text-sky-600">Houseboats</span>
               </>
             ) : (
               <>
-                Sharing <span className="text-[#0f8a4b]">Houseboats</span>
+                Sharing <span className="text-sky-600">Houseboats</span>
               </>
             )}
           </h2>
-          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold ml-auto bg-emerald-50 text-[#0f8a4b] border border-emerald-200">
+          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold ml-auto bg-sky-50 text-sky-700 border border-sky-200">
             {currentBoats.length} {activeCategory === 'private' ? 'Vessels' : 'Packages'}
           </span>
         </div>
@@ -337,10 +337,10 @@ export default function AllHouseboatsClient({
           className="pt-10 border-t border-slate-200"
         >
           <div className="mb-6">
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0f8a4b] block mb-1">
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-sky-600 block mb-1">
               Full Details, Live Price & Booking
             </span>
-            <h2 className="font-playfair text-2xl sm:text-3xl font-bold text-slate-900">
+            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
               {activeCategory === 'sharing'
                 ? 'Sharing Houseboat Details & Live Rate Calculator'
                 : 'Private Houseboat Details & Live Rate Calculator'}

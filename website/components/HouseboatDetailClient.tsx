@@ -361,13 +361,13 @@ export default function HouseboatDetailClient({
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-xs text-slate-500 min-w-0 font-medium"
           >
-            <Link href="/" className="hover:text-[#0f8a4b] transition-colors shrink-0">
+            <Link href="/" className="hover:text-sky-600 transition-colors shrink-0">
               Home
             </Link>
             <span>/</span>
             <Link
               href="/houseboats"
-              className="hover:text-[#0f8a4b] transition-colors shrink-0"
+              className="hover:text-sky-600 transition-colors shrink-0"
             >
               Houseboats
             </Link>
@@ -379,7 +379,7 @@ export default function HouseboatDetailClient({
 
           <Link
             href="/houseboats"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#0f8a4b] transition-colors bg-white hover:bg-emerald-50 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-xs shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-sky-600 transition-colors bg-white hover:bg-sky-50 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-xs shrink-0"
           >
             <ArrowLeft size={14} />
             <span>All Houseboats</span>
@@ -391,7 +391,7 @@ export default function HouseboatDetailClient({
       <section aria-labelledby="houseboat-hero-title" className="mb-12">
         <div className="space-y-2.5 max-w-4xl mb-6">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-emerald-50 text-[#0f8a4b] border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
+            <span className="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
               {boat.category === 'sharing'
                 ? 'Sharing Houseboat'
                 : 'Private Houseboat'}
@@ -417,14 +417,14 @@ export default function HouseboatDetailClient({
           {embedded ? (
             <h2
               id="houseboat-hero-title"
-              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 break-words leading-[1.15]"
+              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-800 break-words leading-[1.2]"
             >
               {boat.title}
             </h2>
           ) : (
             <h1
               id="houseboat-hero-title"
-              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 break-words leading-[1.15]"
+              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-800 break-words leading-[1.2]"
             >
               {boat.title}
             </h1>
@@ -432,19 +432,19 @@ export default function HouseboatDetailClient({
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600 font-medium">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin size={15} className="text-[#0f8a4b] shrink-0" />
+              <MapPin size={15} className="text-sky-600 shrink-0" />
               <span>{boat.location || 'Alleppey / Alappuzha Backwaters'}</span>
             </span>
             <span className="text-slate-300 hidden sm:inline">|</span>
             <span className="inline-flex items-center gap-1.5">
-              <BedDouble size={15} className="text-[#0f8a4b] shrink-0" />
+              <BedDouble size={15} className="text-sky-600 shrink-0" />
               <span>
                 {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
               </span>
             </span>
             <span className="text-slate-300 hidden sm:inline">|</span>
             <span className="inline-flex items-center gap-1.5">
-              <Users size={15} className="text-[#0f8a4b] shrink-0" />
+              <Users size={15} className="text-sky-600 shrink-0" />
               <span>{boat.capacity}</span>
             </span>
           </div>
@@ -561,7 +561,7 @@ export default function HouseboatDetailClient({
                     onChange={(e) =>
                       setSelectedCruiseType(e.target.value as CruiseTypeKey)
                     }
-                    className="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-900 bg-white focus:outline-none focus:border-[#0f8a4b] cursor-pointer"
+                    className="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-sky-600 cursor-pointer"
                   >
                     {cruiseOptions.map((opt) => (
                       <option key={opt.cruiseType} value={opt.cruiseType}>
@@ -577,7 +577,7 @@ export default function HouseboatDetailClient({
                     Full-Time AC
                   </span>
                   {cardAcAlreadyIncluded ? (
-                    <div className="w-full h-11 rounded-xl border border-emerald-200 px-3 flex items-center justify-between bg-emerald-50 text-xs sm:text-sm font-semibold text-[#0f8a4b]">
+                    <div className="w-full h-11 rounded-xl border border-sky-200 px-3 flex items-center justify-between bg-sky-50 text-xs sm:text-sm font-semibold text-sky-700">
                       <span>FULL AC</span>
                       <Check size={15} className="shrink-0" />
                     </div>
@@ -589,20 +589,20 @@ export default function HouseboatDetailClient({
                       onClick={() => setCardFullTimeAc((prev) => !prev)}
                       className={`w-full h-11 rounded-xl border px-3 flex items-center justify-between transition-colors cursor-pointer ${
                         cardFullTimeAc
-                          ? 'bg-emerald-50/70 border-[#0f8a4b]'
+                          ? 'bg-sky-50/80 border-sky-600'
                           : 'bg-white border-slate-200 hover:border-slate-300'
                       }`}
                     >
                       <span
                         className={`text-xs sm:text-sm font-semibold ${
-                          cardFullTimeAc ? 'text-[#0f8a4b]' : 'text-slate-900'
+                          cardFullTimeAc ? 'text-sky-700' : 'text-slate-800'
                         }`}
                       >
                         FULL AC
                       </span>
                       <span
                         className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center ${
-                          cardFullTimeAc ? 'bg-[#0f8a4b]' : 'bg-slate-200'
+                          cardFullTimeAc ? 'bg-sky-600' : 'bg-slate-200'
                         }`}
                       >
                         <span
@@ -625,7 +625,7 @@ export default function HouseboatDetailClient({
                       ? 'Cruise Date'
                       : 'Check-in Date'}
                   </label>
-                  <div className="relative w-full h-11 rounded-xl border border-slate-200 hover:border-[#0f8a4b] focus-within:border-[#0f8a4b] px-3 flex items-center justify-between gap-2 bg-white transition-colors">
+                  <div className="relative w-full h-11 rounded-xl border border-slate-200 hover:border-sky-600 focus-within:border-sky-600 px-3 flex items-center justify-between gap-2 bg-white transition-colors">
                     <span className="text-xs sm:text-sm font-medium text-slate-800 truncate pointer-events-none">
                       {cardCheckInDate
                         ? `${formatDisplayDate(cardCheckInDate).replace(/\s\d{4}$/, '')} · ${activeCruise.checkInTime}`
@@ -670,7 +670,7 @@ export default function HouseboatDetailClient({
                     >
                       −
                     </button>
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-semibold text-slate-800">
                       {cardGuests}
                     </span>
                     <button
@@ -709,11 +709,11 @@ export default function HouseboatDetailClient({
                         <span className="text-xs font-semibold text-slate-500 block">
                           Estimated Total
                         </span>
-                        <div className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight mt-0.5">
+                        <div className="text-2xl sm:text-3xl font-bold text-slate-800 leading-tight mt-0.5">
                           {cardEstimate.priceDisplay}
                         </div>
                       </div>
-                      <span className="text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-2.5 py-1 rounded-full shrink-0">
+                      <span className="text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80 px-2.5 py-1 rounded-full shrink-0">
                         {activeCruise.cruiseType === 'dayCruise'
                           ? activeCruise.duration
                           : `${cardNights} night${cardNights > 1 ? 's' : ''}`}
@@ -729,7 +729,7 @@ export default function HouseboatDetailClient({
                   </>
                 ) : (
                   <>
-                    <p className="text-base sm:text-lg font-bold text-slate-900">
+                    <p className="text-base sm:text-lg font-bold text-slate-800">
                       Price on Request
                     </p>
                     <p className="text-xs text-slate-600 leading-relaxed">
@@ -753,7 +753,7 @@ export default function HouseboatDetailClient({
                   href={cardWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#0f8a4b] hover:bg-[#0c723e] text-white font-semibold text-sm transition-all shadow-sm cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-sm transition-all shadow-sm cursor-pointer"
                 >
                   <WhatsAppIcon size={17} className="text-white fill-white shrink-0" />
                   <span>Book on WhatsApp</span>
@@ -763,13 +763,13 @@ export default function HouseboatDetailClient({
               {/* Trust Notice & Optional Detailed Form Link */}
               <div className="mt-3.5 space-y-1.5 text-center">
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-                  <ShieldCheck size={14} className="text-[#0f8a4b] shrink-0" />
+                  <ShieldCheck size={14} className="text-sky-600 shrink-0" />
                   <span>No payment until we confirm · Direct WhatsApp booking</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => openBookingForCruise(activeCruise.cruiseType, 2)}
-                  className="text-[11px] font-semibold text-[#0f8a4b] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-sky-600 hover:underline cursor-pointer"
                 >
                   Need multi-night dates, child ages or custom notes? Open full form →
                 </button>
@@ -782,7 +782,7 @@ export default function HouseboatDetailClient({
             <div className="mt-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs">
               <div className="flex items-center gap-2 mb-4">
                 <Play size={18} className="text-sky-600" />
-                <h2 className="font-playfair text-xl font-semibold text-[#0b1f3a]">
+                <h2 className="font-playfair text-xl font-semibold text-slate-800 leading-[1.2]">
                   Houseboat Video Walkthrough
                 </h2>
               </div>
@@ -830,7 +830,7 @@ export default function HouseboatDetailClient({
                         </div>
                       ) : null}
                       {fileUrl && vid.title && (
-                        <p className="px-4 py-2.5 text-xs font-medium text-white bg-[#0b1f3a]">
+                        <p className="px-4 py-2.5 text-xs font-medium text-white bg-slate-900">
                           {vid.title}
                         </p>
                       )}
@@ -847,7 +847,7 @@ export default function HouseboatDetailClient({
           id="about-houseboat"
           className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10"
         >
-          <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a] mb-3">
+          <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2] mb-3">
             About This Houseboat
           </h2>
           <p className="text-slate-600 leading-[1.75] text-[15px] sm:text-base max-w-4xl">
@@ -856,7 +856,7 @@ export default function HouseboatDetailClient({
 
           {/* Core Specs Grid (rendered dynamically from configured CMS fields) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6">
-            <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
+            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
                 <BedDouble size={18} />
               </div>
@@ -870,7 +870,7 @@ export default function HouseboatDetailClient({
               </div>
             </div>
 
-            <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
+            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
                 <Users size={18} />
               </div>
@@ -885,7 +885,7 @@ export default function HouseboatDetailClient({
             </div>
 
             {typeof boat.bathrooms === 'number' && boat.bathrooms > 0 && (
-              <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
                   <Bath size={18} />
                 </div>
@@ -901,7 +901,7 @@ export default function HouseboatDetailClient({
             )}
 
             {(boat.acDetails?.timingText || activeCruise.acTimingNote) && (
-              <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
                   <Snowflake size={18} />
                 </div>
@@ -990,7 +990,7 @@ export default function HouseboatDetailClient({
                       {boat.vesselDetails.specialFacilities.map((fac) => (
                         <span
                           key={fac}
-                          className="bg-emerald-50 text-emerald-800 border border-emerald-200/70 px-3 py-1 rounded-full text-xs font-medium"
+                          className="bg-sky-50 text-sky-800 border border-sky-200/70 px-3 py-1 rounded-full text-xs font-medium"
                         >
                           {fac}
                         </span>
@@ -1007,7 +1007,7 @@ export default function HouseboatDetailClient({
               {boat.highlights.map((h, i) => (
                 <div
                   key={`${h}-${i}`}
-                  className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-[#fbfaf7] p-3.5 rounded-2xl border border-slate-200/70 font-medium"
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 font-medium"
                 >
                   <Sparkles size={15} className="text-sky-600 shrink-0 mt-0.5" />
                   <span>{h}</span>
@@ -1024,7 +1024,7 @@ export default function HouseboatDetailClient({
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a]">
+              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
                 Cruise Route & Schedule
               </h2>
               <p className="text-slate-600 text-xs sm:text-sm mt-1">
@@ -1047,20 +1047,20 @@ export default function HouseboatDetailClient({
           </div>
 
           {routeStops.length > 0 ? (
-            <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-emerald-100">
+            <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-sky-100">
               {routeStops.map((stop, idx) => {
                 const Icon = STOP_ICONS[stop.stopType || 'cruise'] || Compass;
                 return (
                   <div key={stop._key || idx} className="relative">
-                    <span className="absolute -left-6 sm:-left-8 top-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0f8a4b] text-white flex items-center justify-center shadow-xs">
+                    <span className="absolute -left-6 sm:-left-8 top-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-xs">
                       <Icon size={13} />
                     </span>
-                    <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80">
+                    <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-xs font-bold text-[#0f8a4b] bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
+                        <span className="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full">
                           {stop.time}
                         </span>
-                        <h3 className="font-semibold text-sm sm:text-base text-slate-900">
+                        <h3 className="font-semibold text-sm sm:text-base text-slate-800">
                           {stop.title}
                         </h3>
                       </div>
@@ -1080,13 +1080,13 @@ export default function HouseboatDetailClient({
               })}
             </div>
           ) : (
-            <div className="bg-[#fbfaf7] rounded-2xl p-5 border border-slate-200/80 space-y-4">
+            <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
                 <div className="bg-white p-4 rounded-xl border border-slate-200/70">
                   <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block mb-1">
                     Boarding & Departure
                   </span>
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-slate-800">
                     {activeCruise.checkInTime} at {boat.boardingLocation}
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
@@ -1100,7 +1100,7 @@ export default function HouseboatDetailClient({
                       ? 'Cruise & Meal Stop'
                       : 'Lake Cruise & Anchoring'}
                   </span>
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-slate-800">
                     Alleppey Lakes, Village Canals & Meal Breaks
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
@@ -1114,7 +1114,7 @@ export default function HouseboatDetailClient({
                   <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block mb-1">
                     Return & Check-out
                   </span>
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-slate-800">
                     {activeCruise.checkOutTime} at {boat.returnLocation || boat.boardingLocation}
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
@@ -1135,7 +1135,7 @@ export default function HouseboatDetailClient({
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <UtensilsCrossed size={20} className="text-sky-700" />
-                <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a]">
+                <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
                   Onboard Kerala Food Menu
                 </h2>
               </div>
@@ -1158,8 +1158,8 @@ export default function HouseboatDetailClient({
                   onClick={() => setFoodFilter(tab.key)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     foodFilter === tab.key
-                      ? 'bg-[#0f8a4b] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-sky-600'
                   }`}
                 >
                   {tab.label}
@@ -1173,7 +1173,7 @@ export default function HouseboatDetailClient({
               {foodCourses.map((course) => (
                 <div
                   key={course.key}
-                  className="bg-[#fbfaf7] rounded-2xl overflow-hidden border border-slate-200/80 flex flex-col"
+                  className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 flex flex-col"
                 >
                   {course.image && (
                     <div className="relative h-36 w-full overflow-hidden">
@@ -1189,7 +1189,7 @@ export default function HouseboatDetailClient({
                   <div className="p-4 flex-1 flex flex-col justify-between gap-2.5">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="font-playfair font-bold text-base text-[#0b1f3a]">
+                        <h3 className="font-semibold text-base text-slate-800">
                           {course.title}
                         </h3>
                         {course.timing && (
@@ -1208,7 +1208,7 @@ export default function HouseboatDetailClient({
                       {(foodFilter === 'all' || foodFilter === 'veg') &&
                         course.vegItems.length > 0 && (
                           <div className="mt-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block mb-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 block mb-1">
                               Vegetarian
                             </span>
                             <ul className="text-xs text-slate-700 space-y-0.5 list-disc list-inside">
@@ -1238,7 +1238,7 @@ export default function HouseboatDetailClient({
               ))}
             </div>
           ) : (
-            <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80 text-xs sm:text-sm text-slate-600 flex items-center gap-2.5">
+            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs sm:text-sm text-slate-600 flex items-center gap-2.5">
               <Coffee size={18} className="text-sky-600 shrink-0" />
               <span>
                 Meals included for {activeCruise.label}:{' '}
@@ -1260,7 +1260,7 @@ export default function HouseboatDetailClient({
           className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10 space-y-7"
         >
           <div>
-            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a] mb-4">
+            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2] mb-4">
               Facilities & Important Information
             </h2>
 
@@ -1272,11 +1272,11 @@ export default function HouseboatDetailClient({
                 ).map((item, idx) => (
                   <div
                     key={`${item}-${idx}`}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-[#fbfaf7] p-3.5 rounded-2xl border border-slate-200/70"
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70"
                   >
                     <CheckCircle2
                       size={17}
-                      className="text-emerald-600 shrink-0 mt-0.5"
+                      className="text-sky-600 shrink-0 mt-0.5"
                     />
                     <span>{item}</span>
                   </div>
@@ -1290,7 +1290,7 @@ export default function HouseboatDetailClient({
             <div className="pt-6 border-t border-slate-100">
               <div className="flex items-center gap-2 mb-4">
                 <ShieldCheck size={20} className="text-sky-700" />
-                <h3 className="font-playfair text-xl font-semibold text-[#0b1f3a]">
+                <h3 className="text-lg sm:text-xl font-semibold text-slate-800">
                   Policies & Cruise Guidelines
                 </h3>
               </div>
@@ -1298,9 +1298,9 @@ export default function HouseboatDetailClient({
                 {policyEntries.map((policy) => (
                   <div
                     key={policy.label}
-                    className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80"
+                    className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80"
                   >
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#0b1f3a] mb-1.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-1.5">
                       {policy.label}
                     </h4>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -1324,7 +1324,7 @@ export default function HouseboatDetailClient({
         {!embedded && similarBoats.length > 0 && (
           <section id="similar-houseboats" className="mb-12">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a]">
+              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
                 Explore Similar Houseboats
               </h2>
               <Link
@@ -1351,7 +1351,7 @@ export default function HouseboatDetailClient({
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                         sizes="(max-width: 640px) 100vw, 25vw"
                       />
-                      <span className="absolute top-3 left-3 bg-[#0b1f3a]/85 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">
+                      <span className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">
                         {other.category === 'sharing'
                           ? 'Sharing Houseboat'
                           : 'Private Houseboat'}
@@ -1359,7 +1359,7 @@ export default function HouseboatDetailClient({
                     </div>
 
                     <div className="p-4">
-                      <h3 className="font-playfair font-bold text-base text-[#0b1f3a] group-hover:text-sky-700 transition-colors line-clamp-1">
+                      <h3 className="font-semibold text-base text-slate-800 group-hover:text-sky-600 transition-colors line-clamp-1">
                         {other.title}
                       </h3>
                       <div className="flex items-center gap-3 text-xs text-slate-500 mt-1.5 font-medium">
@@ -1373,7 +1373,7 @@ export default function HouseboatDetailClient({
                   </div>
 
                   <div className="px-4 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <div className="text-sm font-bold text-[#0b1f3a]">
+                    <div className="text-sm font-bold text-slate-800">
                       {other.price && other.price > 0 ? (
                         <>
                           ₹{other.price.toLocaleString('en-IN')}
@@ -1406,7 +1406,7 @@ export default function HouseboatDetailClient({
           >
             <div className="flex items-center gap-2 mb-5">
               <HelpCircle size={20} className="text-sky-700" />
-              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a]">
+              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
                 Frequently Asked Questions
               </h2>
             </div>
@@ -1425,7 +1425,7 @@ export default function HouseboatDetailClient({
                       onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                       className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
                     >
-                      <span className="font-semibold text-sm sm:text-base text-[#0b1f3a]">
+                      <span className="font-semibold text-sm sm:text-base text-slate-800">
                         {faq.question}
                       </span>
                       <ChevronDown
@@ -1565,7 +1565,7 @@ export default function HouseboatDetailClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#fbfaf7] text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-14">

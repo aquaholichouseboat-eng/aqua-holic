@@ -110,7 +110,7 @@ export default async function AllHouseboatsPage() {
     contactData?.phoneRaw || settingsData?.supportPhone || '+919876543210';
 
   return (
-    <div className="min-h-screen bg-[#fbfaf7] text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between">
       <Navbar />
 
       <AllHouseboatsClient
