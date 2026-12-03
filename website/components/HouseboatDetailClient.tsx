@@ -847,174 +847,181 @@ export default function HouseboatDetailClient({
           id="about-houseboat"
           className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10"
         >
-          <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2] mb-3">
-            About This Houseboat
-          </h2>
-          <p className="text-slate-600 leading-[1.75] text-[15px] sm:text-base max-w-4xl">
-            {boat.longDesc || boat.desc}
-          </p>
-
-          {/* Core Specs Grid (rendered dynamically from configured CMS fields) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6">
-            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                <BedDouble size={18} />
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+            {/* Left Editorial Overview & Vessel Highlights */}
+            <div className="lg:col-span-7 space-y-5">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Bedrooms
-                </p>
-                <p className="font-semibold text-sm text-slate-800 mt-0.5">
-                  {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
-                </p>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-sky-600 mb-1.5">
+                  <Ship size={13} />
+                  <span>Vessel Overview</span>
+                </div>
+                <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
+                  About This Houseboat
+                </h2>
               </div>
+
+              <p className="text-slate-600 leading-[1.75] text-[15px] sm:text-base">
+                {boat.longDesc || boat.desc}
+              </p>
+
+              {/* Highlights */}
+              {boat.highlights && boat.highlights.length > 0 && (
+                <div className="pt-4 border-t border-slate-100">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                    Key Highlights
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {boat.highlights.map((h, i) => (
+                      <div
+                        key={`${h}-${i}`}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 py-1.5 font-medium"
+                      >
+                        <span className="w-6 h-6 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <Sparkles size={13} />
+                        </span>
+                        <span className="leading-snug pt-0.5">{h}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Suitable Guest Types & Special Facilities */}
+              {((boat.vesselDetails?.suitableFor &&
+                boat.vesselDetails.suitableFor.length > 0) ||
+                (boat.vesselDetails?.specialFacilities &&
+                  boat.vesselDetails.specialFacilities.length > 0)) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                  {boat.vesselDetails?.suitableFor &&
+                    boat.vesselDetails.suitableFor.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                          Ideal For
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {boat.vesselDetails.suitableFor.map((item) => (
+                            <span
+                              key={item}
+                              className="bg-sky-50 text-sky-700 border border-sky-200/70 px-2.5 py-1 rounded-full text-xs font-medium"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                  {boat.vesselDetails?.specialFacilities &&
+                    boat.vesselDetails.specialFacilities.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                          Special Facilities
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {boat.vesselDetails.specialFacilities.map((fac) => (
+                            <span
+                              key={fac}
+                              className="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-full text-xs font-medium"
+                            >
+                              {fac}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                </div>
+              )}
             </div>
 
-            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                <Users size={18} />
+            {/* Right At-a-Glance Vessel Specifications Card */}
+            <div className="lg:col-span-5 bg-gradient-to-br from-slate-50 via-sky-50/40 to-white rounded-2xl p-5 sm:p-6 border border-sky-100/90">
+              <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 mb-3">
+                Vessel Specifications
+              </p>
+
+              <div className="divide-y divide-slate-200/70">
+                <div className="py-3 first:pt-1 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 text-slate-600 text-xs sm:text-sm">
+                    <span className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                      <BedDouble size={16} />
+                    </span>
+                    <span>Bedrooms</span>
+                  </div>
+                  <span className="font-semibold text-sm text-slate-800">
+                    {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
+                  </span>
+                </div>
+
+                <div className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 text-slate-600 text-xs sm:text-sm">
+                    <span className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                      <Users size={16} />
+                    </span>
+                    <span>Max Capacity</span>
+                  </div>
+                  <span className="font-semibold text-sm text-slate-800">
+                    {boat.maxGuests ? `Up to ${boat.maxGuests} Guests` : boat.capacity}
+                  </span>
+                </div>
+
+                {typeof boat.bathrooms === 'number' && boat.bathrooms > 0 && (
+                  <div className="py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 text-slate-600 text-xs sm:text-sm">
+                      <span className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                        <Bath size={16} />
+                      </span>
+                      <span>Bathrooms</span>
+                    </div>
+                    <span className="font-semibold text-sm text-slate-800">
+                      {boat.bathrooms} Attached
+                    </span>
+                  </div>
+                )}
+
+                {(boat.acDetails?.timingText || activeCruise.acTimingNote) && (
+                  <div className="py-3 last:pb-1 flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5 text-slate-600 text-xs sm:text-sm shrink-0">
+                      <span className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-sky-600 flex items-center justify-center shrink-0">
+                        <Snowflake size={16} />
+                      </span>
+                      <span>AC Schedule</span>
+                    </div>
+                    <span className="font-semibold text-xs sm:text-sm text-slate-800 text-right leading-snug">
+                      {boat.acDetails?.timingText || activeCruise.acTimingNote}
+                    </span>
+                  </div>
+                )}
               </div>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Max Capacity
-                </p>
-                <p className="font-semibold text-sm text-slate-800 mt-0.5">
-                  {boat.maxGuests ? `Up to ${boat.maxGuests} Guests` : boat.capacity}
-                </p>
-              </div>
+
+              {(boat.vesselDetails?.livingArea ||
+                boat.vesselDetails?.diningArea ||
+                boat.vesselDetails?.upperDeck) && (
+                <div className="mt-4 pt-4 border-t border-slate-200/80 space-y-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Onboard Spaces
+                  </p>
+                  {boat.vesselDetails.livingArea && (
+                    <div className="text-xs sm:text-sm text-slate-700">
+                      <span className="font-semibold text-slate-800">Living Area: </span>
+                      <span>{boat.vesselDetails.livingArea}</span>
+                    </div>
+                  )}
+                  {boat.vesselDetails.diningArea && (
+                    <div className="text-xs sm:text-sm text-slate-700">
+                      <span className="font-semibold text-slate-800">Dining Space: </span>
+                      <span>{boat.vesselDetails.diningArea}</span>
+                    </div>
+                  )}
+                  {boat.vesselDetails.upperDeck && (
+                    <div className="text-xs sm:text-sm text-slate-700">
+                      <span className="font-semibold text-slate-800">Upper Deck: </span>
+                      <span>{boat.vesselDetails.upperDeck}</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-
-            {typeof boat.bathrooms === 'number' && boat.bathrooms > 0 && (
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                  <Bath size={18} />
-                </div>
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                    Bathrooms
-                  </p>
-                  <p className="font-semibold text-sm text-slate-800 mt-0.5">
-                    {boat.bathrooms} Attached Bathroom{boat.bathrooms > 1 ? 's' : ''}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {(boat.acDetails?.timingText || activeCruise.acTimingNote) && (
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                  <Snowflake size={18} />
-                </div>
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                    Air Conditioning
-                  </p>
-                  <p className="font-semibold text-xs sm:text-sm text-slate-800 mt-0.5">
-                    {boat.acDetails?.timingText || activeCruise.acTimingNote}
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
-
-          {/* Vessel Spaces (Living, Dining, Upper Deck) if configured in Sanity */}
-          {(boat.vesselDetails?.livingArea ||
-            boat.vesselDetails?.diningArea ||
-            boat.vesselDetails?.upperDeck) && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-4">
-              {boat.vesselDetails.livingArea && (
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-                  <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block">
-                    Living Area
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-700 mt-1">
-                    {boat.vesselDetails.livingArea}
-                  </p>
-                </div>
-              )}
-              {boat.vesselDetails.diningArea && (
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-                  <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block">
-                    Dining Space
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-700 mt-1">
-                    {boat.vesselDetails.diningArea}
-                  </p>
-                </div>
-              )}
-              {boat.vesselDetails.upperDeck && (
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
-                  <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block">
-                    Upper Deck / Sundeck
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-700 mt-1">
-                    {boat.vesselDetails.upperDeck}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Suitable Guest Types & Special Facilities */}
-          {((boat.vesselDetails?.suitableFor &&
-            boat.vesselDetails.suitableFor.length > 0) ||
-            (boat.vesselDetails?.specialFacilities &&
-              boat.vesselDetails.specialFacilities.length > 0)) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 pt-5 border-t border-slate-100">
-              {boat.vesselDetails?.suitableFor &&
-                boat.vesselDetails.suitableFor.length > 0 && (
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                      Suitable For
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {boat.vesselDetails.suitableFor.map((item) => (
-                        <span
-                          key={item}
-                          className="bg-sky-50 text-sky-800 border border-sky-200/70 px-3 py-1 rounded-full text-xs font-medium"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-              {boat.vesselDetails?.specialFacilities &&
-                boat.vesselDetails.specialFacilities.length > 0 && (
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                      Special Facilities
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {boat.vesselDetails.specialFacilities.map((fac) => (
-                        <span
-                          key={fac}
-                          className="bg-sky-50 text-sky-800 border border-sky-200/70 px-3 py-1 rounded-full text-xs font-medium"
-                        >
-                          {fac}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-            </div>
-          )}
-
-          {/* Highlights */}
-          {boat.highlights && boat.highlights.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6 pt-5 border-t border-slate-100">
-              {boat.highlights.map((h, i) => (
-                <div
-                  key={`${h}-${i}`}
-                  className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70 font-medium"
-                >
-                  <Sparkles size={15} className="text-sky-600 shrink-0 mt-0.5" />
-                  <span>{h}</span>
-                </div>
-              ))}
-            </div>
-          )}
         </section>
 
         {/* SECTION D: CRUISE ROUTE & SCHEDULE TIMELINE */}
@@ -1022,51 +1029,76 @@ export default function HouseboatDetailClient({
           id="cruise-route"
           className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-            <div>
-              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
-                Cruise Route & Schedule
-              </h2>
-              <p className="text-slate-600 text-xs sm:text-sm mt-1">
-                {boat.routeSummary ||
-                  `Schedule overview for ${activeCruise.label} departing from ${boat.boardingLocation || 'Alleppey Backwaters'}.`}
-              </p>
+          <div className="mb-5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-sky-600 mb-1.5">
+              <Compass size={13} />
+              <span>Backwater Itinerary</span>
             </div>
-            <div className="flex flex-wrap gap-2 text-xs font-medium">
-              <span className="inline-flex items-center gap-1.5 bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-full">
-                <MapPin size={13} />
-                <span>Boarding: {boat.boardingLocation}</span>
+            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
+              Cruise Route & Schedule
+            </h2>
+            <p className="text-slate-600 text-xs sm:text-sm mt-1.5 max-w-3xl leading-relaxed">
+              {boat.routeSummary ||
+                `Schedule overview for ${activeCruise.label} departing from ${boat.boardingLocation || 'Alleppey Backwaters'}.`}
+            </p>
+          </div>
+
+          {/* Sleek Boarding & Return Summary Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7 p-4 rounded-2xl bg-gradient-to-r from-sky-50/75 via-slate-50 to-sky-50/75 border border-sky-100/90">
+            <div className="flex items-start gap-3">
+              <span className="w-8 h-8 rounded-xl bg-white border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                <MapPin size={15} />
               </span>
-              {boat.returnLocation && (
-                <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full">
-                  <Clock size={13} />
-                  <span>Return: {activeCruise.checkOutTime}</span>
+              <div className="min-w-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-700 block">
+                  {activeCruise.cruiseType === 'dayCruise'
+                    ? `Boarding · ${activeCruise.checkInTime}`
+                    : `Boarding · ${activeCruise.checkInTime}`}
                 </span>
-              )}
+                <p className="text-xs sm:text-sm font-medium text-slate-800 leading-snug mt-0.5">
+                  {boat.boardingLocation}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 sm:border-l sm:border-sky-200/70 sm:pl-4">
+              <span className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+                <Clock size={15} />
+              </span>
+              <div className="min-w-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">
+                  {activeCruise.cruiseType === 'dayCruise'
+                    ? `Return · ${activeCruise.checkOutTime}`
+                    : `Check-out · ${activeCruise.checkOutTime}`}
+                </span>
+                <p className="text-xs sm:text-sm font-medium text-slate-800 leading-snug mt-0.5">
+                  {boat.returnLocation || boat.boardingLocation}
+                </p>
+              </div>
             </div>
           </div>
 
           {routeStops.length > 0 ? (
-            <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-sky-100">
+            <div className="relative pl-8 sm:pl-10 space-y-4 before:content-[''] before:absolute before:left-3.5 sm:before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-sky-500 before:via-sky-200 before:to-slate-200">
               {routeStops.map((stop, idx) => {
                 const Icon = STOP_ICONS[stop.stopType || 'cruise'] || Compass;
                 return (
-                  <div key={stop._key || idx} className="relative">
-                    <span className="absolute -left-6 sm:-left-8 top-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-xs">
+                  <div key={stop._key || idx} className="relative group">
+                    <span className="absolute -left-8 sm:-left-10 top-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-600 text-white flex items-center justify-center shadow-xs ring-4 ring-white">
                       <Icon size={13} />
                     </span>
-                    <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full">
-                          {stop.time}
-                        </span>
+                    <div className="bg-white hover:bg-sky-50/25 rounded-2xl p-4 sm:p-5 border border-slate-200/80 hover:border-sky-200 transition-colors">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                         <h3 className="font-semibold text-sm sm:text-base text-slate-800">
                           {stop.title}
                         </h3>
+                        <span className="text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full shrink-0">
+                          {stop.time}
+                        </span>
                       </div>
                       {stop.location && (
                         <p className="text-xs text-slate-500 font-medium mb-1">
-                          Destination: {stop.location}
+                          {stop.location}
                         </p>
                       )}
                       {stop.description && (
@@ -1080,45 +1112,81 @@ export default function HouseboatDetailClient({
               })}
             </div>
           ) : (
-            <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
-                <div className="bg-white p-4 rounded-xl border border-slate-200/70">
-                  <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block mb-1">
-                    Boarding & Departure
-                  </span>
-                  <p className="font-semibold text-slate-800">
-                    {activeCruise.checkInTime} at {boat.boardingLocation}
+            <div className="relative">
+              {/* Desktop horizontal connector line */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute top-8 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-sky-200 via-sky-400 to-sky-200"
+              />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
+                {/* Step 01 */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-sky-200 transition-colors flex flex-col">
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-600 text-white text-xs font-bold shadow-xs ring-4 ring-white">
+                      01
+                    </span>
+                    <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">
+                      {activeCruise.checkInTime}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold text-sm sm:text-base text-slate-800 mb-1">
+                    Boarding & Welcome
+                  </h3>
+                  <p className="text-xs text-sky-700 font-medium mb-2">
+                    {boat.boardingLocation}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Welcome refreshments served upon boarding as the cruise enters the backwaters.
-                  </p>
-                </div>
-
-                <div className="bg-white p-4 rounded-xl border border-slate-200/70">
-                  <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block mb-1">
-                    {activeCruise.cruiseType === 'dayCruise'
-                      ? 'Cruise & Meal Stop'
-                      : 'Lake Cruise & Anchoring'}
-                  </span>
-                  <p className="font-semibold text-slate-800">
-                    Alleppey Lakes, Village Canals & Meal Breaks
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {activeCruise.cruiseType === 'dayCruise'
-                      ? 'Continuous daytime cruising with onboard lunch break and evening tea before return.'
-                      : 'Scenic afternoon cruise, sunset village anchoring, freshly cooked dinner, and serene morning sail.'}
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-auto">
+                    Warm welcome drinks served onboard as your houseboat sets sail into the Alleppey backwaters.
                   </p>
                 </div>
 
-                <div className="bg-white p-4 rounded-xl border border-slate-200/70">
-                  <span className="text-[11px] uppercase tracking-wider text-sky-700 font-semibold block mb-1">
+                {/* Step 02 */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-sky-200 transition-colors flex flex-col">
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-600 text-white text-xs font-bold shadow-xs ring-4 ring-white">
+                      02
+                    </span>
+                    <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full">
+                      {activeCruise.cruiseType === 'dayCruise'
+                        ? 'Daytime Cruise'
+                        : 'Lakes & Anchoring'}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold text-sm sm:text-base text-slate-800 mb-1">
+                    {activeCruise.cruiseType === 'dayCruise'
+                      ? 'Backwater Cruise & Lunch'
+                      : 'Lake Cruise & Village Anchoring'}
+                  </h3>
+                  <p className="text-xs text-sky-700 font-medium mb-2">
+                    Punnamada, Vembanad & Scenic Canals
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-auto">
+                    {activeCruise.cruiseType === 'dayCruise'
+                      ? 'Leisurely daytime cruising across wide lakes and palm-fringed canals with freshly prepared lunch and evening tea.'
+                      : 'Scenic afternoon sailing with onboard Kerala lunch, sunset village anchoring, freshly cooked dinner, and peaceful morning sail.'}
+                  </p>
+                </div>
+
+                {/* Step 03 */}
+                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-sky-200 transition-colors flex flex-col">
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-600 text-white text-xs font-bold shadow-xs ring-4 ring-white">
+                      03
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
+                      {activeCruise.checkOutTime}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold text-sm sm:text-base text-slate-800 mb-1">
                     Return & Check-out
-                  </span>
-                  <p className="font-semibold text-slate-800">
-                    {activeCruise.checkOutTime} at {boat.returnLocation || boat.boardingLocation}
+                  </h3>
+                  <p className="text-xs text-sky-700 font-medium mb-2">
+                    {boat.returnLocation || boat.boardingLocation}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Detailed custom route checkpoints can be configured per houseboat in Sanity CMS.
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-auto">
+                    {activeCruise.cruiseType === 'dayCruise'
+                      ? 'Gentle return sail back to the jetty following evening tea and snacks.'
+                      : 'Fresh Kerala breakfast served during the morning cruise prior to check-out at the jetty.'}
                   </p>
                 </div>
               </div>
@@ -1131,22 +1199,23 @@ export default function HouseboatDetailClient({
           id="food-menu"
           className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
             <div>
-              <div className="flex items-center gap-2 mb-1.5">
-                <UtensilsCrossed size={20} className="text-sky-700" />
-                <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
-                  Onboard Kerala Food Menu
-                </h2>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-sky-600 mb-1.5">
+                <UtensilsCrossed size={13} />
+                <span>Culinary Experience</span>
               </div>
-              <p className="text-slate-600 text-xs sm:text-sm max-w-2xl">
-                Showing only the meals included in <strong>{activeCruise.label}</strong> (
-                {activeCruise.includedMeals.join(', ')}). Select your dietary preference for your enquiry:
+              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
+                Onboard Kerala Food Menu
+              </h2>
+              <p className="text-slate-600 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
+                Freshly prepared by our onboard chef for{' '}
+                <strong className="text-slate-800">{activeCruise.label}</strong>. Select your dietary preference for your WhatsApp enquiry:
               </p>
             </div>
 
             {/* Veg / Non-Veg Preference Switcher */}
-            <div className="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200 self-start md:self-auto">
+            <div className="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200 self-start md:self-auto shrink-0">
               {[
                 { key: 'all' as const, label: 'All Options' },
                 { key: 'nonVeg' as const, label: 'Non-Veg Menu' },
@@ -1168,74 +1237,110 @@ export default function HouseboatDetailClient({
             </div>
           </div>
 
-          {foodCourses.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {foodCourses.map((course) => (
-                <div
-                  key={course.key}
-                  className="bg-slate-50 rounded-2xl overflow-hidden border border-slate-200/80 flex flex-col"
+          {/* Included Meals Strip */}
+          {activeCruise.includedMeals.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pb-5 mb-5 border-b border-slate-100">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+                Included Meals:
+              </span>
+              {activeCruise.includedMeals.map((meal) => (
+                <span
+                  key={meal}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium bg-sky-50/80 text-sky-800 border border-sky-100 px-2.5 py-0.5 rounded-full"
                 >
-                  {course.image && (
-                    <div className="relative h-36 w-full overflow-hidden">
-                      <Image
-                        src={course.image}
-                        alt={course.title}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                      />
-                    </div>
-                  )}
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-2.5">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <h3 className="font-semibold text-base text-slate-800">
-                          {course.title}
-                        </h3>
+                  <Check size={11} className="text-sky-600 shrink-0" />
+                  <span>{meal}</span>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {foodCourses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {foodCourses.map((course, idx) => {
+                const spanFull = foodCourses.length % 2 === 1 && idx === 0;
+                return (
+                  <div
+                    key={course.key}
+                    className={`rounded-2xl border border-slate-200/80 hover:border-sky-200 bg-gradient-to-br from-white to-slate-50/70 p-4 sm:p-5 transition-colors flex flex-col sm:flex-row gap-4 ${
+                      spanFull ? 'md:col-span-2' : ''
+                    }`}
+                  >
+                    {course.image && (
+                      <div className="relative h-36 sm:h-24 sm:w-28 rounded-xl overflow-hidden shrink-0 border border-slate-200/70">
+                        <Image
+                          src={course.image}
+                          alt={course.title}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 640px) 100vw, 120px"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-100 w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className="font-semibold text-base text-slate-800 truncate">
+                            {course.title}
+                          </h3>
+                        </div>
                         {course.timing && (
-                          <span className="text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full shrink-0">
+                          <span className="text-[11px] font-medium text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-0.5 rounded-full shrink-0">
                             {course.timing}
                           </span>
                         )}
                       </div>
 
                       {course.description && (
-                        <p className="text-xs text-slate-600 leading-relaxed mb-2">
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                           {course.description}
                         </p>
                       )}
 
-                      {(foodFilter === 'all' || foodFilter === 'veg') &&
-                        course.vegItems.length > 0 && (
-                          <div className="mt-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 block mb-1">
-                              Vegetarian
-                            </span>
-                            <ul className="text-xs text-slate-700 space-y-0.5 list-disc list-inside">
-                              {course.vegItems.map((item) => (
-                                <li key={item}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+                      {((foodFilter === 'all' || foodFilter === 'veg') &&
+                        course.vegItems.length > 0) ||
+                      ((foodFilter === 'all' || foodFilter === 'nonVeg') &&
+                        course.nonVegItems.length > 0) ? (
+                        <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {(foodFilter === 'all' || foodFilter === 'veg') &&
+                            course.vegItems.length > 0 && (
+                              <div>
+                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 mb-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-sky-600" />
+                                  Vegetarian
+                                </span>
+                                <ul className="text-xs text-slate-700 space-y-0.5 list-disc list-inside">
+                                  {course.vegItems.map((item) => (
+                                    <li key={item}>{item}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
 
-                      {(foodFilter === 'all' || foodFilter === 'nonVeg') &&
-                        course.nonVegItems.length > 0 && (
-                          <div className="mt-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block mb-1">
-                              Non-Vegetarian
-                            </span>
-                            <ul className="text-xs text-slate-700 space-y-0.5 list-disc list-inside">
-                              {course.nonVegItems.map((item) => (
-                                <li key={item}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+                          {(foodFilter === 'all' || foodFilter === 'nonVeg') &&
+                            course.nonVegItems.length > 0 && (
+                              <div>
+                                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800 mb-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+                                  Non-Vegetarian
+                                </span>
+                                <ul className="text-xs text-slate-700 space-y-0.5 list-disc list-inside">
+                                  {course.nonVegItems.map((item) => (
+                                    <li key={item}>{item}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                        </div>
+                      ) : null}
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs sm:text-sm text-slate-600 flex items-center gap-2.5">
@@ -1257,28 +1362,31 @@ export default function HouseboatDetailClient({
         {/* SECTION G: FACILITIES & IMPORTANT INFORMATION */}
         <section
           id="facilities-policies"
-          className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10 space-y-7"
+          className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10 space-y-6"
         >
           <div>
-            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2] mb-4">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-sky-600 mb-1.5">
+              <ShieldCheck size={13} />
+              <span>Onboard Comfort & Policies</span>
+            </div>
+            <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2] mb-5">
               Facilities & Important Information
             </h2>
 
             {/* Package Inclusions & Amenities */}
             {(boat.inclusions.length > 0 || (boat.amenities && boat.amenities.length > 0)) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-medium">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {Array.from(
                   new Set([...(boat.inclusions || []), ...(boat.amenities || [])])
                 ).map((item, idx) => (
                   <div
                     key={`${item}-${idx}`}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70"
+                    className="flex items-center gap-3 text-xs sm:text-sm text-slate-700 font-medium bg-white hover:bg-sky-50/35 px-4 py-3.5 rounded-2xl border border-slate-200/80 hover:border-sky-200 transition-colors"
                   >
-                    <CheckCircle2
-                      size={17}
-                      className="text-sky-600 shrink-0 mt-0.5"
-                    />
-                    <span>{item}</span>
+                    <span className="w-7 h-7 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                      <CheckCircle2 size={15} />
+                    </span>
+                    <span className="leading-snug">{item}</span>
                   </div>
                 ))}
               </div>
@@ -1289,16 +1397,16 @@ export default function HouseboatDetailClient({
           {policyEntries.length > 0 ? (
             <div className="pt-6 border-t border-slate-100">
               <div className="flex items-center gap-2 mb-4">
-                <ShieldCheck size={20} className="text-sky-700" />
-                <h3 className="text-lg sm:text-xl font-semibold text-slate-800">
+                <ShieldCheck size={18} className="text-sky-600" />
+                <h3 className="text-base sm:text-lg font-semibold text-slate-800">
                   Policies & Cruise Guidelines
                 </h3>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {policyEntries.map((policy) => (
                   <div
                     key={policy.label}
-                    className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80"
+                    className="bg-slate-50/75 rounded-2xl p-4 sm:p-5 border border-slate-200/80 border-l-4 border-l-sky-500"
                   >
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-1.5">
                       {policy.label}
@@ -1311,11 +1419,18 @@ export default function HouseboatDetailClient({
               </div>
             </div>
           ) : (
-            <div className="pt-5 border-t border-slate-100 flex items-start gap-2.5 text-xs sm:text-sm text-slate-600">
-              <Info size={17} className="text-sky-600 shrink-0 mt-0.5" />
-              <span>
-                Guest capacity ({boat.capacity}), AC operating schedule, extra-guest charges, and seasonal/cancellation terms are confirmed transparently during your WhatsApp enquiry prior to reservation.
+            <div className="bg-gradient-to-r from-slate-50 via-sky-50/45 to-slate-50 rounded-2xl p-4 sm:p-5 border border-sky-100 flex items-start gap-3 text-xs sm:text-sm text-slate-600">
+              <span className="w-8 h-8 rounded-xl bg-white border border-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                <Info size={16} />
               </span>
+              <div className="leading-relaxed">
+                <span className="font-semibold text-slate-800 block mb-0.5">
+                  Booking & Stay Guidelines
+                </span>
+                <span>
+                  Guest capacity ({boat.capacity}), AC operating schedule, extra-guest charges, and seasonal or cancellation terms are confirmed transparently during your WhatsApp enquiry prior to reservation.
+                </span>
+              </div>
             </div>
           )}
         </section>
