@@ -115,6 +115,10 @@ export interface Houseboat {
   bedrooms: number;
   bathrooms?: number | null;
   price: number;
+  overnightPrice?: number | null;
+  overnightTiming?: string | null;
+  dayCruisePrice?: number | null;
+  dayCruiseTiming?: string | null;
   unit: string;
   image: string;
   gallery: string[];

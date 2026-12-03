@@ -15,6 +15,8 @@ export interface ResolvedCruiseOption {
   checkInTime: string;
   checkOutTime: string;
   duration: string;
+  timingLabel?: string;
+  isPopular?: boolean;
   price: number | null;
   priceUnit: string;
   extraGuestCharge: number | null;
@@ -108,15 +110,31 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
               ? '6 Hours'
               : 'Overnight Stay';
 
+        const checkIn = pkg.checkInTime || defaultCheckIn;
+        const checkOut = pkg.checkOutTime || defaultCheckOut;
+        const fallbackPrice =
+          type === 'dayCruise'
+            ? boat.dayCruisePrice ?? null
+            : type === 'overnight'
+              ? boat.overnightPrice ?? (boat.price > 0 ? boat.price : null)
+              : null;
+
         return {
           cruiseType: type,
           label: CRUISE_LABELS[type] || 'Overnight Cruise',
           title: pkg.title || CRUISE_LABELS[type] || 'Cruise Package',
           description: pkg.description || '',
-          checkInTime: pkg.checkInTime || defaultCheckIn,
-          checkOutTime: pkg.checkOutTime || defaultCheckOut,
+          checkInTime: checkIn,
+          checkOutTime: checkOut,
           duration: pkg.duration || defaultDuration,
-          price: typeof pkg.price === 'number' && pkg.price > 0 ? pkg.price : null,
+          timingLabel:
+            type === 'dayCruise' && boat.dayCruiseTiming
+              ? boat.dayCruiseTiming
+              : type === 'overnight' && boat.overnightTiming
+                ? boat.overnightTiming
+                : `${checkIn} – ${checkOut}`,
+          isPopular: type === 'overnight',
+          price: typeof pkg.price === 'number' && pkg.price > 0 ? pkg.price : fallbackPrice,
           priceUnit: pkg.priceUnit || (type === 'dayCruise' ? '/ cruise' : '/ night'),
           extraGuestCharge:
             typeof pkg.extraGuestCharge === 'number' && pkg.extraGuestCharge > 0
@@ -135,43 +153,62 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
   }
 
   const basePrice = typeof boat.price === 'number' && boat.price > 0 ? boat.price : null;
+  const dayPrice =
+    typeof boat.dayCruisePrice === 'number' && boat.dayCruisePrice > 0
+      ? boat.dayCruisePrice
+      : null;
+  const overnightPrice =
+    typeof boat.overnightPrice === 'number' && boat.overnightPrice > 0
+      ? boat.overnightPrice
+      : !isDayCruiseOnlyBoat(boat)
+        ? basePrice
+        : null;
   const baseFacilities = (boat.inclusions || []).slice(0, 4);
-
-  if (isDayCruiseOnlyBoat(boat)) {
-    return [
-      {
-        cruiseType: 'dayCruise',
-        label: boat.stay || 'Day Cruise',
-        title: boat.stay || 'Day Cruise',
-        description: '',
-        checkInTime: boat.stay?.includes('11:30') ? '11:30 AM' : '11:00 AM',
-        checkOutTime: boat.stay?.includes('5:30') ? '5:30 PM' : '5:00 PM',
-        duration: '6 Hours',
-        price: basePrice,
-        priceUnit: boat.unit || '/ cruise',
-        extraGuestCharge: null,
-        includedMeals: [],
-        facilities: baseFacilities,
-        supportsMultiNight: false,
-        supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
-        acTimingNote: boat.acDetails?.timingText,
-        availabilityStatus: 'configured',
-      },
-    ];
-  }
-
   const is24Hours = (boat.stay || '').toLowerCase().includes('24');
 
-  return [
-    {
-      cruiseType: 'overnight',
-      label: boat.stay || 'Overnight Cruise',
-      title: boat.stay || 'Overnight Cruise',
+  const options: ResolvedCruiseOption[] = [];
+
+  if (dayPrice !== null || isDayCruiseOnlyBoat(boat)) {
+    const checkIn = boat.stay?.includes('11:30') ? '11:30 AM' : '11:00 AM';
+    const checkOut = boat.stay?.includes('5:30') ? '5:30 PM' : '5:00 PM';
+    options.push({
+      cruiseType: 'dayCruise',
+      label: 'Day Cruise',
+      title: 'Day Cruise',
       description: '',
-      checkInTime: '12:00 PM',
-      checkOutTime: is24Hours ? '12:00 PM Next Day' : '9:00 AM Next Day',
+      checkInTime: checkIn,
+      checkOutTime: checkOut,
+      duration: '6 Hours',
+      timingLabel: boat.dayCruiseTiming || `${checkIn} – ${checkOut}`,
+      isPopular: false,
+      price: dayPrice ?? basePrice,
+      priceUnit: '/ cruise',
+      extraGuestCharge: null,
+      includedMeals: [],
+      facilities: baseFacilities,
+      supportsMultiNight: false,
+      supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
+      acTimingNote: boat.acDetails?.timingText,
+      availabilityStatus: 'configured',
+    });
+  }
+
+  if (overnightPrice !== null || !isDayCruiseOnlyBoat(boat)) {
+    const checkIn = '12:00 PM';
+    const checkOut = is24Hours ? '12:00 PM Next Day' : '9:00 AM Next Day';
+    options.push({
+      cruiseType: 'overnight',
+      label: is24Hours ? '24 Hours' : boat.stay || 'Overnight Stay',
+      title: is24Hours ? '24 Hours' : boat.stay || 'Overnight Stay',
+      description: '',
+      checkInTime: checkIn,
+      checkOutTime: checkOut,
       duration: is24Hours ? '24 Hours' : '1 Night',
-      price: basePrice,
+      timingLabel:
+        boat.overnightTiming ||
+        (is24Hours ? '12:00 PM – 12:00 PM' : '12:00 PM – 9:00 AM'),
+      isPopular: true,
+      price: overnightPrice,
       priceUnit: boat.unit || '/ night',
       extraGuestCharge: null,
       includedMeals: [],
@@ -180,8 +217,10 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
       supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
       acTimingNote: boat.acDetails?.timingText,
       availabilityStatus: 'configured',
-    },
-  ];
+    });
+  }
+
+  return options;
 }
 
 /**

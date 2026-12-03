@@ -103,9 +103,15 @@ export default function HouseboatDetailClient({
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
 
   const cruiseOptions = useMemo(() => resolveCruiseOptions(boat), [boat]);
-  const [selectedCruiseType, setSelectedCruiseType] = useState<CruiseTypeKey>(
-    cruiseOptions[0]?.cruiseType || 'overnight'
+  const defaultCruiseType = useMemo(
+    () =>
+      cruiseOptions.find((c) => c.cruiseType === 'overnight')?.cruiseType ||
+      cruiseOptions[0]?.cruiseType ||
+      'overnight',
+    [cruiseOptions]
   );
+  const [selectedCruiseType, setSelectedCruiseType] =
+    useState<CruiseTypeKey>(defaultCruiseType);
 
   const activeCruise = useMemo(
     () =>
@@ -164,9 +170,9 @@ export default function HouseboatDetailClient({
   // Reset image index, active cruise, and guest bounds cleanly if selected vessel changes
   useEffect(() => {
     setActiveImgIndex(0);
-    setSelectedCruiseType(cruiseOptions[0]?.cruiseType || 'overnight');
+    setSelectedCruiseType(defaultCruiseType);
     setCardGuests((prev) => Math.min(Math.max(1, prev), guestLimits.max || 2));
-  }, [boat.slug, cruiseOptions, guestLimits.max]);
+  }, [boat.slug, defaultCruiseType, guestLimits.max]);
 
   const optionalActivities = useMemo(
     () => resolveOptionalActivities(boat, services),
@@ -547,34 +553,70 @@ export default function HouseboatDetailClient({
 
             {/* Right Column: Clean Booking Widget Card Matching Reference Style with Auto Live Price */}
             <div className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-md w-full">
-              {/* 2x2 Control Grid */}
-              <div className="grid grid-cols-2 gap-3">
-                {/* 1. CRUISE TYPE */}
-                <div>
-                  <label
-                    htmlFor="widget-cruise-type"
-                    className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block"
-                  >
-                    Cruise Type
-                  </label>
-                  <select
-                    id="widget-cruise-type"
-                    value={activeCruise.cruiseType}
-                    onChange={(e) =>
-                      setSelectedCruiseType(e.target.value as CruiseTypeKey)
-                    }
-                    className="w-full h-11 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:border-sky-600 cursor-pointer"
-                  >
-                    {cruiseOptions.map((opt) => (
-                      <option key={opt.cruiseType} value={opt.cruiseType}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+              {/* 1. CRUISE TYPE (Separate Selectable Radio Cards) */}
+              <div className="mb-3.5">
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-2 block">
+                  Cruise Type
+                </span>
+                <div role="radiogroup" aria-label="Cruise Type" className="space-y-2">
+                  {cruiseOptions.map((opt) => {
+                    const isSelected = activeCruise.cruiseType === opt.cruiseType;
+                    return (
+                      <button
+                        key={opt.cruiseType}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setSelectedCruiseType(opt.cruiseType)}
+                        className={`w-full rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-sky-600 bg-sky-50/45 ring-1 ring-sky-600/20'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span
+                            className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                              isSelected ? 'border-sky-600' : 'border-slate-300'
+                            }`}
+                          >
+                            {isSelected && (
+                              <span className="w-2 h-2 rounded-full bg-sky-600" />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-sm font-semibold text-slate-800 leading-tight">
+                                {opt.label}
+                              </span>
+                              {opt.isPopular && cruiseOptions.length > 1 && (
+                                <span className="bg-sky-600 text-white text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm leading-none">
+                                  Popular
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-xs text-slate-500 block mt-0.5">
+                              {opt.timingLabel || `${opt.checkInTime} – ${opt.checkOutTime}`}
+                            </span>
+                          </div>
+                        </div>
+
+                        <span className="text-sm sm:text-base font-bold text-slate-800 shrink-0">
+                          {opt.price
+                            ? `₹${opt.price.toLocaleString('en-IN')}`
+                            : 'On Request'}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
+
+              {/* 2-Column Row for Date, Guests, and Full-Time AC */}
+              <div className="grid grid-cols-2 gap-3">
 
                 {/* 2. FULL-TIME AC ("FULL AC" Toggle Button) */}
-                <div>
+                <div className="col-span-2">
                   <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
                     Full-Time AC
                   </span>
