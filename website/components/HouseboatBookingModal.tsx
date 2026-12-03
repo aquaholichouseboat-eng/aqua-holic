@@ -211,16 +211,6 @@ export default function HouseboatBookingModal({
     };
   }, [isOpen, onClose]);
 
-  // Reset AC toggle if selected cruise doesn't support full-time AC upgrade
-  useEffect(() => {
-    const acSupported = Boolean(
-      activeCruise?.supportsFullTimeAc || boat.acDetails?.fullTimeAcAvailable
-    );
-    if (!acSupported) {
-      setFullTimeAc(false);
-    }
-  }, [activeCruise, boat.acDetails?.fullTimeAcAvailable]);
-
   const totalGuests = adults + children;
   const nights =
     activeCruise?.cruiseType === 'dayCruise'
@@ -243,12 +233,18 @@ export default function HouseboatBookingModal({
         fullTimeAcCharge: boat.acDetails?.fullTimeAcCharge,
         selectedActivities,
       }),
-    [activeCruise, nights, totalGuests, boat.baseGuests, fullTimeAc, boat.acDetails?.fullTimeAcCharge, selectedActivities]
+    [
+      activeCruise,
+      nights,
+      totalGuests,
+      boat.baseGuests,
+      fullTimeAc,
+      boat.acDetails?.fullTimeAcCharge,
+      selectedActivities,
+    ]
   );
 
-  const acSupported = Boolean(
-    activeCruise?.supportsFullTimeAc || boat.acDetails?.fullTimeAcAvailable
-  );
+  const acSupported = boat.acDetails?.availabilityType !== 'fullTime';
 
   const acPreferenceLabel = fullTimeAc
     ? 'Full-Time AC Requested'

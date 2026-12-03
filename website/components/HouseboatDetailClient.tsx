@@ -53,6 +53,11 @@ import {
   resolveRouteScheduleForCruise,
 } from '@/lib/houseboat-booking';
 import { urlForImage } from '@/lib/sanity/image';
+import {
+  buildHouseboatWhatsAppMessage,
+  buildWhatsAppUrl,
+  resolveWhatsAppNumber,
+} from '@/lib/whatsapp';
 import Navbar from './Navbar';
 import WhatsAppIcon from './WhatsAppIcon';
 import HouseboatBookingModal from './HouseboatBookingModal';
@@ -142,7 +147,7 @@ export default function HouseboatDetailClient({
     setCardCheckOutDate((prev) => prev || addDaysToIsoDate(tomorrow, 1));
   }, []);
 
-  // Keep check-out valid when cruise type or check-in changes
+  // Default check-in date stays synced cleanly to 1 night unless updated in full modal
   useEffect(() => {
     if (!cardCheckInDate) return;
     if (activeCruise.cruiseType === 'dayCruise') {
@@ -158,13 +163,7 @@ export default function HouseboatDetailClient({
     });
   }, [cardCheckInDate, activeCruise]);
 
-  const cardAcSupported = Boolean(
-    activeCruise?.supportsFullTimeAc || boat.acDetails?.fullTimeAcAvailable
-  );
-
-  useEffect(() => {
-    if (!cardAcSupported) setCardFullTimeAc(false);
-  }, [cardAcSupported]);
+  const cardAcAlreadyIncluded = boat.acDetails?.availabilityType === 'fullTime';
 
   // Reset image index, active cruise, and guest bounds cleanly if selected vessel changes
   useEffect(() => {
@@ -280,6 +279,70 @@ export default function HouseboatDetailClient({
   );
 
   const dialPhone = (supportPhone || '+919876543210').replace(/\s+/g, '');
+
+  const cardWhatsAppUrl = useMemo(() => {
+    const acText = cardAcAlreadyIncluded
+      ? 'Full-Time AC Included'
+      : cardFullTimeAc
+        ? 'Full-Time AC Requested (Add)'
+        : activeCruise.acTimingNote ||
+          boat.acDetails?.timingText ||
+          'No (Standard Scheduled AC)';
+
+    const foodPrefText =
+      foodFilter === 'veg'
+        ? 'Vegetarian'
+        : foodFilter === 'nonVeg'
+          ? 'Non-Vegetarian'
+          : 'Mixed (Veg & Non-Veg)';
+
+    const msg = buildHouseboatWhatsAppMessage({
+      houseboatName: boat.title,
+      categoryLabel:
+        boat.category === 'sharing' ? 'Sharing Houseboat' : 'Private Houseboat',
+      bedrooms: boat.bedrooms,
+      cruiseTypeLabel: activeCruise.label,
+      cruiseTypeKey: activeCruise.cruiseType,
+      checkInDate: formatDisplayDate(cardCheckInDate),
+      checkOutDate:
+        activeCruise.cruiseType === 'dayCruise'
+          ? undefined
+          : formatDisplayDate(cardCheckOutDate),
+      boardingTime: activeCruise.checkInTime,
+      returnTime: activeCruise.checkOutTime,
+      nights: activeCruise.cruiseType === 'dayCruise' ? undefined : cardNights,
+      adults: cardGuests,
+      children: 0,
+      totalGuests: cardGuests,
+      foodPreference: foodPrefText,
+      acPreference: acText,
+      selectedActivities: selectedActivitiesObjects.map((a) =>
+        a.price
+          ? `${a.title} (₹${a.price.toLocaleString('en-IN')}${a.unit ? ` ${a.unit}` : ''})`
+          : a.title
+      ),
+      customerName: 'Direct Website Guest',
+      customerPhone: 'Via WhatsApp Chat',
+      estimatedPriceText: cardEstimate.hasEstimate
+        ? `${cardEstimate.priceDisplay} (${cardEstimate.availabilityDisplay})`
+        : `${cardEstimate.priceDisplay} · ${cardEstimate.availabilityDisplay}`,
+    });
+
+    return buildWhatsAppUrl(resolveWhatsAppNumber(whatsappNumber), msg);
+  }, [
+    boat,
+    activeCruise,
+    cardAcAlreadyIncluded,
+    cardFullTimeAc,
+    cardCheckInDate,
+    cardCheckOutDate,
+    cardNights,
+    cardGuests,
+    foodFilter,
+    selectedActivitiesObjects,
+    cardEstimate,
+    whatsappNumber,
+  ]);
 
   const activeImage = galleryImages[activeImgIndex] || boat.image;
   const hasRating = typeof boat.rating === 'number' && boat.rating > 0;
@@ -510,18 +573,27 @@ export default function HouseboatDetailClient({
                   </select>
                 </div>
 
-                {/* 2. FULL-TIME AC */}
+                {/* 2. FULL-TIME AC (Add or Not Toggle) */}
                 <div>
                   <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
                     Full-Time AC
                   </span>
-                  {cardAcSupported ? (
+                  {cardAcAlreadyIncluded ? (
+                    <div className="w-full h-11 rounded-xl border border-emerald-200 px-3 flex items-center justify-between bg-emerald-50 text-xs sm:text-sm font-semibold text-[#0f8a4b]">
+                      <span>Included</span>
+                      <Check size={15} className="shrink-0" />
+                    </div>
+                  ) : (
                     <button
                       type="button"
                       role="switch"
                       aria-checked={cardFullTimeAc}
                       onClick={() => setCardFullTimeAc((prev) => !prev)}
-                      className="w-full h-11 rounded-xl border border-slate-200 px-3 flex items-center justify-between bg-white hover:border-slate-300 transition-colors cursor-pointer"
+                      className={`w-full h-11 rounded-xl border px-3 flex items-center justify-between transition-colors cursor-pointer ${
+                        cardFullTimeAc
+                          ? 'bg-emerald-50/70 border-[#0f8a4b]'
+                          : 'bg-white border-slate-200 hover:border-slate-300'
+                      }`}
                     >
                       <span className="text-sm font-medium text-slate-900">
                         {cardFullTimeAc ? 'Added' : 'Add'}
@@ -538,22 +610,15 @@ export default function HouseboatDetailClient({
                         />
                       </span>
                     </button>
-                  ) : (
-                    <div className="w-full h-11 rounded-xl border border-slate-200 px-3 flex items-center justify-between bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
-                      <span className="truncate">
-                        {boat.acDetails?.availabilityType === 'fullTime'
-                          ? 'Included'
-                          : boat.acDetails?.timingText || 'Scheduled AC'}
-                      </span>
-                      <Snowflake size={14} className="text-sky-600 shrink-0" />
-                    </div>
                   )}
                 </div>
 
-                {/* 3. DATES */}
+                {/* 3. CHECK-IN DATE & TIME ONLY */}
                 <div>
                   <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 mb-1.5 block">
-                    Dates
+                    {activeCruise.cruiseType === 'dayCruise'
+                      ? 'Cruise Date'
+                      : 'Check-in Date'}
                   </span>
                   <button
                     type="button"
@@ -564,10 +629,8 @@ export default function HouseboatDetailClient({
                   >
                     <span className="text-xs sm:text-sm font-medium text-slate-800 truncate">
                       {cardCheckInDate
-                        ? activeCruise.cruiseType === 'dayCruise'
-                          ? formatDisplayDate(cardCheckInDate)
-                          : `${formatDisplayDate(cardCheckInDate).replace(/\s\d{4}$/, '')} – ${formatDisplayDate(cardCheckOutDate).replace(/\s\d{4}$/, '')}`
-                        : 'Select dates'}
+                        ? `${formatDisplayDate(cardCheckInDate).replace(/\s\d{4}$/, '')} · ${activeCruise.checkInTime}`
+                        : `Select date · ${activeCruise.checkInTime}`}
                     </span>
                     <Calendar size={15} className="text-slate-500 shrink-0" />
                   </button>
@@ -606,7 +669,7 @@ export default function HouseboatDetailClient({
                 </div>
               </div>
 
-              {/* Inline Date Selector Drawer */}
+              {/* Inline Check-in Date Selector Drawer */}
               <AnimatePresence initial={false}>
                 {datePickerOpen && (
                   <motion.div
@@ -616,56 +679,31 @@ export default function HouseboatDetailClient({
                     transition={{ duration: 0.18 }}
                     className="overflow-hidden"
                   >
-                    <div className="mt-3 p-3.5 rounded-2xl bg-[#fbfaf7] border border-slate-200/90 space-y-3">
-                      <div
-                        className={`grid grid-cols-1 ${
-                          activeCruise.cruiseType === 'dayCruise'
-                            ? 'sm:grid-cols-1'
-                            : 'sm:grid-cols-2'
-                        } gap-2.5`}
-                      >
-                        <div>
-                          <label
-                            htmlFor="widget-checkin-date"
-                            className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1"
-                          >
-                            {activeCruise.cruiseType === 'dayCruise'
-                              ? 'Cruise Date'
-                              : 'Check-in Date'}
-                          </label>
-                          <input
-                            id="widget-checkin-date"
-                            type="date"
-                            min={todayStr}
-                            value={cardCheckInDate}
-                            onChange={(e) => setCardCheckInDate(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0f8a4b]"
-                          />
-                        </div>
-
-                        {activeCruise.cruiseType !== 'dayCruise' && (
-                          <div>
-                            <label
-                              htmlFor="widget-checkout-date"
-                              className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1"
-                            >
-                              Check-out Date
-                            </label>
-                            <input
-                              id="widget-checkout-date"
-                              type="date"
-                              min={addDaysToIsoDate(cardCheckInDate, 1)}
-                              disabled={!activeCruise.supportsMultiNight}
-                              value={cardCheckOutDate}
-                              onChange={(e) => setCardCheckOutDate(e.target.value)}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0f8a4b] disabled:bg-slate-100"
-                            />
-                          </div>
-                        )}
+                    <div className="mt-3 p-3.5 rounded-2xl bg-[#fbfaf7] border border-slate-200/90 space-y-2.5">
+                      <div>
+                        <label
+                          htmlFor="widget-checkin-date"
+                          className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1"
+                        >
+                          {activeCruise.cruiseType === 'dayCruise'
+                            ? `Cruise Date (Boarding ${activeCruise.checkInTime})`
+                            : `Check-in Date (Check-in ${activeCruise.checkInTime})`}
+                        </label>
+                        <input
+                          id="widget-checkin-date"
+                          type="date"
+                          min={todayStr}
+                          value={cardCheckInDate}
+                          onChange={(e) => {
+                            setCardCheckInDate(e.target.value);
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0f8a4b]"
+                        />
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-slate-500">
                         <span>
-                          {activeCruise.checkInTime} – {activeCruise.checkOutTime}
+                          Check-in: <strong className="text-slate-700">{activeCruise.checkInTime}</strong> · Return:{' '}
+                          <strong className="text-slate-700">{activeCruise.checkOutTime}</strong>
                         </span>
                         <button
                           type="button"
@@ -731,7 +769,7 @@ export default function HouseboatDetailClient({
                 )}
               </div>
 
-              {/* Bottom Action Buttons (Call + Green WhatsApp Booking Button) */}
+              {/* Bottom Action Buttons (Call + Direct Working WhatsApp Booking Button) */}
               <div className="flex items-center gap-2.5">
                 <a
                   href={`tel:${dialPhone}`}
@@ -741,20 +779,30 @@ export default function HouseboatDetailClient({
                   <span>Call</span>
                 </a>
 
-                <button
-                  type="button"
-                  onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
+                <a
+                  href={cardWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#0f8a4b] hover:bg-[#0c723e] text-white font-semibold text-sm transition-all shadow-sm cursor-pointer"
                 >
                   <WhatsAppIcon size={17} className="text-white fill-white shrink-0" />
                   <span>Book on WhatsApp</span>
-                </button>
+                </a>
               </div>
 
-              {/* Trust Notice */}
-              <div className="mt-3.5 flex items-center justify-center gap-1.5 text-[11px] text-slate-500 text-center">
-                <ShieldCheck size={14} className="text-[#0f8a4b] shrink-0" />
-                <span>No payment until we confirm · Direct WhatsApp booking</span>
+              {/* Trust Notice & Optional Detailed Form Link */}
+              <div className="mt-3.5 space-y-1.5 text-center">
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
+                  <ShieldCheck size={14} className="text-[#0f8a4b] shrink-0" />
+                  <span>No payment until we confirm · Direct WhatsApp booking</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openBookingForCruise(activeCruise.cruiseType, 2)}
+                  className="text-[11px] font-semibold text-[#0f8a4b] hover:underline cursor-pointer"
+                >
+                  Need multi-night dates, child ages or custom notes? Open full form →
+                </button>
               </div>
             </div>
           </div>
