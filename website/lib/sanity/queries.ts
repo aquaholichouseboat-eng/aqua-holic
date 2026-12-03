@@ -100,6 +100,41 @@ export const houseboatsQuery = groq`
     bathrooms,
     price,
     unit,
+    acDetails {
+      availabilityType,
+      timingText,
+      fullTimeAcAvailable,
+      fullTimeAcCharge
+    },
+    cruisePackages[] {
+      _key,
+      cruiseType,
+      enabled,
+      title,
+      description,
+      checkInTime,
+      checkOutTime,
+      duration,
+      price,
+      priceUnit,
+      extraGuestCharge,
+      includedMeals,
+      facilities,
+      supportsMultiNight,
+      supportsFullTimeAc,
+      acTimingNote
+    },
+    bookingRestrictions {
+      blackoutDates,
+      bookingNotice
+    },
+    vesselDetails {
+      livingArea,
+      diningArea,
+      upperDeck,
+      suitableFor,
+      specialFacilities
+    },
     image {
       asset->,
       alt
@@ -108,6 +143,33 @@ export const houseboatsQuery = groq`
       asset->,
       alt
     },
+    videos[] {
+      _key,
+      title,
+      videoUrl,
+      videoFile {
+        asset-> {
+          url,
+          mimeType
+        }
+      },
+      posterImage {
+        asset->,
+        alt
+      }
+    },
+    boardingLocation,
+    returnLocation,
+    routeSummary,
+    routeSchedule[] {
+      _key,
+      time,
+      title,
+      location,
+      stopType,
+      description,
+      applicableCruises
+    },
     desc,
     longDesc,
     chips,
@@ -115,6 +177,63 @@ export const houseboatsQuery = groq`
     inclusions,
     highlights,
     menu,
+    foodNotes,
+    foodMenuDetailed[] {
+      _key,
+      mealType,
+      title,
+      timing,
+      description,
+      vegItems,
+      nonVegItems,
+      applicableCruises,
+      image {
+        asset->,
+        alt
+      }
+    },
+    optionalActivities[] {
+      _key,
+      title,
+      description,
+      duration,
+      price,
+      unit,
+      image {
+        asset->,
+        alt
+      },
+      activityRef-> {
+        _id,
+        id,
+        "slug": slug.current,
+        title,
+        desc,
+        duration,
+        capacity,
+        price,
+        unit,
+        image {
+          asset->,
+          alt
+        }
+      }
+    },
+    policies {
+      checkInOutRules,
+      additionalGuestPolicy,
+      childrenPolicy,
+      foodPolicy,
+      cruiseSafetyInfo,
+      cancellationPolicy,
+      seasonalPricingInfo,
+      bookingInstructions
+    },
+    faqs[] {
+      _key,
+      question,
+      answer
+    },
     featured
   }
 `;

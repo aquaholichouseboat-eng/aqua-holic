@@ -60,12 +60,15 @@ import Footer from './Footer';
 
 interface HouseboatDetailClientProps {
   boat: Houseboat;
+  allBoats?: Houseboat[];
   similarBoats: Houseboat[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   services: any[];
   globalFaqs: HouseboatFaqItem[];
   whatsappNumber?: string | null;
   supportPhone?: string | null;
+  embedded?: boolean;
+  onSelectEmbeddedBoat?: (boat: Houseboat) => void;
   footerSettings?: {
     siteName?: string;
     footerCopyright?: string;
@@ -83,11 +86,14 @@ const STOP_ICONS: Record<NonNullable<RouteStopItem['stopType']>, typeof Compass>
 
 export default function HouseboatDetailClient({
   boat,
+  allBoats = [],
   similarBoats,
   services,
   globalFaqs,
   whatsappNumber,
   supportPhone,
+  embedded = false,
+  onSelectEmbeddedBoat,
   footerSettings,
 }: HouseboatDetailClientProps) {
   const galleryImages = useMemo(
@@ -163,6 +169,26 @@ export default function HouseboatDetailClient({
   useEffect(() => {
     if (!cardAcSupported) setCardFullTimeAc(false);
   }, [cardAcSupported]);
+
+  // Reset image index, active cruise, and guest bounds cleanly if selected vessel changes (e.g. embedded switcher)
+  useEffect(() => {
+    setActiveImgIndex(0);
+    setSelectedCruiseType(cruiseOptions[0]?.cruiseType || 'overnight');
+    setCardGuests((prev) => Math.min(Math.max(1, prev), guestLimits.max || 2));
+  }, [boat.slug, cruiseOptions, guestLimits.max]);
+
+  const switcherCategory: 'private' | 'sharing' =
+    boat.category === 'sharing' ? 'sharing' : 'private';
+  const privateFleet = useMemo(
+    () => allBoats.filter((b) => b.category !== 'sharing'),
+    [allBoats]
+  );
+  const sharingFleet = useMemo(
+    () => allBoats.filter((b) => b.category === 'sharing'),
+    [allBoats]
+  );
+  const switcherBoats =
+    switcherCategory === 'sharing' ? sharingFleet : privateFleet;
 
   const optionalActivities = useMemo(
     () => resolveOptionalActivities(boat, services),
@@ -282,24 +308,22 @@ export default function HouseboatDetailClient({
         ? 'Non-Vegetarian'
         : 'Mixed (Veg & Non-Veg)';
 
-  return (
-    <div className="min-h-screen bg-[#fbfaf7] text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
-      <Navbar />
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-28">
-        {/* Breadcrumb & Quick Back Link */}
-        <div className="flex items-center justify-between gap-4 mb-6">
+  const content = (
+    <>
+      {!embedded && (
+        /* Breadcrumb & Quick Back Link */
+        <div className="flex items-center justify-between gap-4 mb-5">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-xs text-slate-500 min-w-0 font-medium"
           >
-            <Link href="/" className="hover:text-sky-700 transition-colors shrink-0">
+            <Link href="/" className="hover:text-[#0f8a4b] transition-colors shrink-0">
               Home
             </Link>
             <span>/</span>
             <Link
               href="/houseboats"
-              className="hover:text-sky-700 transition-colors shrink-0"
+              className="hover:text-[#0f8a4b] transition-colors shrink-0"
             >
               Houseboats
             </Link>
@@ -311,72 +335,178 @@ export default function HouseboatDetailClient({
 
           <Link
             href="/houseboats"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-sky-700 transition-colors bg-white hover:bg-sky-50 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-xs shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#0f8a4b] transition-colors bg-white hover:bg-emerald-50 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-xs shrink-0"
           >
             <ArrowLeft size={14} />
             <span>All Houseboats</span>
           </Link>
         </div>
+      )}
 
-        {/* SECTION A: HERO HEADER, GALLERY & LIVE PRICING BOOKING CARD */}
-        <section aria-labelledby="houseboat-hero-title" className="mb-12">
-          <div className="space-y-2.5 max-w-4xl mb-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-[#0b1f3a] text-white px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
-                {boat.category === 'sharing'
-                  ? 'Sharing Houseboat'
-                  : 'Private Houseboat'}
-              </span>
-              {boat.tag && (
-                <span className="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full text-xs font-semibold">
-                  {boat.tag}
-                </span>
-              )}
-              {hasRating && (
-                <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200/80 px-2.5 py-1 rounded-full text-xs font-semibold">
-                  <Star size={13} className="fill-amber-400 text-amber-400" />
-                  <span>{boat.rating}</span>
-                  {hasReviews && (
-                    <span className="text-slate-500 font-normal">
-                      ({boat.reviews} reviews)
-                    </span>
-                  )}
-                </div>
-              )}
+      {/* DELUXE-STYLE INTERACTIVE CATEGORY & BEDROOM SWITCHER */}
+      {allBoats.length > 1 && (
+        <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs mb-7 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200/80">
+              {(['private', 'sharing'] as const).map((cat) => {
+                const targetFleet = cat === 'sharing' ? sharingFleet : privateFleet;
+                const firstTarget = targetFleet[0];
+                const isCatActive = switcherCategory === cat;
+                if (!firstTarget) return null;
+
+                if (embedded && onSelectEmbeddedBoat) {
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => onSelectEmbeddedBoat(firstTarget)}
+                      className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        isCatActive
+                          ? 'bg-[#0f8a4b] text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {cat === 'private' ? 'Private Houseboats' : 'Sharing Houseboats'}
+                    </button>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={cat}
+                    href={`/houseboats/${firstTarget.slug}`}
+                    className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      isCatActive
+                        ? 'bg-[#0f8a4b] text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {cat === 'private' ? 'Private Houseboats' : 'Sharing Houseboats'}
+                  </Link>
+                );
+              })}
             </div>
 
+            <span className="text-[11px] font-medium text-slate-500">
+              Switch bedroom configuration or vessel tier
+            </span>
+          </div>
+
+          {/* Bedroom / Vessel Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
+            {switcherBoats.map((item) => {
+              const isCurrent = item.slug === boat.slug;
+              const chipClasses = `flex-none inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                isCurrent
+                  ? 'bg-emerald-50 text-[#0f8a4b] border-[#0f8a4b] shadow-xs'
+                  : 'bg-[#fbfaf7] text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-[#0f8a4b]'
+              }`;
+
+              if (embedded && onSelectEmbeddedBoat) {
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() => onSelectEmbeddedBoat(item)}
+                    className={`${chipClasses} cursor-pointer`}
+                  >
+                    <span>{item.title}</span>
+                    {item.price > 0 && (
+                      <span className="text-[11px] font-normal text-slate-500">
+                        · ₹{item.price.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.slug}
+                  href={`/houseboats/${item.slug}`}
+                  className={chipClasses}
+                >
+                  <span>{item.title}</span>
+                  {item.price > 0 && (
+                    <span className="text-[11px] font-normal text-slate-500">
+                      · ₹{item.price.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION A: HERO HEADER, GALLERY & LIVE PRICING BOOKING CARD */}
+      <section aria-labelledby="houseboat-hero-title" className="mb-12">
+        <div className="space-y-2.5 max-w-4xl mb-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="bg-emerald-50 text-[#0f8a4b] border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
+              {boat.category === 'sharing'
+                ? 'Sharing Houseboat'
+                : 'Private Houseboat'}
+            </span>
+            {boat.tag && (
+              <span className="bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full text-xs font-semibold">
+                {boat.tag}
+              </span>
+            )}
+            {hasRating && (
+              <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200/80 px-2.5 py-1 rounded-full text-xs font-semibold">
+                <Star size={13} className="fill-amber-400 text-amber-400" />
+                <span>{boat.rating}</span>
+                {hasReviews && (
+                  <span className="text-slate-500 font-normal">
+                    ({boat.reviews} reviews)
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {embedded ? (
+            <h2
+              id="houseboat-hero-title"
+              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 break-words leading-[1.15]"
+            >
+              {boat.title}
+            </h2>
+          ) : (
             <h1
               id="houseboat-hero-title"
-              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-[#0b1f3a] break-words leading-[1.15]"
+              className="font-playfair text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 break-words leading-[1.15]"
             >
               {boat.title}
             </h1>
+          )}
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600 font-medium">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin size={15} className="text-sky-600 shrink-0" />
-                <span>{boat.location || 'Alleppey / Alappuzha Backwaters'}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600 font-medium">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={15} className="text-[#0f8a4b] shrink-0" />
+              <span>{boat.location || 'Alleppey / Alappuzha Backwaters'}</span>
+            </span>
+            <span className="text-slate-300 hidden sm:inline">|</span>
+            <span className="inline-flex items-center gap-1.5">
+              <BedDouble size={15} className="text-[#0f8a4b] shrink-0" />
+              <span>
+                {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
               </span>
-              <span className="text-slate-300 hidden sm:inline">|</span>
-              <span className="inline-flex items-center gap-1.5">
-                <BedDouble size={15} className="text-sky-600 shrink-0" />
-                <span>
-                  {boat.bedrooms} Bedroom{boat.bedrooms > 1 ? 's' : ''}
-                </span>
-              </span>
-              <span className="text-slate-300 hidden sm:inline">|</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users size={15} className="text-sky-600 shrink-0" />
-                <span>{boat.capacity}</span>
-              </span>
-            </div>
-
-            {boat.desc && (
-              <p className="text-slate-600 text-[15px] sm:text-base leading-[1.7] pt-1">
-                {boat.desc}
-              </p>
-            )}
+            </span>
+            <span className="text-slate-300 hidden sm:inline">|</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Users size={15} className="text-[#0f8a4b] shrink-0" />
+              <span>{boat.capacity}</span>
+            </span>
           </div>
+
+          {boat.desc && (
+            <p className="text-slate-600 text-[15px] sm:text-base leading-[1.7] pt-1">
+              {boat.desc}
+            </p>
+          )}
+        </div>
 
           {/* 2-Column Layout: Left Image Gallery + Right Live Booking Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full min-w-0">
@@ -1010,8 +1140,8 @@ export default function HouseboatDetailClient({
                   onClick={() => setSelectedCruiseType(option.cruiseType)}
                   className={`rounded-3xl p-5 sm:p-6 border transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'bg-[#0b1f3a] text-white border-[#0b1f3a] shadow-lg'
-                      : 'bg-white text-slate-800 border-slate-200 hover:border-sky-400 shadow-xs'
+                      ? 'bg-emerald-50/55 text-slate-900 border-[#0f8a4b] ring-2 ring-[#0f8a4b]/15 shadow-sm'
+                      : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300 shadow-xs'
                   }`}
                 >
                   <div>
@@ -1020,10 +1150,10 @@ export default function HouseboatDetailClient({
                         <span
                           className={`inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 ${
                             isSelected
-                              ? 'bg-sky-500/25 text-sky-200 border border-sky-400/30'
+                              ? 'bg-[#0f8a4b] text-white'
                               : option.availabilityStatus === 'onRequest'
                                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                : 'bg-sky-50 text-sky-700 border border-sky-200'
+                                : 'bg-emerald-50 text-[#0f8a4b] border border-emerald-200'
                           }`}
                         >
                           {isSelected
@@ -1032,11 +1162,7 @@ export default function HouseboatDetailClient({
                               ? 'Availability on Request'
                               : 'Available Option'}
                         </span>
-                        <h3
-                          className={`font-playfair text-xl font-bold ${
-                            isSelected ? 'text-white' : 'text-[#0b1f3a]'
-                          }`}
-                        >
+                        <h3 className="font-playfair text-xl font-bold text-slate-900">
                           {option.title}
                         </h3>
                       </div>
@@ -1044,40 +1170,22 @@ export default function HouseboatDetailClient({
                       <div className="text-right shrink-0">
                         {option.price ? (
                           <>
-                            <span
-                              className={`text-lg sm:text-xl font-bold block ${
-                                isSelected ? 'text-sky-300' : 'text-[#0b1f3a]'
-                              }`}
-                            >
+                            <span className="text-lg sm:text-xl font-bold block text-slate-900">
                               ₹{option.price.toLocaleString('en-IN')}
                             </span>
-                            <span
-                              className={`text-[11px] ${
-                                isSelected ? 'text-slate-300' : 'text-slate-500'
-                              }`}
-                            >
+                            <span className="text-[11px] text-slate-500">
                               {option.priceUnit}
                             </span>
                           </>
                         ) : (
-                          <span
-                            className={`text-xs font-bold px-2.5 py-1 rounded-full ${
-                              isSelected
-                                ? 'bg-white/10 text-amber-200'
-                                : 'bg-amber-50 text-amber-800'
-                            }`}
-                          >
+                          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                             Price on Request
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <p
-                      className={`text-xs sm:text-sm leading-relaxed mb-4 ${
-                        isSelected ? 'text-slate-200' : 'text-slate-600'
-                      }`}
-                    >
+                    <p className="text-xs sm:text-sm leading-relaxed mb-4 text-slate-600">
                       {option.description}
                     </p>
 
@@ -1085,50 +1193,32 @@ export default function HouseboatDetailClient({
                     <div
                       className={`grid grid-cols-3 gap-2 p-3 rounded-2xl text-xs mb-4 ${
                         isSelected
-                          ? 'bg-white/10 border border-white/10'
+                          ? 'bg-white border border-emerald-200/80'
                           : 'bg-[#fbfaf7] border border-slate-200/80'
                       }`}
                     >
                       <div>
-                        <span
-                          className={`text-[10px] block ${
-                            isSelected ? 'text-slate-300' : 'text-slate-400'
-                          }`}
-                        >
+                        <span className="text-[10px] block text-slate-400">
                           {option.cruiseType === 'dayCruise' ? 'Boarding' : 'Check-in'}
                         </span>
-                        <span className="font-semibold">{option.checkInTime}</span>
+                        <span className="font-semibold text-slate-900">{option.checkInTime}</span>
                       </div>
                       <div>
-                        <span
-                          className={`text-[10px] block ${
-                            isSelected ? 'text-slate-300' : 'text-slate-400'
-                          }`}
-                        >
+                        <span className="text-[10px] block text-slate-400">
                           {option.cruiseType === 'dayCruise' ? 'Return' : 'Check-out'}
                         </span>
-                        <span className="font-semibold">{option.checkOutTime}</span>
+                        <span className="font-semibold text-slate-900">{option.checkOutTime}</span>
                       </div>
                       <div>
-                        <span
-                          className={`text-[10px] block ${
-                            isSelected ? 'text-slate-300' : 'text-slate-400'
-                          }`}
-                        >
-                          Duration
-                        </span>
-                        <span className="font-semibold">{option.duration}</span>
+                        <span className="text-[10px] block text-slate-400">Duration</span>
+                        <span className="font-semibold text-slate-900">{option.duration}</span>
                       </div>
                     </div>
 
                     {/* Included Meals */}
                     {option.includedMeals.length > 0 && (
                       <div className="mb-4">
-                        <p
-                          className={`text-[11px] font-semibold uppercase tracking-wider mb-1.5 ${
-                            isSelected ? 'text-sky-300' : 'text-slate-500'
-                          }`}
-                        >
+                        <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5 text-slate-500">
                           Included Meals
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1137,7 +1227,7 @@ export default function HouseboatDetailClient({
                               key={meal}
                               className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${
                                 isSelected
-                                  ? 'bg-white/15 text-white'
+                                  ? 'bg-white text-slate-800 border border-emerald-200'
                                   : 'bg-slate-100 text-slate-700'
                               }`}
                             >
@@ -1151,25 +1241,17 @@ export default function HouseboatDetailClient({
                     {/* Available Facilities */}
                     {option.facilities.length > 0 && (
                       <div className="space-y-1.5 mb-5">
-                        <p
-                          className={`text-[11px] font-semibold uppercase tracking-wider ${
-                            isSelected ? 'text-sky-300' : 'text-slate-500'
-                          }`}
-                        >
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                           Key Facilities
                         </p>
                         {option.facilities.slice(0, 3).map((fac) => (
                           <div
                             key={fac}
-                            className={`flex items-start gap-2 text-xs ${
-                              isSelected ? 'text-slate-200' : 'text-slate-600'
-                            }`}
+                            className="flex items-start gap-2 text-xs text-slate-600"
                           >
                             <CheckCircle2
                               size={14}
-                              className={`shrink-0 mt-0.5 ${
-                                isSelected ? 'text-emerald-400' : 'text-emerald-600'
-                              }`}
+                              className="shrink-0 mt-0.5 text-[#0f8a4b]"
                             />
                             <span>{fac}</span>
                           </div>
@@ -1182,12 +1264,12 @@ export default function HouseboatDetailClient({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      openBookingForCruise(option.cruiseType);
+                      openBookingForCruise(option.cruiseType, 4);
                     }}
-                    className={`w-full py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-colors cursor-pointer ${
+                    className={`w-full py-2.5 rounded-full font-semibold text-xs sm:text-sm transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#25D366] hover:bg-[#1fb959] text-white'
-                        : 'bg-[#0b1f3a] hover:bg-[#15335c] text-white'
+                        ? 'bg-[#0f8a4b] hover:bg-[#0c723e] text-white'
+                        : 'bg-slate-900 hover:bg-slate-800 text-white'
                     }`}
                   >
                     Enquire for {option.label}
@@ -1228,20 +1310,20 @@ export default function HouseboatDetailClient({
           </div>
 
           {routeStops.length > 0 ? (
-            <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-sky-100">
+            <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-emerald-100">
               {routeStops.map((stop, idx) => {
                 const Icon = STOP_ICONS[stop.stopType || 'cruise'] || Compass;
                 return (
                   <div key={stop._key || idx} className="relative">
-                    <span className="absolute -left-6 sm:-left-8 top-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0b1f3a] text-white flex items-center justify-center shadow-xs">
+                    <span className="absolute -left-6 sm:-left-8 top-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0f8a4b] text-white flex items-center justify-center shadow-xs">
                       <Icon size={13} />
                     </span>
                     <div className="bg-[#fbfaf7] rounded-2xl p-4 border border-slate-200/80">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full">
+                        <span className="text-xs font-bold text-[#0f8a4b] bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
                           {stop.time}
                         </span>
-                        <h3 className="font-semibold text-sm sm:text-base text-[#0b1f3a]">
+                        <h3 className="font-semibold text-sm sm:text-base text-slate-900">
                           {stop.title}
                         </h3>
                       </div>
@@ -1339,7 +1421,7 @@ export default function HouseboatDetailClient({
                   onClick={() => setFoodFilter(tab.key)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     foodFilter === tab.key
-                      ? 'bg-[#0b1f3a] text-white shadow-xs'
+                      ? 'bg-[#0f8a4b] text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1450,8 +1532,8 @@ export default function HouseboatDetailClient({
               {selectedActivityIds.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => openBookingForCruise(activeCruise.cruiseType)}
-                  className="text-xs font-semibold text-white bg-[#0b1f3a] hover:bg-[#142d52] px-4 py-2 rounded-full transition-colors cursor-pointer self-start sm:self-auto"
+                  onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
+                  className="text-xs font-semibold text-white bg-[#0f8a4b] hover:bg-[#0c723e] px-4 py-2 rounded-full transition-colors cursor-pointer self-start sm:self-auto"
                 >
                   Book with {selectedActivityIds.length} Selected Activit
                   {selectedActivityIds.length > 1 ? 'ies' : 'y'} →
@@ -1522,8 +1604,8 @@ export default function HouseboatDetailClient({
                         onClick={() => toggleActivity(act.id)}
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                           isAdded
-                            ? 'bg-sky-600 text-white'
-                            : 'bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700'
+                            ? 'bg-[#0f8a4b] text-white'
+                            : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-[#0f8a4b]'
                         }`}
                       >
                         {isAdded ? <Check size={13} /> : <Plus size={13} />}
@@ -1604,7 +1686,7 @@ export default function HouseboatDetailClient({
         </section>
 
         {/* SECTION H: EXPLORE SIMILAR HOUSEBOATS */}
-        {similarBoats.length > 0 && (
+        {!embedded && similarBoats.length > 0 && (
           <section id="similar-houseboats" className="mb-12">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-[#0b1f3a]">
@@ -1740,43 +1822,11 @@ export default function HouseboatDetailClient({
             </div>
           </section>
         )}
-      </main>
+    </>
+  );
 
-      {/* FLOATING BOTTOM ACTION BAR */}
-      <aside
-        aria-label="Book houseboat"
-        className="fixed bottom-4 sm:bottom-5 left-3 sm:left-4 right-3 sm:right-4 z-40 flex justify-center pointer-events-none"
-      >
-        <div className="pointer-events-auto bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-full shadow-[0_12px_40px_rgba(11,31,58,0.18)] border border-slate-200 flex items-center gap-2 sm:gap-2.5 w-full max-w-md">
-          <div className="flex-1 bg-[#fbfaf7] text-[#0b1f3a] py-2.5 sm:py-3 px-3 sm:px-4 rounded-full flex flex-col items-center justify-center text-center border border-slate-200/80">
-            <span className="text-[10px] text-slate-500 font-medium leading-none mb-0.5">
-              {activeCruise.label}
-              {activeCruise.cruiseType !== 'dayCruise'
-                ? ` · ${cardNights}n`
-                : ''}
-            </span>
-            {cardEstimate.hasEstimate ? (
-              <div className="text-sm sm:text-base font-bold leading-none">
-                {cardEstimate.priceDisplay}
-              </div>
-            ) : (
-              <span className="text-xs sm:text-sm font-bold leading-none">
-                Price on Request
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
-            className="flex-1 bg-[#0f8a4b] hover:bg-[#0c723e] text-white py-3 sm:py-3.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
-          >
-            <WhatsAppIcon size={18} className="text-white fill-white shrink-0" />
-            <span>Book on WhatsApp</span>
-          </button>
-        </div>
-      </aside>
-
+  const overlays = (
+    <>
       {/* FULLSCREEN GALLERY LIGHTBOX */}
       <AnimatePresence>
         {lightboxOpen && (
@@ -1867,6 +1917,62 @@ export default function HouseboatDetailClient({
         onSyncCheckOutDate={setCardCheckOutDate}
         onSyncFullTimeAc={setCardFullTimeAc}
       />
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="w-full">
+        {content}
+        {overlays}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#fbfaf7] text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-28">
+        {content}
+      </main>
+
+      {/* FLOATING BOTTOM ACTION BAR */}
+      <aside
+        aria-label="Book houseboat"
+        className="fixed bottom-4 sm:bottom-5 left-3 sm:left-4 right-3 sm:right-4 z-40 flex justify-center pointer-events-none"
+      >
+        <div className="pointer-events-auto bg-white/95 backdrop-blur-xl p-1.5 sm:p-2 rounded-full shadow-[0_12px_40px_rgba(15,23,42,0.16)] border border-slate-200 flex items-center gap-2 sm:gap-2.5 w-full max-w-md">
+          <div className="flex-1 bg-[#fbfaf7] text-slate-900 py-2.5 sm:py-3 px-3 sm:px-4 rounded-full flex flex-col items-center justify-center text-center border border-slate-200/80">
+            <span className="text-[10px] text-slate-500 font-medium leading-none mb-0.5">
+              {activeCruise.label}
+              {activeCruise.cruiseType !== 'dayCruise'
+                ? ` · ${cardNights}n`
+                : ''}
+            </span>
+            {cardEstimate.hasEstimate ? (
+              <div className="text-sm sm:text-base font-bold leading-none">
+                {cardEstimate.priceDisplay}
+              </div>
+            ) : (
+              <span className="text-xs sm:text-sm font-bold leading-none">
+                Price on Request
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => openBookingForCruise(activeCruise.cruiseType, 4)}
+            className="flex-1 bg-[#0f8a4b] hover:bg-[#0c723e] text-white py-3 sm:py-3.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[1.02] cursor-pointer"
+          >
+            <WhatsAppIcon size={18} className="text-white fill-white shrink-0" />
+            <span>Book on WhatsApp</span>
+          </button>
+        </div>
+      </aside>
+
+      {overlays}
 
       <Footer settings={footerSettings} />
     </div>

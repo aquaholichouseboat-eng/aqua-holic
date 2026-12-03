@@ -445,32 +445,32 @@ export default function HouseboatBookingModal({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile drag handle indicator */}
-            <div className="md:hidden flex justify-center pt-2.5 pb-1 bg-[#0b1f3a]">
-              <span className="w-10 h-1 rounded-full bg-white/30" />
+            <div className="md:hidden flex justify-center pt-2.5 pb-1 bg-white">
+              <span className="w-10 h-1 rounded-full bg-slate-300" />
             </div>
 
             {/* Header */}
-            <div className="bg-[#0b1f3a] text-white px-5 sm:px-6 pt-3 pb-4 md:pt-5 relative shrink-0">
+            <div className="bg-white text-slate-900 border-b border-slate-200 px-5 sm:px-6 pt-3 pb-4 md:pt-5 relative shrink-0">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close booking form"
-                className="absolute top-3.5 md:top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute top-3.5 md:top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
 
-              <p className="text-[11px] uppercase tracking-widest text-sky-300 font-semibold">
+              <p className="text-[11px] uppercase tracking-widest text-[#0f8a4b] font-semibold">
                 AQUA_HOLIC Direct Enquiry
               </p>
               <h2
                 id="houseboat-booking-modal-title"
-                className="font-playfair text-xl sm:text-2xl font-bold text-white mt-0.5 pr-10 leading-tight"
+                className="font-playfair text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 pr-10 leading-tight"
               >
                 {boat.title}
               </h2>
-              <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-300">
-                <span className="bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full">
+              <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-600">
+                <span className="bg-emerald-50 text-[#0f8a4b] border border-emerald-200 px-2.5 py-0.5 rounded-full font-semibold">
                   {boat.category === 'sharing' ? 'Sharing Houseboat' : 'Private Houseboat'}
                 </span>
                 <span>·</span>
@@ -493,10 +493,10 @@ export default function HouseboatBookingModal({
                       onClick={() => goToStep(s.id)}
                       className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-xs font-medium transition-all cursor-pointer truncate ${
                         isActive
-                          ? 'bg-sky-500 text-white shadow-sm font-semibold'
+                          ? 'bg-[#0f8a4b] text-white shadow-xs font-semibold'
                           : isCompleted
-                            ? 'bg-white/15 text-sky-200 hover:bg-white/25'
-                            : 'bg-white/5 text-slate-400 hover:bg-white/10'
+                            ? 'bg-emerald-50 text-[#0f8a4b] border border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                       }`}
                     >
                       <span className="hidden sm:inline">{s.id}. </span>
@@ -581,8 +581,8 @@ export default function HouseboatBookingModal({
                             }}
                             className={`w-full text-left rounded-2xl p-4 border transition-all cursor-pointer ${
                               isSelected
-                                ? 'bg-sky-50/70 border-sky-600 ring-2 ring-sky-500/20 shadow-sm'
-                                : 'bg-white border-slate-200 hover:border-sky-300'
+                                ? 'bg-emerald-50/60 border-[#0f8a4b] ring-2 ring-[#0f8a4b]/15 shadow-xs'
+                                : 'bg-white border-slate-200 hover:border-emerald-300'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-3">
@@ -651,11 +651,11 @@ export default function HouseboatBookingModal({
               {step === 2 && activeCruise && (
                 <div className="space-y-4">
                   {/* Dynamic Schedule Preview */}
-                  <div className="bg-[#0b1f3a] text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="bg-emerald-50/70 text-slate-900 border border-emerald-200/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <Clock size={18} className="text-sky-300 shrink-0" />
+                      <Clock size={18} className="text-[#0f8a4b] shrink-0" />
                       <div className="text-xs">
-                        <span className="text-sky-300 font-semibold block">
+                        <span className="text-[#0f8a4b] font-semibold block">
                           {activeCruise.label} Schedule
                         </span>
                         <span>
@@ -666,7 +666,7 @@ export default function HouseboatBookingModal({
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs bg-white/10 px-3 py-1 rounded-full font-medium">
+                    <span className="text-xs bg-white border border-emerald-200 text-slate-700 px-3 py-1 rounded-full font-medium">
                       {activeCruise.duration}
                     </span>
                   </div>
@@ -932,8 +932,8 @@ export default function HouseboatBookingModal({
                             onClick={() => setFoodPreference(opt)}
                             className={`px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                               foodPreference === opt
-                                ? 'bg-[#0b1f3a] text-white border-[#0b1f3a]'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-300'
+                                ? 'bg-[#0f8a4b] text-white border-[#0f8a4b]'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-300'
                             }`}
                           >
                             {opt}
@@ -1266,28 +1266,28 @@ export default function HouseboatBookingModal({
                   </div>
 
                   {/* Transparent Price Estimate Box */}
-                  <div className="bg-[#0b1f3a] text-white rounded-2xl p-4 sm:p-5 space-y-2.5">
+                  <div className="bg-emerald-50/60 text-slate-900 rounded-2xl p-4 sm:p-5 border border-emerald-200/80 space-y-2.5">
                     {estimate.hasEstimate ? (
                       <>
                         {estimate.breakdown.map((row) => (
                           <div
                             key={row.label}
-                            className="flex items-center justify-between text-xs text-slate-300"
+                            className="flex items-center justify-between text-xs text-slate-600"
                           >
                             <span>{row.label}</span>
-                            <span className="font-medium text-white">{row.amountText}</span>
+                            <span className="font-semibold text-slate-900">{row.amountText}</span>
                           </div>
                         ))}
-                        <div className="pt-2.5 border-t border-white/15 flex items-baseline justify-between gap-2">
+                        <div className="pt-2.5 border-t border-emerald-200/80 flex items-baseline justify-between gap-2">
                           <div>
-                            <span className="text-xs uppercase tracking-wider text-sky-300 font-semibold block">
+                            <span className="text-xs uppercase tracking-wider text-[#0f8a4b] font-semibold block">
                               Estimated Total
                             </span>
-                            <span className="text-[11px] text-slate-300">
+                            <span className="text-[11px] text-slate-600">
                               {estimate.availabilityDisplay}
                             </span>
                           </div>
-                          <span className="text-xl sm:text-2xl font-bold text-white">
+                          <span className="text-xl sm:text-2xl font-bold text-slate-900">
                             {estimate.priceDisplay}
                           </span>
                         </div>
@@ -1295,17 +1295,17 @@ export default function HouseboatBookingModal({
                     ) : (
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <span className="text-xs uppercase tracking-wider text-sky-300 font-semibold block">
+                          <span className="text-xs uppercase tracking-wider text-[#0f8a4b] font-semibold block">
                             Price Estimate
                           </span>
-                          <span className="text-sm font-bold text-white">Price on Request</span>
+                          <span className="text-sm font-bold text-slate-900">Price on Request</span>
                         </div>
-                        <span className="text-xs bg-amber-400/20 text-amber-200 border border-amber-300/30 px-3 py-1 rounded-full font-medium">
+                        <span className="text-xs bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1 rounded-full font-medium">
                           {estimate.availabilityDisplay}
                         </span>
                       </div>
                     )}
-                    <p className="text-[11px] text-slate-300/90 pt-1">
+                    <p className="text-[11px] text-slate-600 pt-1">
                       Note: This is a booking enquiry only and is not yet confirmed. Our team will confirm live vessel availability and final tariff on WhatsApp.
                     </p>
                   </div>
@@ -1365,7 +1365,7 @@ export default function HouseboatBookingModal({
                 <button
                   type="button"
                   onClick={() => goToStep(step + 1)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0b1f3a] hover:bg-[#142d52] text-white font-semibold text-xs sm:text-sm transition-colors shadow-sm cursor-pointer ml-auto"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer ml-auto"
                 >
                   <span>Continue</span>
                   <ChevronRight size={16} />
@@ -1374,7 +1374,7 @@ export default function HouseboatBookingModal({
                 <button
                   type="button"
                   onClick={handleSendWhatsApp}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold text-xs sm:text-sm transition-all shadow-md shadow-[#25D366]/25 cursor-pointer ml-auto"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0f8a4b] hover:bg-[#0c723e] text-white font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer ml-auto"
                 >
                   <WhatsAppIcon size={17} className="text-white fill-white shrink-0" />
                   <span>Send Booking Enquiry on WhatsApp</span>

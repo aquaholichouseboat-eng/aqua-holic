@@ -149,24 +149,34 @@ export default async function HouseboatPage({
         : localBoat?.menu || [],
   };
 
-  // Normalize similar houseboats from Sanity CMS
+  // Normalize all houseboats from Sanity CMS (for category/bedroom switcher & similar boats)
   const allBoatsSource = cmsAllBoats && cmsAllBoats.length > 0 ? cmsAllBoats : houseboats;
-  const similarBoats: Houseboat[] = allBoatsSource
+  const normalizedAllBoats: Houseboat[] = allBoatsSource.map((b) => {
+    const localMatch = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
+    const imgFallback =
+      localMatch?.image ||
+      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
+    const bCover =
+      urlForImage(b.image) ||
+      (typeof b.image === 'string' ? b.image : imgFallback);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bGalleryRaw = (b.gallery && b.gallery.length > 0
+      ? b.gallery.map((g: any) => urlForImage(g) || (typeof g === 'string' ? g : '')).filter(Boolean)
+      : localMatch?.gallery || [imgFallback]) as string[];
+    const bUniqueGallery = Array.from(new Set([bCover, ...bGalleryRaw].filter(Boolean)));
+    return {
+      ...(localMatch || {}),
+      ...b,
+      rating: b.rating !== undefined ? b.rating : localMatch?.rating ?? null,
+      reviews: b.reviews !== undefined ? b.reviews : localMatch?.reviews ?? null,
+      image: bCover,
+      gallery: bUniqueGallery.length > 0 ? bUniqueGallery : [imgFallback],
+    };
+  });
+
+  const similarBoats: Houseboat[] = normalizedAllBoats
     .filter((b) => b.slug !== normalizedBoat.slug)
-    .slice(0, 4)
-    .map((b) => {
-      const localMatch = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
-      const imgFallback =
-        localMatch?.image ||
-        'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
-      return {
-        ...(localMatch || {}),
-        ...b,
-        image:
-          urlForImage(b.image) ||
-          (typeof b.image === 'string' ? b.image : imgFallback),
-      };
-    });
+    .slice(0, 4);
 
   const resolvedWhatsApp =
     contactData?.whatsappRaw || settingsData?.primaryWhatsApp || null;
@@ -176,6 +186,7 @@ export default async function HouseboatPage({
   return (
     <HouseboatDetailClient
       boat={normalizedBoat}
+      allBoats={normalizedAllBoats}
       similarBoats={similarBoats}
       services={cmsServices && cmsServices.length > 0 ? cmsServices : activities}
       globalFaqs={cmsGlobalFaqs || []}
