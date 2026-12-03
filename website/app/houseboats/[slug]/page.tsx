@@ -1,8 +1,16 @@
 import { notFound } from 'next/navigation';
-import { houseboats, Houseboat } from '@/data/houseboats';
+import { houseboats, Houseboat, HouseboatFaqItem } from '@/data/houseboats';
+import { activities } from '@/data/activities';
 import HouseboatDetailClient from '@/components/HouseboatDetailClient';
 import { sanityFetch } from '@/lib/sanity/client';
-import { houseboatBySlugQuery, houseboatsQuery } from '@/lib/sanity/queries';
+import {
+  contactQuery,
+  faqQuery,
+  houseboatBySlugQuery,
+  houseboatsQuery,
+  servicesQuery,
+  websiteSettingsQuery,
+} from '@/lib/sanity/queries';
 import { urlForImage } from '@/lib/sanity/image';
 
 export async function generateStaticParams() {
@@ -36,8 +44,10 @@ export async function generateMetadata({
   if (!boat) return { title: 'Houseboat Not Found - Aquaholic' };
 
   return {
-    title: `${boat.title} | Aquaholic Kerala Houseboats`,
-    description: boat.desc,
+    title: `${boat.title} | AquaHolic Alleppey Houseboats`,
+    description:
+      boat.desc ||
+      `Explore ${boat.title} in Alleppey Backwaters with AquaHolic. Check cruise schedules, onboard Kerala food menu, amenities, and send a direct WhatsApp enquiry.`,
   };
 }
 
@@ -48,66 +58,127 @@ export default async function HouseboatPage({
 }) {
   const { slug } = await params;
   const localBoat = houseboats.find((b) => b.slug === slug);
-  const boat = await sanityFetch<Houseboat | null>({
-    query: houseboatBySlugQuery,
-    params: { slug },
-    fallback: localBoat || null,
-  });
+
+  const [boat, cmsAllBoats, cmsServices, cmsGlobalFaqs, settingsData, contactData] =
+    await Promise.all([
+      sanityFetch<Houseboat | null>({
+        query: houseboatBySlugQuery,
+        params: { slug },
+        fallback: localBoat || null,
+      }),
+      sanityFetch<Houseboat[]>({
+        query: houseboatsQuery,
+        fallback: houseboats,
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sanityFetch<any[]>({
+        query: servicesQuery,
+        fallback: activities,
+      }),
+      sanityFetch<HouseboatFaqItem[]>({
+        query: faqQuery,
+        fallback: [],
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sanityFetch<any | null>({
+        query: websiteSettingsQuery,
+        fallback: null,
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sanityFetch<any | null>({
+        query: contactQuery,
+        fallback: null,
+      }),
+    ]);
 
   if (!boat) {
     notFound();
   }
 
-  // Normalize image urls if returned from Sanity image asset objects
   const fallbackImg =
     localBoat?.image ||
     'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
+
+  const coverImage =
+    urlForImage(boat.image) ||
+    (typeof boat.image === 'string' ? boat.image : fallbackImg);
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const resolvedGallery = boat.gallery && boat.gallery.length > 0
+  const resolvedGallery = (boat.gallery && boat.gallery.length > 0
     ? boat.gallery.map((g: any) => urlForImage(g) || (typeof g === 'string' ? g : '')).filter(Boolean)
-    : (localBoat?.gallery || [fallbackImg]);
+    : localBoat?.gallery || [fallbackImg]) as string[];
+
+  // Ensure cover image is included cleanly as first gallery image if missing
+  const uniqueGallery = Array.from(new Set([coverImage, ...resolvedGallery].filter(Boolean)));
 
   const normalizedBoat: Houseboat = {
     ...(localBoat || {}),
     ...boat,
-    image:
-      urlForImage(boat.image) ||
-      (typeof boat.image === 'string' ? boat.image : fallbackImg),
-    gallery: resolvedGallery.length > 0 ? resolvedGallery : [fallbackImg],
+    // Respect Sanity values explicitly when present; do not fabricate rating/reviews if omitted in CMS doc
+    rating: boat.rating !== undefined ? boat.rating : localBoat?.rating ?? null,
+    reviews: boat.reviews !== undefined ? boat.reviews : localBoat?.reviews ?? null,
+    location: boat.location || 'Alleppey / Alappuzha Backwaters',
+    boardingLocation:
+      boat.boardingLocation ||
+      (contactData?.addressTitle
+        ? `${contactData.addressTitle}, ${contactData.addressLine1 || ''} ${contactData.addressLine2 || ''}`.trim()
+        : 'Alleppey / Alappuzha Backwaters'),
+    returnLocation:
+      boat.returnLocation ||
+      boat.boardingLocation ||
+      (contactData?.addressTitle
+        ? `${contactData.addressTitle}, ${contactData.addressLine2 || 'Alleppey'}`.trim()
+        : 'Alleppey / Alappuzha Backwaters'),
+    image: coverImage,
+    gallery: uniqueGallery.length > 0 ? uniqueGallery : [fallbackImg],
     chips:
       boat.chips && Array.isArray(boat.chips) && boat.chips.length > 0
         ? boat.chips
-        : (localBoat?.chips || ['Top Rated', 'Direct Rate']),
+        : localBoat?.chips || [],
     highlights:
       boat.highlights && Array.isArray(boat.highlights) && boat.highlights.length > 0
         ? boat.highlights
-        : (localBoat?.highlights || [
-            'Government Approved & Certified Vessel',
-            'Fresh Kerala Meals Live on Boat',
-            'Zero Middleman Markup — Direct Booking',
-            'Authentic Backwater Village Cruise',
-          ]),
+        : localBoat?.highlights || [],
     inclusions:
       boat.inclusions && Array.isArray(boat.inclusions) && boat.inclusions.length > 0
         ? boat.inclusions
-        : (localBoat?.inclusions || [
-            'Air-Conditioned Bedroom with En-suite Bathroom',
-            'Dedicated Captain & Crew',
-            'Traditional Kerala Meals Included',
-            'Vembanad Lake & Canal Cruise',
-            'Clean Linens & Safety Equipment',
-          ]),
+        : localBoat?.inclusions || [],
     menu:
       boat.menu && Array.isArray(boat.menu) && boat.menu.length > 0
         ? boat.menu
-        : (localBoat?.menu || [
-            'Welcome Drink: Fresh Tender Coconut Water',
-            'Lunch: Kerala Red Rice, Fried Karimeen Fish, Thoran, Sambar & Payasam',
-            'Evening: Hot Kerala Tea / Coffee with Banana Fritters',
-            'Dinner: Rotis / Rice, Chicken Roast, Dal & Salad',
-            'Breakfast: Warm Kerala Appam with Stew, Fresh Fruits',
-          ]),
+        : localBoat?.menu || [],
   };
 
-  return <HouseboatDetailClient boat={normalizedBoat} />;
+  // Normalize similar houseboats from Sanity CMS
+  const allBoatsSource = cmsAllBoats && cmsAllBoats.length > 0 ? cmsAllBoats : houseboats;
+  const similarBoats: Houseboat[] = allBoatsSource
+    .filter((b) => b.slug !== normalizedBoat.slug)
+    .slice(0, 4)
+    .map((b) => {
+      const localMatch = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
+      const imgFallback =
+        localMatch?.image ||
+        'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
+      return {
+        ...(localMatch || {}),
+        ...b,
+        image:
+          urlForImage(b.image) ||
+          (typeof b.image === 'string' ? b.image : imgFallback),
+      };
+    });
+
+  const resolvedWhatsApp =
+    contactData?.whatsappRaw || settingsData?.primaryWhatsApp || null;
+
+  return (
+    <HouseboatDetailClient
+      boat={normalizedBoat}
+      similarBoats={similarBoats}
+      services={cmsServices && cmsServices.length > 0 ? cmsServices : activities}
+      globalFaqs={cmsGlobalFaqs || []}
+      whatsappNumber={resolvedWhatsApp}
+      footerSettings={settingsData || undefined}
+    />
+  );
 }

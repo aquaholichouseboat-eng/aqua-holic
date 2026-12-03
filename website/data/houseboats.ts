@@ -1,24 +1,158 @@
+export type CruiseTypeKey = 'overnight' | 'dayCruise' | 'nightStay';
+
+export interface CruisePackageConfig {
+  _key?: string;
+  cruiseType: CruiseTypeKey;
+  enabled?: boolean;
+  title?: string;
+  description?: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  duration?: string;
+  price?: number | null;
+  priceUnit?: string;
+  extraGuestCharge?: number | null;
+  includedMeals?: string[];
+  facilities?: string[];
+  supportsMultiNight?: boolean;
+  supportsFullTimeAc?: boolean;
+  acTimingNote?: string;
+}
+
+export interface RouteStopItem {
+  _key?: string;
+  time: string;
+  title: string;
+  location?: string;
+  stopType?: 'boarding' | 'cruise' | 'meal' | 'village' | 'anchoring' | 'return';
+  description?: string;
+  applicableCruises?: CruiseTypeKey[];
+}
+
+export interface FoodCourseItem {
+  _key?: string;
+  mealType: 'welcomeDrink' | 'lunch' | 'eveningSnacks' | 'dinner' | 'breakfast';
+  title?: string;
+  timing?: string;
+  description?: string;
+  vegItems?: string[];
+  nonVegItems?: string[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  image?: any;
+  applicableCruises?: CruiseTypeKey[];
+}
+
+export interface OptionalActivityItem {
+  _key?: string;
+  id?: string | number;
+  slug?: string;
+  title?: string;
+  description?: string;
+  duration?: string;
+  price?: number | null;
+  unit?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  image?: any;
+  activityRef?: {
+    _id?: string;
+    id?: number;
+    slug?: string;
+    title?: string;
+    desc?: string;
+    duration?: string;
+    capacity?: string;
+    price?: number;
+    unit?: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    image?: any;
+  } | null;
+}
+
+export interface HouseboatVideoItem {
+  _key?: string;
+  title?: string;
+  videoUrl?: string;
+  videoFile?: {
+    asset?: {
+      url?: string;
+      mimeType?: string;
+    };
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  posterImage?: any;
+}
+
+export interface HouseboatPolicies {
+  checkInOutRules?: string;
+  additionalGuestPolicy?: string;
+  childrenPolicy?: string;
+  foodPolicy?: string;
+  cruiseSafetyInfo?: string;
+  cancellationPolicy?: string;
+  seasonalPricingInfo?: string;
+  bookingInstructions?: string;
+}
+
+export interface HouseboatFaqItem {
+  _key?: string;
+  question: string;
+  answer: string;
+}
+
 export interface Houseboat {
   id: number;
   slug: string;
   title: string;
   category?: 'private' | 'sharing';
   tag: string;
-  rating: number;
-  reviews: number;
+  location?: string;
+  rating?: number | null;
+  reviews?: number | null;
   stay: string;
   capacity: string;
+  maxGuests?: number | null;
+  baseGuests?: number | null;
   bedrooms: number;
+  bathrooms?: number | null;
   price: number;
   unit: string;
   image: string;
   gallery: string[];
+  videos?: HouseboatVideoItem[] | null;
   desc: string;
   longDesc: string;
   chips: string[];
+  amenities?: string[] | null;
   inclusions: string[];
   highlights: string[];
   menu: string[];
+  acDetails?: {
+    availabilityType?: string;
+    timingText?: string;
+    fullTimeAcAvailable?: boolean;
+    fullTimeAcCharge?: number | null;
+  } | null;
+  cruisePackages?: CruisePackageConfig[] | null;
+  bookingRestrictions?: {
+    blackoutDates?: string[];
+    bookingNotice?: string;
+  } | null;
+  vesselDetails?: {
+    livingArea?: string;
+    diningArea?: string;
+    upperDeck?: string;
+    suitableFor?: string[];
+    specialFacilities?: string[];
+  } | null;
+  boardingLocation?: string | null;
+  returnLocation?: string | null;
+  routeSummary?: string | null;
+  routeSchedule?: RouteStopItem[] | null;
+  foodNotes?: string | null;
+  foodMenuDetailed?: FoodCourseItem[] | null;
+  optionalActivities?: OptionalActivityItem[] | null;
+  policies?: HouseboatPolicies | null;
+  faqs?: HouseboatFaqItem[] | null;
 }
 
 export const houseboats: Houseboat[] = [

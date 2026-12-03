@@ -9,7 +9,15 @@ import websiteSettings from './websiteSettings';
 import testimonials from './testimonials';
 import faq from './faq';
 
+import cruisePackage from './objects/cruisePackage';
+import routeStop from './objects/routeStop';
+import foodCourse from './objects/foodCourse';
+import houseboatFaq from './objects/houseboatFaq';
+import videoItem from './objects/videoItem';
+import optionalActivityItem from './objects/optionalActivityItem';
+
 export const schemaTypes = [
+  // Documents
   websiteSettings,
   homePage,
   products,
@@ -20,4 +28,11 @@ export const schemaTypes = [
   about,
   banners,
   contact,
+  // Reusable Object Types
+  cruisePackage,
+  routeStop,
+  foodCourse,
+  houseboatFaq,
+  videoItem,
+  optionalActivityItem,
 ];
