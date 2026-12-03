@@ -111,47 +111,60 @@ export default async function HouseboatPage({
   // Ensure cover image is included cleanly as first gallery image if missing
   const uniqueGallery = Array.from(new Set([coverImage, ...resolvedGallery].filter(Boolean)));
 
+  const hasCmsDoc = Boolean((boat as Houseboat & { _id?: string })._id);
+
+  // Normalize strictly from Sanity CMS when a CMS document exists (only fall back cover/gallery images if missing)
   const normalizedBoat: Houseboat = {
-    ...(localBoat || {}),
+    ...(hasCmsDoc ? {} : localBoat || {}),
     ...boat,
     // Respect Sanity values explicitly when present; do not fabricate rating/reviews if omitted in CMS doc
-    rating: boat.rating !== undefined ? boat.rating : localBoat?.rating ?? null,
-    reviews: boat.reviews !== undefined ? boat.reviews : localBoat?.reviews ?? null,
-    location: boat.location || 'Alleppey / Alappuzha Backwaters',
-    boardingLocation:
-      boat.boardingLocation ||
-      (contactData?.addressTitle
-        ? `${contactData.addressTitle}, ${contactData.addressLine1 || ''} ${contactData.addressLine2 || ''}`.trim()
-        : 'Alleppey / Alappuzha Backwaters'),
-    returnLocation:
-      boat.returnLocation ||
-      boat.boardingLocation ||
-      (contactData?.addressTitle
-        ? `${contactData.addressTitle}, ${contactData.addressLine2 || 'Alleppey'}`.trim()
-        : 'Alleppey / Alappuzha Backwaters'),
+    rating:
+      boat.rating !== undefined
+        ? boat.rating
+        : hasCmsDoc
+          ? null
+          : localBoat?.rating ?? null,
+    reviews:
+      boat.reviews !== undefined
+        ? boat.reviews
+        : hasCmsDoc
+          ? null
+          : localBoat?.reviews ?? null,
+    location: boat.location || undefined,
+    boardingLocation: boat.boardingLocation || null,
+    returnLocation: boat.returnLocation || null,
     image: coverImage,
     gallery: uniqueGallery.length > 0 ? uniqueGallery : [fallbackImg],
     chips:
       boat.chips && Array.isArray(boat.chips) && boat.chips.length > 0
         ? boat.chips
-        : localBoat?.chips || [],
+        : hasCmsDoc
+          ? []
+          : localBoat?.chips || [],
     highlights:
       boat.highlights && Array.isArray(boat.highlights) && boat.highlights.length > 0
         ? boat.highlights
-        : localBoat?.highlights || [],
+        : hasCmsDoc
+          ? []
+          : localBoat?.highlights || [],
     inclusions:
       boat.inclusions && Array.isArray(boat.inclusions) && boat.inclusions.length > 0
         ? boat.inclusions
-        : localBoat?.inclusions || [],
+        : hasCmsDoc
+          ? []
+          : localBoat?.inclusions || [],
     menu:
       boat.menu && Array.isArray(boat.menu) && boat.menu.length > 0
         ? boat.menu
-        : localBoat?.menu || [],
+        : hasCmsDoc
+          ? []
+          : localBoat?.menu || [],
   };
 
-  // Normalize all houseboats from Sanity CMS (for category/bedroom switcher & similar boats)
+  // Normalize all houseboats from Sanity CMS (for similar boats)
   const allBoatsSource = cmsAllBoats && cmsAllBoats.length > 0 ? cmsAllBoats : houseboats;
   const normalizedAllBoats: Houseboat[] = allBoatsSource.map((b) => {
+    const bHasCms = Boolean((b as Houseboat & { _id?: string })._id);
     const localMatch = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
     const imgFallback =
       localMatch?.image ||
@@ -165,10 +178,10 @@ export default async function HouseboatPage({
       : localMatch?.gallery || [imgFallback]) as string[];
     const bUniqueGallery = Array.from(new Set([bCover, ...bGalleryRaw].filter(Boolean)));
     return {
-      ...(localMatch || {}),
+      ...(bHasCms ? {} : localMatch || {}),
       ...b,
-      rating: b.rating !== undefined ? b.rating : localMatch?.rating ?? null,
-      reviews: b.reviews !== undefined ? b.reviews : localMatch?.reviews ?? null,
+      rating: b.rating !== undefined ? b.rating : bHasCms ? null : localMatch?.rating ?? null,
+      reviews: b.reviews !== undefined ? b.reviews : bHasCms ? null : localMatch?.reviews ?? null,
       image: bCover,
       gallery: bUniqueGallery.length > 0 ? bUniqueGallery : [imgFallback],
     };

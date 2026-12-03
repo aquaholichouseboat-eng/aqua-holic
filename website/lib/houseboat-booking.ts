@@ -108,24 +108,11 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
               ? '6 Hours'
               : 'Overnight Stay';
 
-        const defaultMeals =
-          type === 'dayCruise'
-            ? ['Welcome Drink', 'Kerala Lunch', 'Evening Tea & Snacks']
-            : type === 'nightStay'
-              ? ['Welcome Drink', 'Dinner', 'Breakfast']
-              : ['Welcome Drink', 'Kerala Lunch', 'Evening Tea & Snacks', 'Dinner', 'Breakfast'];
-
         return {
           cruiseType: type,
           label: CRUISE_LABELS[type] || 'Overnight Cruise',
           title: pkg.title || CRUISE_LABELS[type] || 'Cruise Package',
-          description:
-            pkg.description ||
-            (type === 'dayCruise'
-              ? 'Scenic daytime cruising across Alleppey lakes and village canals with traditional lunch and evening tea.'
-              : type === 'nightStay'
-                ? 'Relaxed evening boarding with dinner, tranquil backwater night stay, and morning breakfast.'
-                : 'Complete backwater houseboat experience with scenic cruising, freshly prepared meals, and peaceful overnight village anchoring.'),
+          description: pkg.description || '',
           checkInTime: pkg.checkInTime || defaultCheckIn,
           checkOutTime: pkg.checkOutTime || defaultCheckOut,
           duration: pkg.duration || defaultDuration,
@@ -135,14 +122,8 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
             typeof pkg.extraGuestCharge === 'number' && pkg.extraGuestCharge > 0
               ? pkg.extraGuestCharge
               : null,
-          includedMeals:
-            pkg.includedMeals && pkg.includedMeals.length > 0
-              ? pkg.includedMeals
-              : defaultMeals,
-          facilities:
-            pkg.facilities && pkg.facilities.length > 0
-              ? pkg.facilities
-              : (boat.inclusions || []).slice(0, 4),
+          includedMeals: (pkg.includedMeals || []).filter(Boolean),
+          facilities: (pkg.facilities || []).filter(Boolean),
           supportsMultiNight: pkg.supportsMultiNight ?? type === 'overnight',
           supportsFullTimeAc:
             pkg.supportsFullTimeAc ?? Boolean(boat.acDetails?.fullTimeAcAvailable),
@@ -160,17 +141,16 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
     return [
       {
         cruiseType: 'dayCruise',
-        label: 'Day Cruise',
-        title: 'Day Cruise',
-        description:
-          'Continuous 6-hour daytime cruising across Punnamada Lake, Kuttanad paddy fields, and scenic village canals.',
+        label: boat.stay || 'Day Cruise',
+        title: boat.stay || 'Day Cruise',
+        description: '',
         checkInTime: boat.stay?.includes('11:30') ? '11:30 AM' : '11:00 AM',
         checkOutTime: boat.stay?.includes('5:30') ? '5:30 PM' : '5:00 PM',
         duration: '6 Hours',
         price: basePrice,
         priceUnit: boat.unit || '/ cruise',
         extraGuestCharge: null,
-        includedMeals: ['Welcome Drink', 'Kerala Lunch', 'Evening Tea & Snacks'],
+        includedMeals: [],
         facilities: baseFacilities,
         supportsMultiNight: false,
         supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
@@ -183,66 +163,21 @@ export function resolveCruiseOptions(boat: Houseboat): ResolvedCruiseOption[] {
   return [
     {
       cruiseType: 'overnight',
-      label: 'Overnight Cruise',
-      title: 'Overnight Cruise',
-      description:
-        'Full backwater experience with afternoon cruising, sunset village anchoring, live Kerala meals, and serene morning sail.',
+      label: boat.stay || 'Overnight Cruise',
+      title: boat.stay || 'Overnight Cruise',
+      description: '',
       checkInTime: '12:00 PM',
       checkOutTime: '9:00 AM Next Day',
-      duration: '21 Hours',
+      duration: '1 Night',
       price: basePrice,
       priceUnit: boat.unit || '/ night',
       extraGuestCharge: null,
-      includedMeals: [
-        'Welcome Drink',
-        'Kerala Lunch',
-        'Evening Tea & Snacks',
-        'Dinner',
-        'Breakfast',
-      ],
+      includedMeals: [],
       facilities: baseFacilities,
       supportsMultiNight: true,
       supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
       acTimingNote: boat.acDetails?.timingText,
       availabilityStatus: 'configured',
-    },
-    {
-      cruiseType: 'dayCruise',
-      label: 'Day Cruise',
-      title: 'Day Cruise',
-      description:
-        'Daytime backwater voyage for same-day travelers featuring lake cruising, Kerala lunch, and evening tea.',
-      checkInTime: '11:00 AM',
-      checkOutTime: '5:00 PM',
-      duration: '6 Hours',
-      price: null,
-      priceUnit: '/ cruise',
-      extraGuestCharge: null,
-      includedMeals: ['Welcome Drink', 'Kerala Lunch', 'Evening Tea & Snacks'],
-      facilities: baseFacilities,
-      supportsMultiNight: false,
-      supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
-      acTimingNote: boat.acDetails?.timingText,
-      availabilityStatus: 'onRequest',
-    },
-    {
-      cruiseType: 'nightStay',
-      label: 'Night Stay',
-      title: 'Night Stay',
-      description:
-        'Evening boarding for tranquil docked overnight comfort on the backwaters with dinner and breakfast (timings confirmed on enquiry).',
-      checkInTime: 'Confirmed on Enquiry',
-      checkOutTime: 'Confirmed on Enquiry',
-      duration: 'Evening to Morning',
-      price: null,
-      priceUnit: '/ stay',
-      extraGuestCharge: null,
-      includedMeals: ['Welcome Drink', 'Dinner', 'Breakfast'],
-      facilities: baseFacilities,
-      supportsMultiNight: false,
-      supportsFullTimeAc: Boolean(boat.acDetails?.fullTimeAcAvailable),
-      acTimingNote: boat.acDetails?.timingText,
-      availabilityStatus: 'onRequest',
     },
   ];
 }

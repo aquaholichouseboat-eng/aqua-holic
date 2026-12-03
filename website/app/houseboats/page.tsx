@@ -51,6 +51,7 @@ export default async function AllHouseboatsPage() {
   const boatsSource = cmsBoats && cmsBoats.length > 0 ? cmsBoats : houseboats;
 
   const normalizedBoats: Houseboat[] = boatsSource.map((b) => {
+    const bHasCms = Boolean((b as Houseboat & { _id?: string })._id);
     const localBoat = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
     const fallbackImg =
       localBoat?.image ||
@@ -67,40 +68,39 @@ export default async function AllHouseboatsPage() {
     );
 
     return {
-      ...(localBoat || {}),
+      ...(bHasCms ? {} : localBoat || {}),
       ...b,
-      rating: b.rating !== undefined ? b.rating : localBoat?.rating ?? null,
-      reviews: b.reviews !== undefined ? b.reviews : localBoat?.reviews ?? null,
-      location: b.location || 'Alleppey / Alappuzha Backwaters',
-      boardingLocation:
-        b.boardingLocation ||
-        (contactData?.addressTitle
-          ? `${contactData.addressTitle}, ${contactData.addressLine1 || ''} ${contactData.addressLine2 || ''}`.trim()
-          : 'Alleppey / Alappuzha Backwaters'),
-      returnLocation:
-        b.returnLocation ||
-        b.boardingLocation ||
-        (contactData?.addressTitle
-          ? `${contactData.addressTitle}, ${contactData.addressLine2 || 'Alleppey'}`.trim()
-          : 'Alleppey / Alappuzha Backwaters'),
+      rating: b.rating !== undefined ? b.rating : bHasCms ? null : localBoat?.rating ?? null,
+      reviews: b.reviews !== undefined ? b.reviews : bHasCms ? null : localBoat?.reviews ?? null,
+      location: b.location || undefined,
+      boardingLocation: b.boardingLocation || null,
+      returnLocation: b.returnLocation || null,
       image: coverImage,
       gallery: uniqueGallery.length > 0 ? uniqueGallery : [fallbackImg],
       chips:
         b.chips && Array.isArray(b.chips) && b.chips.length > 0
           ? b.chips
-          : localBoat?.chips || [],
+          : bHasCms
+            ? []
+            : localBoat?.chips || [],
       highlights:
         b.highlights && Array.isArray(b.highlights) && b.highlights.length > 0
           ? b.highlights
-          : localBoat?.highlights || [],
+          : bHasCms
+            ? []
+            : localBoat?.highlights || [],
       inclusions:
         b.inclusions && Array.isArray(b.inclusions) && b.inclusions.length > 0
           ? b.inclusions
-          : localBoat?.inclusions || [],
+          : bHasCms
+            ? []
+            : localBoat?.inclusions || [],
       menu:
         b.menu && Array.isArray(b.menu) && b.menu.length > 0
           ? b.menu
-          : localBoat?.menu || [],
+          : bHasCms
+            ? []
+            : localBoat?.menu || [],
     };
   });
 
