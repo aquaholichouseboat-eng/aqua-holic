@@ -103,13 +103,17 @@ export default function HouseboatDetailClient({
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
 
   const cruiseOptions = useMemo(() => resolveCruiseOptions(boat), [boat]);
-  const defaultCruiseType = useMemo(
-    () =>
+  const defaultCruiseType = useMemo(() => {
+    const stayLower = (boat.stay || '').toLowerCase();
+    if (stayLower.includes('day cruise')) {
+      return cruiseOptions.find((c) => c.cruiseType === 'dayCruise')?.cruiseType || 'dayCruise';
+    }
+    return (
       cruiseOptions.find((c) => c.cruiseType === 'overnight')?.cruiseType ||
       cruiseOptions[0]?.cruiseType ||
-      'overnight',
-    [cruiseOptions]
-  );
+      'overnight'
+    );
+  }, [boat.stay, cruiseOptions]);
   const [selectedCruiseType, setSelectedCruiseType] =
     useState<CruiseTypeKey>(defaultCruiseType);
 
