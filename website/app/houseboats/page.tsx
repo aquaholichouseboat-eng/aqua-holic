@@ -102,13 +102,16 @@ export default async function AllHouseboatsPage() {
   });
 
   const resolvedWhatsApp =
-    contactData?.whatsappRaw || settingsData?.primaryWhatsApp || null;
+    settingsData?.primaryWhatsApp || contactData?.whatsappRaw || null;
   const resolvedPhone =
-    contactData?.phoneRaw || settingsData?.supportPhone || '+919876543210';
+    settingsData?.supportPhone || contactData?.phoneRaw || '+919876543210';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between">
-      <Navbar />
+      <Navbar
+        whatsappNumber={resolvedWhatsApp}
+        supportPhone={resolvedPhone}
+      />
 
       <AllHouseboatsClient
         initialBoats={normalizedBoats}

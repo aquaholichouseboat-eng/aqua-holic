@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, Menu, X } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
+import { resolveSupportPhone, resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 const navItems = [
   { id: 'houseboats', label: 'Houseboats', count: 4, href: '#houseboats' },
@@ -13,9 +14,16 @@ const navItems = [
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  whatsappNumber?: string | null;
+  supportPhone?: string | null;
+}
+
+export default function Navbar({ whatsappNumber, supportPhone }: NavbarProps) {
   const [activeTab, setActiveTab] = useState('houseboats');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const waNum = resolveWhatsAppNumber(whatsappNumber);
+  const phone = resolveSupportPhone(supportPhone);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -125,11 +133,11 @@ export default function Navbar() {
           {/* Right Action on Desktop */}
           <div className="hidden lg:flex items-center gap-3">
             <a
-              href="tel:+919876543210"
+              href={`tel:${phone.tel}`}
               className="flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-sky-600 transition-colors"
             >
               <Phone size={13} className="text-sky-600" />
-              <span>+91 98765 43210</span>
+              <span>{phone.display}</span>
             </a>
             <button
               onClick={() => scrollTo('houseboats', '#houseboats')}
@@ -185,7 +193,7 @@ export default function Navbar() {
 
               <div className="pt-3 mt-2 border-t border-slate-100 flex flex-col gap-2">
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking"
+                  href={`https://wa.me/${waNum}?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#25D366] text-white text-sm font-semibold shadow-xs"
@@ -194,11 +202,11 @@ export default function Navbar() {
                   <span>Chat on WhatsApp</span>
                 </a>
                 <a
-                  href="tel:+919876543210"
+                  href={`tel:${phone.tel}`}
                   className="flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-slate-100 text-slate-800 text-sm font-semibold hover:text-sky-600 transition-colors"
                 >
                   <Phone size={15} className="text-sky-600" />
-                  <span>Call +91 98765 43210</span>
+                  <span>Call {phone.display}</span>
                 </a>
               </div>
             </div>

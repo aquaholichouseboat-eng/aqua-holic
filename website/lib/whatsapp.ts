@@ -4,26 +4,56 @@ const DEFAULT_WHATSAPP_NUMBER = '919876543210';
 
 /**
  * Resolve the active AQUA_HOLIC WhatsApp business number in priority order:
- * 1. NEXT_PUBLIC_WHATSAPP_NUMBER env var
- * 2. Configured Sanity number (websiteSettings / contactInfo)
+ * 1. Configured Sanity number (websiteSettings.primaryWhatsApp / contactInfo)
+ * 2. NEXT_PUBLIC_WHATSAPP_NUMBER env var
  * 3. Existing project fallback number
+ *
+ * Automatically normalizes 10-digit Indian mobile numbers (e.g. 9747362645 -> 919747362645)
+ * so wa.me links work reliably.
  */
 export function resolveWhatsAppNumber(cmsNumber?: string | null): string {
   const candidates = [
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
     cmsNumber,
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
     DEFAULT_WHATSAPP_NUMBER,
   ];
 
   for (const candidate of candidates) {
     if (!candidate) continue;
-    const digits = candidate.replace(/\D/g, '');
+    let digits = candidate.replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('0')) {
+      digits = digits.slice(1);
+    }
+    if (digits.length === 10) {
+      digits = `91${digits}`;
+    }
     if (digits.length >= 10) {
       return digits;
     }
   }
 
   return DEFAULT_WHATSAPP_NUMBER;
+}
+
+/**
+ * Resolve display and tel: phone numbers from Sanity Site Settings.
+ */
+export function resolveSupportPhone(cmsPhone?: string | null): {
+  display: string;
+  tel: string;
+} {
+  const raw = (cmsPhone || '').trim() || '+91 98765 43210';
+  const digits = raw.replace(/\D/g, '');
+  let tel = raw.replace(/\s+/g, '');
+  if (digits.length === 10) {
+    tel = `+91${digits}`;
+  } else if (!tel.startsWith('+') && digits.length >= 10) {
+    tel = `+${digits}`;
+  }
+  return {
+    display: raw,
+    tel,
+  };
 }
 
 export interface HouseboatWhatsAppPayload {

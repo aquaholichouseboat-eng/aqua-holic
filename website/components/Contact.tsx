@@ -2,6 +2,7 @@
 
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
+import { resolveSupportPhone, resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 interface ContactProps {
   data?: {
@@ -16,14 +17,23 @@ interface ContactProps {
     workingHours?: string;
     googleMapsUrl?: string;
   };
+  whatsappNumber?: string | null;
+  supportPhone?: string | null;
+  supportEmail?: string | null;
 }
 
-export default function Contact({ data }: ContactProps) {
-  const phone = data?.phone || '+91 98765 43210';
-  const phoneRaw = data?.phoneRaw || '+919876543210';
-  const waNumber = data?.whatsappNumber || '+91 98765 43210';
-  const waRaw = data?.whatsappRaw || '919876543210';
-  const email = data?.email || 'booking@aquaholic.in';
+export default function Contact({
+  data,
+  whatsappNumber,
+  supportPhone,
+  supportEmail,
+}: ContactProps) {
+  const resolvedPhone = resolveSupportPhone(supportPhone || data?.phone || data?.phoneRaw);
+  const phone = resolvedPhone.display;
+  const phoneRaw = resolvedPhone.tel;
+  const waRaw = resolveWhatsAppNumber(whatsappNumber || data?.whatsappRaw);
+  const waNumber = resolveSupportPhone(whatsappNumber || data?.whatsappNumber || waRaw).display;
+  const email = supportEmail || data?.email || 'booking@aquaholic.in';
   const addressTitle = data?.addressTitle || 'Punnamada Jetty';
   const addressLine1 = data?.addressLine1 || 'Finishing Point Road, Punnamada,';
   const addressLine2 = data?.addressLine2 || 'Alleppey (Alappuzha), Kerala 688013';

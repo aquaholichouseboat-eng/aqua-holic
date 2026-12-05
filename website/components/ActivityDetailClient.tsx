@@ -18,15 +18,33 @@ import Navbar from './Navbar';
 import WhatsAppIcon from './WhatsAppIcon';
 import BookingModal from './BookingModal';
 import Footer from './Footer';
+import { resolveWhatsAppNumber } from '@/lib/whatsapp';
 
-export default function ActivityDetailClient({ act }: { act: Activity }) {
+interface ActivityDetailClientProps {
+  act: Activity;
+  whatsappNumber?: string | null;
+  supportPhone?: string | null;
+  footerSettings?: {
+    siteName?: string;
+    footerCopyright?: string;
+    primaryWhatsApp?: string;
+  };
+}
+
+export default function ActivityDetailClient({
+  act,
+  whatsappNumber,
+  supportPhone,
+  footerSettings,
+}: ActivityDetailClientProps) {
   const [activeImage, setActiveImage] = useState(act.image);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const waNum = resolveWhatsAppNumber(whatsappNumber);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
       {/* Same Unified Floating Navbar as Index Page */}
-      <Navbar />
+      <Navbar whatsappNumber={whatsappNumber} supportPhone={supportPhone} />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-24">
@@ -280,7 +298,7 @@ export default function ActivityDetailClient({ act }: { act: Activity }) {
 
           {/* Right Pill: Book Now Button with Original WhatsApp Icon */}
           <a
-            href={`https://wa.me/919876543210?text=${encodeURIComponent(
+            href={`https://wa.me/${waNum}?text=${encodeURIComponent(
               `Hello Aquaholic! I would like to book the ${act.title} (₹${act.price.toLocaleString('en-IN')}). Please confirm time slots and availability.`
             )}`}
             target="_blank"
@@ -301,12 +319,13 @@ export default function ActivityDetailClient({ act }: { act: Activity }) {
             price: act.price,
             type: act.duration,
           }}
+          whatsappNumber={whatsappNumber}
           onClose={() => setBookingOpen(false)}
         />
       )}
 
       {/* Footer */}
-      <Footer />
+      <Footer settings={footerSettings} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
+import { resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 export type BookingTarget = {
   name: string;
@@ -13,11 +14,14 @@ export type BookingTarget = {
 
 export default function BookingModal({
   target,
+  whatsappNumber,
   onClose,
 }: {
   target: BookingTarget;
+  whatsappNumber?: string | null;
   onClose: () => void;
 }) {
+  const waNum = resolveWhatsAppNumber(whatsappNumber);
   const [form, setForm] = useState({ name: '', phone: '', date: '', guests: '2', message: '' });
   const [done, setDone] = useState(false);
 
@@ -63,7 +67,7 @@ export default function BookingModal({
               </p>
               <div className="flex flex-col gap-2.5">
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/${waNum}?text=${encodeURIComponent(
                     `Hello Aquaholic! I submitted a booking request for ${target.name}. Please confirm availability.`
                   )}`}
                   target="_blank"
@@ -155,7 +159,7 @@ export default function BookingModal({
               {/* Action Buttons: Instant WhatsApp Message Send & Direct Submit */}
               <div className="flex flex-col gap-2.5 pt-1">
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/${waNum}?text=${encodeURIComponent(
                     `Hello Aquaholic! I want to book:
 • Package: ${target.name} (₹${target.price.toLocaleString('en-IN')})
 • Name: ${form.name || 'Guest'}

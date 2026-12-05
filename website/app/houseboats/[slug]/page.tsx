@@ -185,9 +185,9 @@ export default async function HouseboatPage({
     .slice(0, 4);
 
   const resolvedWhatsApp =
-    contactData?.whatsappRaw || settingsData?.primaryWhatsApp || null;
+    settingsData?.primaryWhatsApp || contactData?.whatsappRaw || null;
   const resolvedPhone =
-    contactData?.phoneRaw || settingsData?.supportPhone || '+919876543210';
+    settingsData?.supportPhone || contactData?.phoneRaw || '+919876543210';
 
   return (
     <HouseboatDetailClient

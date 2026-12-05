@@ -1,11 +1,12 @@
 'use client';
 
 import WhatsAppIcon from './WhatsAppIcon';
+import { resolveWhatsAppNumber } from '@/lib/whatsapp';
 
-const socials = [
+const getSocials = (whatsappNumber?: string | null) => [
   {
     label: 'WhatsApp',
-    href: 'https://wa.me/919876543210?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking',
+    href: `https://wa.me/${resolveWhatsAppNumber(whatsappNumber)}?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking`,
     svg: <WhatsAppIcon size={15} className="text-[#25D366] fill-[#25D366] group-hover:text-white group-hover:fill-white" />,
   },
   {
@@ -44,12 +45,14 @@ interface FooterProps {
   settings?: {
     siteName?: string;
     footerCopyright?: string;
+    primaryWhatsApp?: string;
   };
 }
 
 export default function Footer({ settings }: FooterProps) {
   const brandName = settings?.siteName || 'AquaHolic';
   const copyright = settings?.footerCopyright || '© 2026 AquaHolic. All rights reserved. Alleppey, Kerala.';
+  const socials = getSocials(settings?.primaryWhatsApp);
 
   return (
     <footer id="footer" className="w-full bg-slate-900 text-white border-t border-slate-800 h-[150px] min-h-[150px] flex items-center justify-center">

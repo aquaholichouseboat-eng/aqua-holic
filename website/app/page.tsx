@@ -47,10 +47,17 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Navbar />
+      <Navbar
+        whatsappNumber={settingsData?.primaryWhatsApp}
+        supportPhone={settingsData?.supportPhone}
+      />
       <main>
         {/* 1. Hero Section */}
-        <Hero data={homePageData || undefined} />
+        <Hero
+          data={homePageData || undefined}
+          whatsappNumber={settingsData?.primaryWhatsApp}
+          supportPhone={settingsData?.supportPhone}
+        />
 
         {/* 2. Houseboat Bookings (Left to right slide cards) */}
         <HouseboatBookings
@@ -84,14 +91,19 @@ export default async function HomePage() {
         />
 
         {/* 6. Contact Section */}
-        <Contact data={contactData || undefined} />
+        <Contact
+          data={contactData || undefined}
+          whatsappNumber={settingsData?.primaryWhatsApp}
+          supportPhone={settingsData?.supportPhone}
+          supportEmail={settingsData?.supportEmail}
+        />
 
         {/* 7. Footer */}
         <Footer settings={settingsData || undefined} />
       </main>
 
       {/* Floating WhatsApp Action Button */}
-      <FloatingWhatsApp />
+      <FloatingWhatsApp whatsappNumber={settingsData?.primaryWhatsApp} />
     </div>
   );
 }

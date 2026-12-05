@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { activities, Activity } from '@/data/activities';
 import ActivityDetailClient from '@/components/ActivityDetailClient';
 import { sanityFetch } from '@/lib/sanity/client';
-import { serviceBySlugQuery, servicesQuery } from '@/lib/sanity/queries';
+import { serviceBySlugQuery, servicesQuery, websiteSettingsQuery } from '@/lib/sanity/queries';
 import { urlForImage } from '@/lib/sanity/image';
 
 export async function generateStaticParams() {
@@ -48,11 +48,18 @@ export default async function ActivityPage({
 }) {
   const { slug } = await params;
   const localAct = activities.find((a) => a.slug === slug);
-  const act = await sanityFetch<Activity | null>({
-    query: serviceBySlugQuery,
-    params: { slug },
-    fallback: localAct || null,
-  });
+  const [act, settingsData] = await Promise.all([
+    sanityFetch<Activity | null>({
+      query: serviceBySlugQuery,
+      params: { slug },
+      fallback: localAct || null,
+    }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sanityFetch<any | null>({
+      query: websiteSettingsQuery,
+      fallback: null,
+    }),
+  ]);
 
   if (!act) {
     notFound();
@@ -91,5 +98,12 @@ export default async function ActivityPage({
         : [],
   };
 
-  return <ActivityDetailClient act={normalizedAct} />;
+  return (
+    <ActivityDetailClient
+      act={normalizedAct}
+      whatsappNumber={settingsData?.primaryWhatsApp}
+      supportPhone={settingsData?.supportPhone}
+      footerSettings={settingsData || undefined}
+    />
+  );
 }

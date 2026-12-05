@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import GalleryPageClient from '@/components/GalleryPageClient';
 import { sanityFetch } from '@/lib/sanity/client';
-import { galleryQuery } from '@/lib/sanity/queries';
+import { galleryQuery, websiteSettingsQuery } from '@/lib/sanity/queries';
 import { galleryItems, GalleryItem } from '@/data/gallery';
 
 export const metadata: Metadata = {
@@ -11,10 +11,24 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
-  const items = await sanityFetch<GalleryItem[]>({
-    query: galleryQuery,
-    fallback: galleryItems,
-  });
+  const [items, settingsData] = await Promise.all([
+    sanityFetch<GalleryItem[]>({
+      query: galleryQuery,
+      fallback: galleryItems,
+    }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sanityFetch<any | null>({
+      query: websiteSettingsQuery,
+      fallback: null,
+    }),
+  ]);
 
-  return <GalleryPageClient initialItems={items} />;
+  return (
+    <GalleryPageClient
+      initialItems={items}
+      whatsappNumber={settingsData?.primaryWhatsApp}
+      supportPhone={settingsData?.supportPhone}
+      footerSettings={settingsData || undefined}
+    />
+  );
 }

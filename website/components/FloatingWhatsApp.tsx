@@ -1,8 +1,15 @@
 'use client';
 
 import WhatsAppIcon from './WhatsAppIcon';
+import { resolveWhatsAppNumber } from '@/lib/whatsapp';
 
-export default function FloatingWhatsApp() {
+export default function FloatingWhatsApp({
+  whatsappNumber,
+}: {
+  whatsappNumber?: string | null;
+}) {
+  const waNumber = resolveWhatsAppNumber(whatsappNumber);
+
   return (
     <aside aria-label="WhatsApp quick chat" className="fixed bottom-5 right-5 z-40 flex items-center group">
       {/* Tooltip / Label */}
@@ -12,7 +19,7 @@ export default function FloatingWhatsApp() {
 
       {/* Button */}
       <a
-        href="https://wa.me/919876543210?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking"
+        href={`https://wa.me/${waNumber}?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Send WhatsApp message to Aquaholic"

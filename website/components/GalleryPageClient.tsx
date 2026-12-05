@@ -10,12 +10,26 @@ import Footer from './Footer';
 import WhatsAppIcon from './WhatsAppIcon';
 import { galleryItems, GalleryItem } from '@/data/gallery';
 import { urlForImage } from '@/lib/sanity/image';
+import { resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 interface GalleryPageClientProps {
   initialItems?: GalleryItem[];
+  whatsappNumber?: string | null;
+  supportPhone?: string | null;
+  footerSettings?: {
+    siteName?: string;
+    footerCopyright?: string;
+    primaryWhatsApp?: string;
+  };
 }
 
-export default function GalleryPageClient({ initialItems }: GalleryPageClientProps) {
+export default function GalleryPageClient({
+  initialItems,
+  whatsappNumber,
+  supportPhone,
+  footerSettings,
+}: GalleryPageClientProps) {
+  const waNum = resolveWhatsAppNumber(whatsappNumber);
   const rawItems = initialItems && initialItems.length > 0 ? initialItems : galleryItems;
 
   const items: GalleryItem[] = rawItems
@@ -39,7 +53,7 @@ export default function GalleryPageClient({ initialItems }: GalleryPageClientPro
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-sky-50/20 to-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between">
       {/* Same Unified Floating Navbar as Index Page */}
-      <Navbar />
+      <Navbar whatsappNumber={whatsappNumber} supportPhone={supportPhone} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-10 flex-1 w-full pb-20">
         {/* Breadcrumb & Navigation */}
@@ -119,7 +133,7 @@ export default function GalleryPageClient({ initialItems }: GalleryPageClientPro
             </p>
           </div>
           <a
-            href="https://wa.me/919876543210?text=Hello%20AquaHolic,%20I%20saw%20your%20photo%20gallery%20and%20would%20like%20to%20enquire%20about%20booking"
+            href={`https://wa.me/${waNum}?text=Hello%20AquaHolic,%20I%20saw%20your%20photo%20gallery%20and%20would%20like%20to%20enquire%20about%20booking`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex-none inline-flex items-center gap-2 px-6 py-3.5 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full font-semibold text-xs sm:text-sm shadow-md transition-all hover:scale-102"
@@ -171,7 +185,7 @@ export default function GalleryPageClient({ initialItems }: GalleryPageClientPro
                   </span>
                 </div>
                 <a
-                  href="https://wa.me/919876543210?text=Hello%20AquaHolic,%20I%20am%20interested%20in%20houseboat%20booking"
+                  href={`https://wa.me/${waNum}?text=Hello%20AquaHolic,%20I%20am%20interested%20in%20houseboat%20booking`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#25D366] text-white rounded-full text-xs font-semibold shadow-xs"
@@ -186,7 +200,7 @@ export default function GalleryPageClient({ initialItems }: GalleryPageClientPro
       </AnimatePresence>
 
       {/* 100px Height Footer */}
-      <Footer />
+      <Footer settings={footerSettings} />
     </div>
   );
 }

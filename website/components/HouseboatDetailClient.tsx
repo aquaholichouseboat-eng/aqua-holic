@@ -53,6 +53,7 @@ import { urlForImage } from '@/lib/sanity/image';
 import {
   buildHouseboatWhatsAppMessage,
   buildWhatsAppUrl,
+  resolveSupportPhone,
   resolveWhatsAppNumber,
 } from '@/lib/whatsapp';
 import Navbar from './Navbar';
@@ -72,6 +73,7 @@ interface HouseboatDetailClientProps {
   footerSettings?: {
     siteName?: string;
     footerCopyright?: string;
+    primaryWhatsApp?: string;
   };
 }
 
@@ -315,7 +317,7 @@ export default function HouseboatDetailClient({
     ]
   );
 
-  const dialPhone = (supportPhone || '+919876543210').replace(/\s+/g, '');
+  const dialPhone = resolveSupportPhone(supportPhone).tel;
 
   const cardWhatsAppUrl = useMemo(() => {
     const acText = cardAcAlreadyIncluded
@@ -1730,7 +1732,7 @@ export default function HouseboatDetailClient({
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
-      <Navbar />
+      <Navbar whatsappNumber={whatsappNumber} supportPhone={supportPhone} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 flex-1 w-full min-w-0 pb-14">
         {content}

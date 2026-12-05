@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Star, Shield, Phone, CheckCircle2, Volume2, VolumeX } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import { urlForImage } from '@/lib/sanity/image';
+import { resolveSupportPhone, resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 interface HeroProps {
   data?: {
@@ -25,9 +26,11 @@ interface HeroProps {
     heroCallNumber?: string;
     statsBar?: Array<{ label: string; desc: string; icon?: string }>;
   };
+  whatsappNumber?: string | null;
+  supportPhone?: string | null;
 }
 
-export default function Hero({ data }: HeroProps) {
+export default function Hero({ data, whatsappNumber, supportPhone }: HeroProps) {
   const [isMuted, setIsMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -64,9 +67,10 @@ export default function Hero({ data }: HeroProps) {
   const features = data?.heroFeatures && data.heroFeatures.length > 0
     ? data.heroFeatures
     : ['All Meals Included', 'Private & Sharing AC', 'Instant Confirmation'];
-  const waNumber = data?.heroWhatsAppNumber || '919876543210';
-  const callText = data?.heroCallText || 'Call +91 98765 43210';
-  const callNumber = data?.heroCallNumber || '+919876543210';
+  const waNumber = resolveWhatsAppNumber(whatsappNumber || data?.heroWhatsAppNumber);
+  const resolvedPhone = resolveSupportPhone(supportPhone || data?.heroCallNumber);
+  const callText = supportPhone ? `Call ${resolvedPhone.display}` : data?.heroCallText || `Call ${resolvedPhone.display}`;
+  const callNumber = resolvedPhone.tel;
 
   return (
     <section id="home" className="relative bg-white pt-20 sm:pt-24 md:pt-24">
