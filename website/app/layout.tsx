@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   description:
     'AquaHolic is your trusted Kerala houseboat booking agency in Alleppey. Overnight stays, day cruises, 1–4 bedroom houseboats, shikaras & speedboats. Direct pricing, instant confirmation.',
   keywords: ['AquaHolic houseboat', 'Kerala houseboat booking', 'Alleppey houseboat price', 'backwater cruise Kerala', 'overnight houseboat Alleppey'],
+  verification: {
+    google: 'ToZzsBuPvyg8O-gatWl_8TsjLVsgvd63CvTFxRBGUks',
+  },
   openGraph: {
     title: 'AquaHolic – Alleppey Houseboats & Backwater Cruise Agency',
     description: 'Direct boat pricing, certified crew, transparent rates. Instant confirmation.',
