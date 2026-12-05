@@ -65,26 +65,19 @@ export default function AllHouseboatsClient({
   };
 
   const renderBoatCard = (boat: Houseboat) => {
-    const fallbackBoat = houseboats.find((h) => h.slug === boat.slug || h.id === boat.id);
-    const fallbackImg =
-      fallbackBoat?.image ||
-      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
     const imgSrc =
       urlForImage(boat.image) ||
-      (typeof boat.image === 'string' ? boat.image : fallbackImg);
+      (typeof boat.image === 'string' ? boat.image : '');
 
     const hasRating = typeof boat.rating === 'number' && boat.rating > 0;
     const hasReviews = typeof boat.reviews === 'number' && boat.reviews > 0;
-    const bedrooms = boat.bedrooms || fallbackBoat?.bedrooms || 1;
-    const capacity = boat.capacity || fallbackBoat?.capacity || '2–4 Guests';
-    const tag = boat.tag || fallbackBoat?.tag || '';
-    const price = boat.price || fallbackBoat?.price || 0;
-    const unit = boat.unit || fallbackBoat?.unit || '/ night';
-    const desc = boat.desc || fallbackBoat?.desc || '';
-    const chips =
-      boat.chips && boat.chips.length > 0
-        ? boat.chips
-        : fallbackBoat?.chips || [];
+    const bedrooms = boat.bedrooms || 1;
+    const capacity = boat.capacity || '';
+    const tag = boat.tag || '';
+    const price = boat.price || 0;
+    const unit = boat.unit || '/ night';
+    const desc = boat.desc || '';
+    const chips = boat.chips || [];
     const isSelectedBelow = selectedBoat?.slug === boat.slug;
 
     return (
@@ -100,15 +93,17 @@ export default function AllHouseboatsClient({
           <Link
             href={`/houseboats/${boat.slug}`}
             aria-label={`View details for ${boat.title}`}
-            className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden block"
+            className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden block bg-gradient-to-br from-slate-100 via-sky-50 to-slate-100"
           >
-            <Image
-              src={imgSrc}
-              alt={boat.title}
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            />
+            {imgSrc && (
+              <Image
+                src={imgSrc}
+                alt={boat.title}
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
             {hasRating && (

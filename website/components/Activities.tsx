@@ -55,26 +55,17 @@ export default function Activities({
         {/* Activities Cards: Left-to-Right Horizontal Carousel on Mobile & 4-Col Grid on Desktop (Identical to Houseboat div style) */}
         <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 overflow-x-auto pb-5 pt-1 -mx-4 sm:-mx-6 md:mx-0 scroll-pl-4 sm:scroll-pl-6 md:scroll-pl-0 scrollbar-none snap-x snap-mandatory">
           {displayActivities.map((act) => {
-            const fallbackAct = activities.find(
-              (a) => a.slug === act.slug || a.id === act.id
-            );
-            const fallbackImg =
-              fallbackAct?.image ||
-              'https://images.unsplash.com/photo-1605281317010-fe5ffe798166?w=1000&q=80&fit=crop';
             const imgSrc =
               urlForImage(act.image) ||
-              (typeof act.image === 'string' ? act.image : fallbackImg);
+              (typeof act.image === 'string' ? act.image : '');
 
-            const tag = act.tag || fallbackAct?.tag || 'Adventure';
-            const duration = act.duration || fallbackAct?.duration || '1–2 Hours';
-            const capacity = act.capacity || fallbackAct?.capacity || 'Up to 6 Persons';
-            const price = act.price || fallbackAct?.price || 1500;
-            const unit = act.unit || fallbackAct?.unit || '/ boat';
-            const desc = act.desc || fallbackAct?.desc || '';
-            const chips =
-              act.chips && act.chips.length > 0
-                ? act.chips
-                : fallbackAct?.chips || ['Guided Tour', duration];
+            const tag = act.tag || '';
+            const duration = act.duration || '';
+            const capacity = act.capacity || '';
+            const price = act.price || 0;
+            const unit = act.unit || '/ boat';
+            const desc = act.desc || '';
+            const chips = act.chips || [];
 
             return (
               <div
@@ -87,26 +78,32 @@ export default function Activities({
                   className="group relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg shadow-black/20 hover:shadow-2xl hover:shadow-sky-950/40 transition-all duration-300 hover:-translate-y-1.5 flex flex-col h-full border border-white/10 hover:border-sky-400/50 cursor-pointer"
                 >
                   {/* Photo with natural fade into dark card */}
-                  <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden">
-                    <Image
-                      src={imgSrc}
-                      alt={act.title}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-108"
-                      sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw"
-                    />
+                  <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
+                    {imgSrc && (
+                      <Image
+                        src={imgSrc}
+                        alt={act.title}
+                        fill
+                        className="object-cover transition-transform duration-700 group-hover:scale-108"
+                        sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#141e1a] via-[#141e1a]/25 to-transparent" />
 
                     {/* Duration Badge Top-Left */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-emerald-300 shadow-md">
-                      <span>⏱️</span>
-                      <span>{duration}</span>
-                    </div>
+                    {duration && (
+                      <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-emerald-300 shadow-md">
+                        <span>⏱️</span>
+                        <span>{duration}</span>
+                      </div>
+                    )}
 
                     {/* Tag Pill Top-Right */}
-                    <span className="absolute top-3 right-3 bg-sky-600/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md border border-white/20">
-                      {tag}
-                    </span>
+                    {tag && (
+                      <span className="absolute top-3 right-3 bg-sky-600/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md border border-white/20">
+                        {tag}
+                      </span>
+                    )}
                   </div>
 
                   {/* Card Body */}

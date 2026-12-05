@@ -7,44 +7,12 @@ import { useState } from 'react';
 import { X, Eye, ArrowRight } from 'lucide-react';
 import { urlForImage } from '@/lib/sanity/image';
 
-const defaultGalleryImages = [
-  {
-    src: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80&fit=crop',
-    alt: 'Traditional Kerala Houseboat on Backwaters',
-    title: 'Alleppey Lagoon Cruise',
-    span: 'col-span-2 row-span-2',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1614544048536-0d28caf77f41?w=600&q=80&fit=crop',
-    alt: 'Houseboat Interior Luxury Suite',
-    title: 'AC Luxury Bedroom Suite',
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1593693411515-c20261bcad6e?w=600&q=80&fit=crop',
-    alt: 'Traditional Shikara Boat in Canal',
-    title: 'Serene Shikara Canal Tour',
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80&fit=crop',
-    alt: 'Kerala Backwater Sunset Views',
-    title: 'Golden Hour Sunset Anchor',
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1605281317010-fe5ffe798166?w=600&q=80&fit=crop',
-    alt: 'Speedboat on Vembanad Lake',
-    title: 'Speedboat Adventure',
-    span: 'col-span-1 row-span-1',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1565073182887-6bcefbe225b1?w=600&q=80&fit=crop',
-    alt: 'Coconut Palms & Village Waterway',
-    title: 'Pristine Village Canals',
-    span: 'col-span-1 row-span-1',
-  },
-];
+interface GalleryImageCard {
+  src: string;
+  alt: string;
+  title: string;
+  span: string;
+}
 
 interface GalleryProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,16 +28,21 @@ export default function Gallery({
   highlight,
   subtitle,
 }: GalleryProps) {
-  const images = items && items.length > 0
-    ? items.slice(0, 6).map((item, idx) => ({
-        src: urlForImage(item.image) || item.src || defaultGalleryImages[idx % defaultGalleryImages.length].src,
-        alt: item.alt || item.title || 'Kerala Backwater Photography',
-        title: item.title,
-        span: idx === 0 ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1',
-      }))
-    : defaultGalleryImages;
+  const images: GalleryImageCard[] = (items || [])
+    .map((item, idx) => ({
+      src: urlForImage(item.image) || item.src || '',
+      alt: item.alt || item.title || 'Kerala Backwater Photography',
+      title: item.title || '',
+      span: idx === 0 ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1',
+    }))
+    .filter((img) => Boolean(img.src))
+    .slice(0, 6);
 
-  const [selected, setSelected] = useState<null | typeof defaultGalleryImages[0]>(null);
+  const [selected, setSelected] = useState<null | GalleryImageCard>(null);
+
+  if (images.length === 0) {
+    return null;
+  }
 
   const sectionTitle = title || 'Kerala Backwaters';
   const sectionHighlight = highlight || 'Gallery';

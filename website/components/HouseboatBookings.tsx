@@ -40,26 +40,19 @@ export default function HouseboatBookings({
     'Select your private and sharing houseboat in Alleppey. All bookings include private chef, fuel, government permits, and meals.';
 
   const renderBoatCard = (boat: Houseboat) => {
-    const fallbackBoat = houseboats.find((h) => h.slug === boat.slug || h.id === boat.id);
-    const fallbackImg =
-      fallbackBoat?.image ||
-      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
     const imgSrc =
       urlForImage(boat.image) ||
-      (typeof boat.image === 'string' ? boat.image : fallbackImg);
+      (typeof boat.image === 'string' ? boat.image : '');
 
-    const rating = boat.rating || fallbackBoat?.rating || 4.9;
-    const reviews = boat.reviews || fallbackBoat?.reviews || 120;
-    const bedrooms = boat.bedrooms || fallbackBoat?.bedrooms || 1;
-    const capacity = boat.capacity || fallbackBoat?.capacity || '2–4 Guests';
-    const tag = boat.tag || fallbackBoat?.tag || 'Top Rated';
-    const price = boat.price || fallbackBoat?.price || 7500;
-    const unit = boat.unit || fallbackBoat?.unit || '/ night';
-    const desc = boat.desc || fallbackBoat?.desc || '';
-    const chips =
-      boat.chips && boat.chips.length > 0
-        ? boat.chips
-        : fallbackBoat?.chips || ['Overnight Stay', 'Private Chef'];
+    const hasRating = typeof boat.rating === 'number' && boat.rating > 0;
+    const hasReviews = typeof boat.reviews === 'number' && boat.reviews > 0;
+    const bedrooms = boat.bedrooms || 1;
+    const capacity = boat.capacity || '';
+    const tag = boat.tag || '';
+    const price = boat.price || 0;
+    const unit = boat.unit || '/ night';
+    const desc = boat.desc || '';
+    const chips = boat.chips || [];
 
     return (
       <div
@@ -72,27 +65,35 @@ export default function HouseboatBookings({
           className="relative rounded-[22px] overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg border border-white/10 hover:border-sky-400/50 flex flex-col h-full group hover:shadow-[0_20px_45px_rgba(14,165,233,0.22)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
         >
           {/* Photo with natural fade into dark card */}
-          <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden">
-            <Image
-              src={imgSrc}
-              alt={boat.title}
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-108"
-              sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw"
-            />
+          <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
+            {imgSrc && (
+              <Image
+                src={imgSrc}
+                alt={boat.title}
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-108"
+                sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-[#141e1a] via-[#141e1a]/25 to-transparent" />
 
             {/* Rating Pill Top-Left */}
-            <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-amber-300 shadow-md">
-              <span>★</span>
-              <span>{rating}</span>
-              <span className="text-white/60 font-normal text-[10px]">({reviews}+)</span>
-            </div>
+            {hasRating && (
+              <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-amber-300 shadow-md">
+                <span>★</span>
+                <span>{boat.rating}</span>
+                {hasReviews && (
+                  <span className="text-white/60 font-normal text-[10px]">({boat.reviews})</span>
+                )}
+              </div>
+            )}
 
             {/* Tag Pill Top-Right */}
-            <span className="absolute top-3 right-3 bg-sky-600/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md border border-white/20">
-              {tag}
-            </span>
+            {tag && (
+              <span className="absolute top-3 right-3 bg-sky-600/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md border border-white/20">
+                {tag}
+              </span>
+            )}
           </div>
 
           {/* Card Body */}
@@ -140,8 +141,14 @@ export default function HouseboatBookings({
                   Starts From
                 </span>
                 <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight">
-                  ₹{price.toLocaleString('en-IN')}
-                  <span className="text-[11px] text-white/60 font-normal"> {unit}</span>
+                  {price > 0 ? (
+                    <>
+                      ₹{price.toLocaleString('en-IN')}
+                      <span className="text-[11px] text-white/60 font-normal"> {unit}</span>
+                    </>
+                  ) : (
+                    <span className="text-sm">Price on Request</span>
+                  )}
                 </div>
               </div>
 

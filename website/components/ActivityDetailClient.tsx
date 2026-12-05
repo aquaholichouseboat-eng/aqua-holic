@@ -76,39 +76,43 @@ export default function ActivityDetailClient({ act }: { act: Activity }) {
         </div>
 
         {/* Gallery Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10 w-full min-w-0">
-          <div className="lg:col-span-2 relative h-72 sm:h-96 md:h-[440px] rounded-3xl overflow-hidden shadow-lg border border-slate-200 w-full min-w-0">
-            <Image
-              src={activeImage}
-              alt={act.title}
-              fill
-              priority
-              className="object-cover transition-all duration-500"
-              sizes="(max-width: 1024px) 100vw, 66vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-              <span className="text-xs sm:text-sm font-medium bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
-                {act.duration} · {act.capacity}
-              </span>
-              <span className="text-xs text-white/80">Vembanad Lake & Alleppey Canals</span>
+        {activeImage && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10 w-full min-w-0">
+            <div className="lg:col-span-2 relative h-72 sm:h-96 md:h-[440px] rounded-3xl overflow-hidden shadow-lg border border-slate-200 w-full min-w-0">
+              <Image
+                src={activeImage}
+                alt={act.title}
+                fill
+                priority
+                className="object-cover transition-all duration-500"
+                sizes="(max-width: 1024px) 100vw, 66vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                <span className="text-xs sm:text-sm font-medium bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
+                  {act.duration} · {act.capacity}
+                </span>
+                <span className="text-xs text-white/80">Vembanad Lake & Alleppey Canals</span>
+              </div>
             </div>
-          </div>
 
-          <div className="w-full min-w-0 flex lg:flex-col gap-3 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
-            {(act.gallery || []).map((img, idx) => (
-              <button
-                key={idx}
-                onClick={() => setActiveImage(img)}
-                className={`relative flex-none w-32 sm:w-40 lg:w-full h-24 sm:h-28 lg:h-34 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
-                  activeImage === img ? 'border-sky-500 ring-2 ring-sky-300' : 'border-slate-200 opacity-80 hover:opacity-100'
-                }`}
-              >
-                <Image src={img} alt={`Gallery ${idx + 1}`} fill className="object-cover" sizes="200px" />
-              </button>
-            ))}
+            {act.gallery && act.gallery.length > 0 && (
+              <div className="w-full min-w-0 flex lg:flex-col gap-3 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
+                {act.gallery.map((img, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveImage(img)}
+                    className={`relative flex-none w-32 sm:w-40 lg:w-full h-24 sm:h-28 lg:h-34 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
+                      activeImage === img ? 'border-sky-500 ring-2 ring-sky-300' : 'border-slate-200 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <Image src={img} alt={`Gallery ${idx + 1}`} fill className="object-cover" sizes="200px" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Quick Specs Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-12 w-full min-w-0">
@@ -220,14 +224,16 @@ export default function ActivityDetailClient({ act }: { act: Activity }) {
                   href={`/activities/${other.slug}`}
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col h-full"
                 >
-                  <div className="relative h-28 sm:h-36 md:h-44 w-full overflow-hidden">
-                    <Image
-                      src={other.image}
-                      alt={other.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 640px) 50vw, 350px"
-                    />
+                  <div className="relative h-28 sm:h-36 md:h-44 w-full overflow-hidden bg-slate-100">
+                    {other.image && (
+                      <Image
+                        src={other.image}
+                        alt={other.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 640px) 50vw, 350px"
+                      />
+                    )}
                     <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 bg-black/55 backdrop-blur-md px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-white text-[10px] sm:text-xs font-semibold shadow-xs">
                       ₹{other.price.toLocaleString('en-IN')}
                     </div>

@@ -59,52 +59,36 @@ export default async function ActivityPage({
   }
 
   // Normalize image urls if returned from Sanity image asset objects
-  const fallbackImg =
-    localAct?.image ||
-    'https://images.unsplash.com/photo-1605281317010-fe5ffe798166?w=1000&q=80&fit=crop';
+  const coverImage =
+    urlForImage(act.image) ||
+    (typeof act.image === 'string' ? act.image : '');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const resolvedGallery = act.gallery && act.gallery.length > 0
     ? act.gallery.map((g: any) => urlForImage(g) || (typeof g === 'string' ? g : '')).filter(Boolean)
-    : (localAct?.gallery || [fallbackImg]);
+    : [];
+  const uniqueGallery = Array.from(new Set([coverImage, ...resolvedGallery].filter(Boolean)));
 
   const normalizedAct: Activity = {
     ...(localAct || {}),
     ...act,
-    image:
-      urlForImage(act.image) ||
-      (typeof act.image === 'string' ? act.image : fallbackImg),
-    gallery: resolvedGallery.length > 0 ? resolvedGallery : [fallbackImg],
+    image: coverImage,
+    gallery: uniqueGallery,
     chips:
       act.chips && Array.isArray(act.chips) && act.chips.length > 0
         ? act.chips
-        : (localAct?.chips || ['Top Rated', 'Verified']),
+        : [],
     highlights:
       act.highlights && Array.isArray(act.highlights) && act.highlights.length > 0
         ? act.highlights
-        : (localAct?.highlights || [
-            'Scenic Backwater Views & Photography Stops',
-            'Government Licensed Marine Pilot & Guide',
-            'High-Grade Coast Guard Approved Lifejackets',
-            'Zero Middleman Markup — Direct Operator Pricing',
-          ]),
+        : [],
     inclusions:
       act.inclusions && Array.isArray(act.inclusions) && act.inclusions.length > 0
         ? act.inclusions
-        : (localAct?.inclusions || [
-            'Certified Lifejackets for All Guests',
-            'Experienced Local Captain & Safety Briefing',
-            'Cruise through Alleppey Scenic Canals',
-            'Mineral Drinking Water',
-          ]),
+        : [],
     safety:
       act.safety && Array.isArray(act.safety) && act.safety.length > 0
         ? act.safety
-        : (localAct?.safety || [
-            'Life Jackets Mandatory for All Ages',
-            'Government Registered & Certified Boat',
-            'First Aid Kit Onboard',
-            'Weather Monitored Departures',
-          ]),
+        : [],
   };
 
   return <ActivityDetailClient act={normalizedAct} />;

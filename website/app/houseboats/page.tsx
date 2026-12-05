@@ -53,16 +53,13 @@ export default async function AllHouseboatsPage() {
   const normalizedBoats: Houseboat[] = boatsSource.map((b) => {
     const bHasCms = Boolean((b as Houseboat & { _id?: string })._id);
     const localBoat = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
-    const fallbackImg =
-      localBoat?.image ||
-      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
     const coverImage =
       urlForImage(b.image) ||
-      (typeof b.image === 'string' ? b.image : fallbackImg);
+      (typeof b.image === 'string' ? b.image : '');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const resolvedGallery = (b.gallery && b.gallery.length > 0
       ? b.gallery.map((g: any) => urlForImage(g) || (typeof g === 'string' ? g : '')).filter(Boolean)
-      : localBoat?.gallery || [fallbackImg]) as string[];
+      : []) as string[];
     const uniqueGallery = Array.from(
       new Set([coverImage, ...resolvedGallery].filter(Boolean))
     );
@@ -76,7 +73,7 @@ export default async function AllHouseboatsPage() {
       boardingLocation: b.boardingLocation || null,
       returnLocation: b.returnLocation || null,
       image: coverImage,
-      gallery: uniqueGallery.length > 0 ? uniqueGallery : [fallbackImg],
+      gallery: uniqueGallery,
       chips:
         b.chips && Array.isArray(b.chips) && b.chips.length > 0
           ? b.chips

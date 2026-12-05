@@ -108,7 +108,12 @@ export default function HouseboatDetailClient({
   footerSettings,
 }: HouseboatDetailClientProps) {
   const galleryImages = useMemo(
-    () => (boat.gallery && boat.gallery.length > 0 ? boat.gallery : [boat.image]),
+    () =>
+      boat.gallery && boat.gallery.length > 0
+        ? boat.gallery.filter(Boolean)
+        : boat.image
+          ? [boat.image]
+          : [],
     [boat.gallery, boat.image]
   );
 
@@ -376,7 +381,7 @@ export default function HouseboatDetailClient({
     whatsappNumber,
   ]);
 
-  const activeImage = galleryImages[activeImgIndex] || boat.image;
+  const activeImage = galleryImages[activeImgIndex] || boat.image || '';
   const hasRating = typeof boat.rating === 'number' && boat.rating > 0;
   const hasReviews = typeof boat.reviews === 'number' && boat.reviews > 0;
   const bookingModalFoodPref: 'Vegetarian' | 'Non-Vegetarian' | 'Mixed (Veg & Non-Veg)' =
@@ -498,87 +503,105 @@ export default function HouseboatDetailClient({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start w-full min-w-0">
             {/* Left Column: Main Photo + Horizontal Thumbnails */}
             <div className="lg:col-span-7 space-y-3 w-full min-w-0">
-              <div className="relative h-72 sm:h-[390px] md:h-[430px] rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900">
-                <Image
-                  src={activeImage}
-                  alt={`${boat.title} photo ${activeImgIndex + 1}`}
-                  fill
-                  priority
-                  className="object-cover transition-all duration-500"
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
-
-                {galleryImages.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActiveImgIndex(
-                          (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
-                        )
-                      }
-                      aria-label="Previous image"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft size={20} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setActiveImgIndex((prev) => (prev + 1) % galleryImages.length)
-                      }
-                      aria-label="Next image"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
-                    >
-                      <ChevronRight size={20} />
-                    </button>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  aria-label="View full screen gallery"
-                  className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-black/55 hover:bg-black/75 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20 transition-colors cursor-pointer"
-                >
-                  <Maximize2 size={13} />
-                  <span>Full Screen</span>
-                </button>
-
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs sm:text-sm">
-                  <span className="bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 font-medium">
-                    {activeCruise.label} · {activeCruise.checkInTime} – {activeCruise.checkOutTime}
-                  </span>
-                  <span className="bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs">
-                    {activeImgIndex + 1} / {galleryImages.length}
-                  </span>
-                </div>
-              </div>
-
-              {/* Thumbnail Strip */}
-              <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
-                {galleryImages.map((img, idx) => (
-                  <button
-                    key={`${img}-${idx}`}
-                    type="button"
-                    onClick={() => setActiveImgIndex(idx)}
-                    className={`relative flex-none w-24 sm:w-28 h-18 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      activeImgIndex === idx
-                        ? 'border-sky-600 ring-2 ring-sky-500/25 opacity-100'
-                        : 'border-slate-200 opacity-75 hover:opacity-100'
-                    }`}
-                  >
+              {activeImage ? (
+                <>
+                  <div className="relative h-72 sm:h-[390px] md:h-[430px] rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900">
                     <Image
-                      src={img}
-                      alt={`${boat.title} thumbnail ${idx + 1}`}
+                      src={activeImage}
+                      alt={`${boat.title} photo ${activeImgIndex + 1}`}
                       fill
-                      className="object-cover"
-                      sizes="160px"
+                      priority
+                      className="object-cover transition-all duration-500"
+                      sizes="(max-width: 1024px) 100vw, 60vw"
                     />
-                  </button>
-                ))}
-              </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none" />
+
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveImgIndex(
+                              (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
+                            )
+                          }
+                          aria-label="Previous image"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft size={20} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveImgIndex((prev) => (prev + 1) % galleryImages.length)
+                          }
+                          aria-label="Next image"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                        >
+                          <ChevronRight size={20} />
+                        </button>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label="View full screen gallery"
+                      className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-black/55 hover:bg-black/75 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-md border border-white/20 transition-colors cursor-pointer"
+                    >
+                      <Maximize2 size={13} />
+                      <span>Full Screen</span>
+                    </button>
+
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs sm:text-sm">
+                      <span className="bg-black/45 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 font-medium">
+                        {activeCruise.label} · {activeCruise.checkInTime} – {activeCruise.checkOutTime}
+                      </span>
+                      <span className="bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs">
+                        {activeImgIndex + 1} / {galleryImages.length}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Thumbnail Strip */}
+                  {galleryImages.length > 1 && (
+                    <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
+                      {galleryImages.map((img, idx) => (
+                        <button
+                          key={`${img}-${idx}`}
+                          type="button"
+                          onClick={() => setActiveImgIndex(idx)}
+                          className={`relative flex-none w-24 sm:w-28 h-18 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
+                            activeImgIndex === idx
+                              ? 'border-sky-600 ring-2 ring-sky-500/25 opacity-100'
+                              : 'border-slate-200 opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <Image
+                            src={img}
+                            alt={`${boat.title} thumbnail ${idx + 1}`}
+                            fill
+                            className="object-cover"
+                            sizes="160px"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="h-72 sm:h-[390px] md:h-[430px] rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-100 via-sky-50/70 to-slate-100 flex flex-col items-center justify-center text-center p-6 gap-3">
+                  <div className="w-14 h-14 rounded-2xl bg-white border border-sky-100 text-sky-600 flex items-center justify-center shadow-xs">
+                    <Ship size={28} />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm text-slate-700">{boat.title}</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Photos can be uploaded in Admin CMS under 2. Gallery
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Right Column: Clean Booking Widget Card Matching Reference Style with Auto Live Price */}
@@ -1480,14 +1503,18 @@ export default function HouseboatDetailClient({
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-sky-400 transition-all flex flex-col justify-between"
                 >
                   <div>
-                    <div className="relative h-44 w-full overflow-hidden">
-                      <Image
-                        src={other.image}
-                        alt={other.title}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 640px) 100vw, 25vw"
-                      />
+                    <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-slate-100 via-sky-50 to-slate-100 flex items-center justify-center">
+                      {other.image ? (
+                        <Image
+                          src={other.image}
+                          alt={other.title}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          sizes="(max-width: 640px) 100vw, 25vw"
+                        />
+                      ) : (
+                        <Ship size={28} className="text-sky-600/40" />
+                      )}
                       <span className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">
                         {other.category === 'sharing'
                           ? 'Sharing Houseboat'
@@ -1601,7 +1628,7 @@ export default function HouseboatDetailClient({
     <>
       {/* FULLSCREEN GALLERY LIGHTBOX */}
       <AnimatePresence>
-        {lightboxOpen && (
+        {lightboxOpen && activeImage && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

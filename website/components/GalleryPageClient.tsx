@@ -18,22 +18,21 @@ interface GalleryPageClientProps {
 export default function GalleryPageClient({ initialItems }: GalleryPageClientProps) {
   const rawItems = initialItems && initialItems.length > 0 ? initialItems : galleryItems;
 
-  const items: GalleryItem[] = rawItems.map((item, idx) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const sanityImage = (item as any).image;
-    const resolvedSrc =
-      urlForImage(sanityImage) ||
-      item.src ||
-      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
-    return {
-      id: item.id || idx + 1,
-      src: resolvedSrc,
-      alt: item.alt || item.title || 'Kerala Backwaters',
-      title: item.title,
-      category: item.category || 'backwaters',
-      categoryLabel: item.categoryLabel || 'Backwaters',
-    };
-  });
+  const items: GalleryItem[] = rawItems
+    .map((item, idx) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const sanityImage = (item as any).image;
+      const resolvedSrc = urlForImage(sanityImage) || item.src || '';
+      return {
+        id: item.id || idx + 1,
+        src: resolvedSrc,
+        alt: item.alt || item.title || 'Kerala Backwaters',
+        title: item.title,
+        category: item.category || 'backwaters',
+        categoryLabel: item.categoryLabel || 'Backwaters',
+      };
+    })
+    .filter((item) => Boolean(item.src));
 
   const [selected, setSelected] = useState<null | GalleryItem>(null);
 

@@ -95,18 +95,14 @@ export default async function HouseboatPage({
     notFound();
   }
 
-  const fallbackImg =
-    localBoat?.image ||
-    'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
-
   const coverImage =
     urlForImage(boat.image) ||
-    (typeof boat.image === 'string' ? boat.image : fallbackImg);
+    (typeof boat.image === 'string' ? boat.image : '');
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const resolvedGallery = (boat.gallery && boat.gallery.length > 0
     ? boat.gallery.map((g: any) => urlForImage(g) || (typeof g === 'string' ? g : '')).filter(Boolean)
-    : localBoat?.gallery || [fallbackImg]) as string[];
+    : []) as string[];
 
   // Ensure cover image is included cleanly as first gallery image if missing
   const uniqueGallery = Array.from(new Set([coverImage, ...resolvedGallery].filter(Boolean)));
@@ -134,7 +130,7 @@ export default async function HouseboatPage({
     boardingLocation: boat.boardingLocation || null,
     returnLocation: boat.returnLocation || null,
     image: coverImage,
-    gallery: uniqueGallery.length > 0 ? uniqueGallery : [fallbackImg],
+    gallery: uniqueGallery,
     chips:
       boat.chips && Array.isArray(boat.chips) && boat.chips.length > 0
         ? boat.chips
@@ -166,16 +162,13 @@ export default async function HouseboatPage({
   const normalizedAllBoats: Houseboat[] = allBoatsSource.map((b) => {
     const bHasCms = Boolean((b as Houseboat & { _id?: string })._id);
     const localMatch = houseboats.find((lb) => lb.slug === b.slug || lb.id === b.id);
-    const imgFallback =
-      localMatch?.image ||
-      'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=1000&q=80&fit=crop';
     const bCover =
       urlForImage(b.image) ||
-      (typeof b.image === 'string' ? b.image : imgFallback);
+      (typeof b.image === 'string' ? b.image : '');
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const bGalleryRaw = (b.gallery && b.gallery.length > 0
       ? b.gallery.map((g: any) => urlForImage(g) || (typeof g === 'string' ? g : '')).filter(Boolean)
-      : localMatch?.gallery || [imgFallback]) as string[];
+      : []) as string[];
     const bUniqueGallery = Array.from(new Set([bCover, ...bGalleryRaw].filter(Boolean)));
     return {
       ...(bHasCms ? {} : localMatch || {}),
@@ -183,7 +176,7 @@ export default async function HouseboatPage({
       rating: b.rating !== undefined ? b.rating : bHasCms ? null : localMatch?.rating ?? null,
       reviews: b.reviews !== undefined ? b.reviews : bHasCms ? null : localMatch?.reviews ?? null,
       image: bCover,
-      gallery: bUniqueGallery.length > 0 ? bUniqueGallery : [imgFallback],
+      gallery: bUniqueGallery,
     };
   });
 
