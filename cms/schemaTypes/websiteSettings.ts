@@ -22,6 +22,7 @@ export default defineType({
       name: 'logo',
       title: 'Brand Logo',
       type: 'image',
+      hidden: true,
       options: { hotspot: true },
     }),
     defineField({
