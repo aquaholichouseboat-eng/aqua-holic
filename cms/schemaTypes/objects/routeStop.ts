@@ -8,6 +8,13 @@ export default defineType({
   icon: PinIcon,
   fields: [
     defineField({
+      name: 'stopNumber',
+      title: 'Stop Number (1, 2, 3...)',
+      type: 'number',
+      validation: (Rule) => Rule.min(1),
+      description: 'Route order number (1 to N).',
+    }),
+    defineField({
       name: 'time',
       title: 'Time / Window',
       type: 'string',
@@ -70,13 +77,15 @@ export default defineType({
   ],
   preview: {
     select: {
+      stopNumber: 'stopNumber',
       time: 'time',
       title: 'title',
       location: 'location',
     },
-    prepare({ time, title, location }) {
+    prepare({ stopNumber, time, title, location }) {
+      const numPrefix = typeof stopNumber === 'number' ? `${stopNumber}. ` : '';
       return {
-        title: `${time ? `${time} — ` : ''}${title || 'Route Stop'}`,
+        title: `${numPrefix}${time ? `${time} — ` : ''}${title || 'Route Stop'}`,
         subtitle: location || '',
       };
     },

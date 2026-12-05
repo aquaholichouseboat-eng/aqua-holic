@@ -420,11 +420,17 @@ export function resolveRouteScheduleForCruise(
     return [];
   }
 
-  return boat.routeSchedule.filter((stop) => {
+  const filtered = boat.routeSchedule.filter((stop) => {
     if (!stop.applicableCruises || stop.applicableCruises.length === 0) {
       return true;
     }
     return stop.applicableCruises.includes(cruiseType);
+  });
+
+  return [...filtered].sort((a, b) => {
+    const aNum = typeof a.stopNumber === 'number' ? a.stopNumber : Number.MAX_SAFE_INTEGER;
+    const bNum = typeof b.stopNumber === 'number' ? b.stopNumber : Number.MAX_SAFE_INTEGER;
+    return aNum - bNum;
   });
 }
 

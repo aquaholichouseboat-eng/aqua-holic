@@ -25,8 +25,6 @@ import {
   Bath,
   Snowflake,
   Compass,
-  Anchor,
-  Navigation,
   Ship,
   Check,
   Play,
@@ -36,7 +34,6 @@ import type {
   CruiseTypeKey,
   Houseboat,
   HouseboatFaqItem,
-  RouteStopItem,
 } from '@/data/houseboats';
 import {
   addDaysToIsoDate,
@@ -88,15 +85,6 @@ const FACILITY_ICONS: Record<string, typeof CheckCircle2> = {
   users: Users,
   coffee: UtensilsCrossed,
   sparkles: Sparkles,
-};
-
-const STOP_ICONS: Record<NonNullable<RouteStopItem['stopType']>, typeof Compass> = {
-  boarding: Ship,
-  cruise: Compass,
-  meal: UtensilsCrossed,
-  village: Navigation,
-  anchoring: Anchor,
-  return: Clock,
 };
 
 export default function HouseboatDetailClient({
@@ -1179,11 +1167,11 @@ export default function HouseboatDetailClient({
             {routeStops.length > 0 && (
               <div className="relative pl-8 sm:pl-10 space-y-4 before:content-[''] before:absolute before:left-3.5 sm:before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-gradient-to-b before:from-sky-500 before:via-sky-200 before:to-slate-200">
                 {routeStops.map((stop, idx) => {
-                  const Icon = STOP_ICONS[stop.stopType || 'cruise'] || Compass;
+                  const stopNum = stop.stopNumber ?? idx + 1;
                   return (
                     <div key={stop._key || idx} className="relative group">
-                      <span className="absolute -left-8 sm:-left-10 top-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-600 text-white flex items-center justify-center shadow-xs ring-4 ring-white">
-                        <Icon size={13} />
+                      <span className="absolute -left-8 sm:-left-10 top-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-sky-600 to-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-xs ring-4 ring-white">
+                        {stopNum}
                       </span>
                       <div className="bg-white hover:bg-sky-50/25 rounded-2xl p-4 sm:p-5 border border-slate-200/80 hover:border-sky-200 transition-colors">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">

@@ -171,6 +171,7 @@ export const houseboatsQuery = groq`
     routeSummary,
     routeSchedule[] {
       _key,
+      stopNumber,
       time,
       title,
       location,
@@ -343,6 +344,7 @@ export const houseboatBySlugQuery = groq`
     routeSummary,
     routeSchedule[] {
       _key,
+      stopNumber,
       time,
       title,
       location,

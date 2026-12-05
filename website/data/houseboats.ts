@@ -23,6 +23,7 @@ export interface CruisePackageConfig {
 
 export interface RouteStopItem {
   _key?: string;
+  stopNumber?: number | null;
   time: string;
   title: string;
   location?: string;
