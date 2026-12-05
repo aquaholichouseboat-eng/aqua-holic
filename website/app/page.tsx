@@ -96,6 +96,7 @@ export default async function HomePage() {
           whatsappNumber={settingsData?.primaryWhatsApp}
           supportPhone={settingsData?.supportPhone}
           supportEmail={settingsData?.supportEmail}
+          googleMapsUrl={settingsData?.googleMapsUrl}
         />
 
         {/* 7. Footer */}

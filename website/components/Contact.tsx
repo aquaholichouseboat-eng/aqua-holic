@@ -20,6 +20,7 @@ interface ContactProps {
   whatsappNumber?: string | null;
   supportPhone?: string | null;
   supportEmail?: string | null;
+  googleMapsUrl?: string | null;
 }
 
 export default function Contact({
@@ -27,6 +28,7 @@ export default function Contact({
   whatsappNumber,
   supportPhone,
   supportEmail,
+  googleMapsUrl,
 }: ContactProps) {
   const resolvedPhone = resolveSupportPhone(supportPhone || data?.phone || data?.phoneRaw);
   const phone = resolvedPhone.display;
@@ -137,7 +139,7 @@ export default function Contact({
             </div>
             <div className="flex items-center gap-2">
               <a
-                href={data?.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(addressTitle + ' ' + addressLine1 + ' ' + addressLine2)}`}
+                href={googleMapsUrl || data?.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(addressTitle + ' ' + addressLine1 + ' ' + addressLine2)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-semibold text-xs text-center transition-colors shadow-sm"

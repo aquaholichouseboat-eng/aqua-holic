@@ -590,6 +590,7 @@ export const websiteSettingsQuery = groq`
     primaryWhatsApp,
     supportPhone,
     supportEmail,
+    googleMapsUrl,
     footerCopyright,
     defaultMetaTitle,
     defaultMetaDescription

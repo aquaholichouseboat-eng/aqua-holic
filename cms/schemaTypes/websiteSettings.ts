@@ -43,6 +43,12 @@ export default defineType({
       initialValue: 'booking@aquaholic.in',
     }),
     defineField({
+      name: 'googleMapsUrl',
+      title: 'Google Maps Link',
+      type: 'url',
+      description: 'Paste your Google Maps share URL (used for the "View on Google Maps" button).',
+    }),
+    defineField({
       name: 'footerCopyright',
       title: 'Footer Copyright Text',
       type: 'string',
