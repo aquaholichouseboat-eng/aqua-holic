@@ -51,17 +51,19 @@ export default defineType({
       name: 'vegItems',
       title: 'Vegetarian Menu Items',
       type: 'array',
+      hidden: true,
       of: [defineArrayMember({ type: 'string' })],
     }),
     defineField({
       name: 'nonVegItems',
       title: 'Non-Vegetarian Menu Items',
       type: 'array',
+      hidden: true,
       of: [defineArrayMember({ type: 'string' })],
     }),
     defineField({
       name: 'image',
-      title: 'Dish / Spread Photo',
+      title: 'Food Image (Optional)',
       type: 'image',
       options: { hotspot: true },
       fields: [{ name: 'alt', type: 'string', title: 'Alt Text' }],
@@ -70,6 +72,7 @@ export default defineType({
       name: 'applicableCruises',
       title: 'Included in Cruise Types',
       type: 'array',
+      hidden: true,
       of: [
         defineArrayMember({
           type: 'string',

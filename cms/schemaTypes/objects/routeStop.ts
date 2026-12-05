@@ -39,6 +39,7 @@ export default defineType({
       title: 'Milestone Type',
       type: 'string',
       initialValue: 'cruise',
+      hidden: true,
       options: {
         list: [
           { title: 'Boarding & Departure', value: 'boarding' },
@@ -52,7 +53,7 @@ export default defineType({
     }),
     defineField({
       name: 'description',
-      title: 'Experience Details',
+      title: 'Route Details',
       type: 'text',
       rows: 2,
     }),
@@ -60,6 +61,7 @@ export default defineType({
       name: 'applicableCruises',
       title: 'Applicable Cruise Types',
       type: 'array',
+      hidden: true,
       of: [
         defineArrayMember({
           type: 'string',
