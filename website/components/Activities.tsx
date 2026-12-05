@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -36,23 +36,35 @@ export default function Activities({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileMq = window.matchMedia('(max-width: 767px)');
+
+    setPrefersReducedMotion(reducedMq.matches);
+    setIsMobile(mobileMq.matches);
+
+    const onReducedChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+
+    reducedMq.addEventListener('change', onReducedChange);
+    mobileMq.addEventListener('change', onMobileChange);
+    return () => {
+      reducedMq.removeEventListener('change', onReducedChange);
+      mobileMq.removeEventListener('change', onMobileChange);
+    };
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion || isPaused || totalCards <= 1) return;
+    if (prefersReducedMotion || isPaused || isMobile || totalCards <= 1) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % totalCards);
     }, HOLD_MS + TRANSITION_MS);
     return () => window.clearInterval(timer);
-  }, [prefersReducedMotion, isPaused, totalCards]);
+  }, [prefersReducedMotion, isPaused, isMobile, totalCards]);
 
   const sectionTitle = title || 'Backwater';
   const sectionHighlight = highlight || 'Activities';
@@ -85,11 +97,39 @@ export default function Activities({
         {/* Coverflow-Style Stacked Card Carousel */}
         {totalCards > 0 && (
           <div
+            style={{ touchAction: 'pan-y' }}
             className="relative mx-auto w-full max-w-4xl h-[410px] sm:h-[430px] flex items-end justify-center overflow-hidden py-3 select-none"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            onTouchStart={() => setIsPaused(true)}
-            onTouchEnd={() => setIsPaused(false)}
+            onTouchStart={(e) => {
+              setIsPaused(true);
+              if (e.touches.length > 0) {
+                touchStartRef.current = {
+                  x: e.touches[0].clientX,
+                  y: e.touches[0].clientY,
+                };
+              }
+            }}
+            onTouchEnd={(e) => {
+              const start = touchStartRef.current;
+              touchStartRef.current = null;
+              if (start && e.changedTouches.length > 0 && totalCards > 1) {
+                const deltaX = e.changedTouches[0].clientX - start.x;
+                const deltaY = e.changedTouches[0].clientY - start.y;
+                if (Math.abs(deltaX) > 30 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                  setActiveIndex((prev) =>
+                    deltaX < 0
+                      ? (prev + 1) % totalCards
+                      : (prev - 1 + totalCards) % totalCards
+                  );
+                }
+              }
+              setIsPaused(false);
+            }}
+            onTouchCancel={() => {
+              touchStartRef.current = null;
+              setIsPaused(false);
+            }}
           >
             {displayActivities.map((act, i) => {
               let offset = (i - activeIndex) % totalCards;
