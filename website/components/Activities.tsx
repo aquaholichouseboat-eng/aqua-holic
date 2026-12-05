@@ -1,10 +1,18 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { activities, Activity } from '@/data/activities';
 import { urlForImage } from '@/lib/sanity/image';
+
+export const CARD_COUNT = 4;
+export const HOLD_MS = 850;
+export const TRANSITION_MS = 220;
+export const SIDE_SCALE = 0.8;
+export const SIDE_OFFSET = 0.62;
+export const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 interface ActivitiesProps {
   items?: Activity[];
@@ -19,7 +27,32 @@ export default function Activities({
   highlight,
   subtitle,
 }: ActivitiesProps) {
-  const displayActivities = (items && items.length > 0 ? items : activities).slice(0, 4);
+  const displayActivities = (items && items.length > 0 ? items : activities).slice(
+    0,
+    CARD_COUNT
+  );
+  const totalCards = displayActivities.length;
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion || isPaused || totalCards <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % totalCards);
+    }, HOLD_MS + TRANSITION_MS);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, isPaused, totalCards]);
 
   const sectionTitle = title || 'Backwater';
   const sectionHighlight = highlight || 'Activities';
@@ -47,131 +80,166 @@ export default function Activities({
               {sectionSubtitle}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-sky-600 font-medium md:hidden shrink-0">
-            <span>← Swipe left to right to explore →</span>
-          </div>
         </div>
 
-        {/* Activities Cards: Left-to-Right Horizontal Carousel on Mobile & 4-Col Grid on Desktop (Identical to Houseboat div style) */}
-        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 overflow-x-auto pb-5 pt-1 -mx-4 sm:-mx-6 md:mx-0 scroll-pl-4 sm:scroll-pl-6 md:scroll-pl-0 scrollbar-none snap-x snap-mandatory">
-          {displayActivities.map((act) => {
-            const imgSrc =
-              urlForImage(act.image) ||
-              (typeof act.image === 'string' ? act.image : '');
+        {/* Coverflow-Style Stacked Card Carousel */}
+        {totalCards > 0 && (
+          <div
+            className="relative mx-auto w-full max-w-4xl h-[410px] sm:h-[430px] flex items-end justify-center overflow-hidden py-3 select-none"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={() => setIsPaused(true)}
+            onTouchEnd={() => setIsPaused(false)}
+          >
+            {displayActivities.map((act, i) => {
+              let offset = (i - activeIndex) % totalCards;
+              if (offset < -totalCards / 2) offset += totalCards;
+              if (offset > totalCards / 2) offset -= totalCards;
 
-            const tag = act.tag || '';
-            const duration = act.duration || '';
-            const capacity = act.capacity || '';
-            const price = act.price || 0;
-            const unit = act.unit || '/ boat';
-            const desc = act.desc || '';
-            const chips = act.chips || [];
+              const isCenter = offset === 0;
+              const isSide = Math.abs(offset) === 1;
+              const dir = offset < 0 ? -1 : 1;
 
-            return (
-              <div
-                key={act.id || act.slug}
-                className="flex-none w-[80vw] max-w-[310px] sm:w-[280px] md:w-auto snap-start flex flex-col first:ml-4 sm:first:ml-6 md:first:ml-0 last:mr-4 sm:last:mr-6 md:last:mr-0"
-              >
-                <Link
-                  href={`/activities/${act.slug}`}
-                  aria-label={`View details for ${act.title}`}
-                  className="group relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg shadow-black/20 hover:shadow-2xl hover:shadow-sky-950/40 transition-all duration-300 hover:-translate-y-1.5 flex flex-col h-full border border-white/10 hover:border-sky-400/50 cursor-pointer"
+              const translateX = isCenter ? 0 : dir * SIDE_OFFSET * 100;
+              const scale = isCenter ? 1 : isSide ? SIDE_SCALE : 0.75;
+              const zIndex = isCenter ? 30 : isSide ? 20 : 10;
+              const opacity = isCenter || isSide ? 1 : 0;
+              const brightness = isCenter ? 1 : 0.88;
+
+              const imgSrc =
+                urlForImage(act.image) ||
+                (typeof act.image === 'string' ? act.image : '');
+
+              const tag = act.tag || '';
+              const duration = act.duration || '';
+              const capacity = act.capacity || '';
+              const price = act.price || 0;
+              const unit = act.unit || '/ boat';
+              const desc = act.desc || '';
+              const chips = act.chips || [];
+
+              return (
+                <div
+                  key={act.id || act.slug}
+                  style={{
+                    transform: `translateX(${translateX}%) scale(${scale})`,
+                    transformOrigin: 'bottom center',
+                    zIndex,
+                    opacity,
+                    filter: `brightness(${brightness})`,
+                    transition: `transform ${TRANSITION_MS}ms ${EASING}, opacity ${TRANSITION_MS}ms ease, filter ${TRANSITION_MS}ms ease`,
+                    willChange: 'transform, opacity',
+                    pointerEvents: isCenter || isSide ? 'auto' : 'none',
+                  }}
+                  className="absolute bottom-3 w-[60vw] sm:w-[30vw] max-w-[320px] min-w-[215px]"
                 >
-                  {/* Photo with natural fade into dark card */}
-                  <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
-                    {imgSrc && (
-                      <Image
-                        src={imgSrc}
-                        alt={act.title}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-108"
-                        sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141e1a] via-[#141e1a]/25 to-transparent" />
+                  <Link
+                    href={`/activities/${act.slug}`}
+                    onClick={(e) => {
+                      if (!isCenter) {
+                        e.preventDefault();
+                        setActiveIndex(i);
+                      }
+                    }}
+                    aria-label={`View details for ${act.title}`}
+                    className="group relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg shadow-black/20 hover:shadow-2xl hover:shadow-sky-950/40 transition-shadow duration-300 flex flex-col h-full border border-white/10 hover:border-sky-400/50 cursor-pointer"
+                  >
+                    {/* Photo with natural fade into dark card */}
+                    <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
+                      {imgSrc && (
+                        <Image
+                          src={imgSrc}
+                          alt={act.title}
+                          fill
+                          className="object-cover transition-transform duration-700 group-hover:scale-108"
+                          sizes="(max-width: 640px) 60vw, 320px"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#141e1a] via-[#141e1a]/25 to-transparent" />
 
-                    {/* Duration Badge Top-Left */}
-                    {duration && (
-                      <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-emerald-300 shadow-md">
-                        <span>⏱️</span>
-                        <span>{duration}</span>
-                      </div>
-                    )}
-
-                    {/* Tag Pill Top-Right */}
-                    {tag && (
-                      <span className="absolute top-3 right-3 bg-sky-600/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md border border-white/20">
-                        {tag}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="p-4 sm:p-4.5 flex flex-col flex-1 justify-between gap-3">
-                    <div className="space-y-2">
-                      {/* Title */}
-                      <h3 className="font-semibold text-base sm:text-lg text-white group-hover:text-sky-300 transition-colors tracking-tight leading-snug line-clamp-1">
-                        {act.title}
-                      </h3>
-
-                      {/* Specs: Capacity & Safety */}
-                      <div className="flex items-center gap-2 text-xs text-white/75 flex-wrap font-medium">
-                        <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
-                          👥 {capacity}
-                        </span>
-                        <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
-                          🛡️ Safety Gear
-                        </span>
-                      </div>
-
-                      {/* Description */}
-                      <p className="text-white/70 text-xs leading-relaxed line-clamp-2">
-                        {desc}
-                      </p>
-
-                      {/* Frosted Glass Tags / Chips */}
-                      {chips && chips.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                          {chips.slice(0, 2).map((chip) => (
-                            <span
-                              key={chip}
-                              className="inline-flex items-center bg-white/10 backdrop-blur-sm text-white/90 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium border border-white/10"
-                            >
-                              {chip}
-                            </span>
-                          ))}
+                      {/* Duration Badge Top-Left */}
+                      {duration && (
+                        <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-emerald-300 shadow-md">
+                          <span>⏱️</span>
+                          <span>{duration}</span>
                         </div>
+                      )}
+
+                      {/* Tag Pill Top-Right */}
+                      {tag && (
+                        <span className="absolute top-3 right-3 bg-sky-600/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-md border border-white/20">
+                          {tag}
+                        </span>
                       )}
                     </div>
 
-                    {/* Bottom Pricing & Action Section */}
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 mt-auto">
-                      <div>
-                        <span className="text-[10px] text-white/50 block font-normal uppercase tracking-wider">
-                          Starts From
-                        </span>
-                        <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight">
-                          ₹{price.toLocaleString('en-IN')}
-                          <span className="text-[11px] text-white/60 font-normal">
-                            {' '}
-                            {unit}
+                    {/* Card Body */}
+                    <div className="p-4 sm:p-4.5 flex flex-col flex-1 justify-between gap-3">
+                      <div className="space-y-2">
+                        {/* Title */}
+                        <h3 className="font-semibold text-base sm:text-lg text-white group-hover:text-sky-300 transition-colors tracking-tight leading-snug line-clamp-1">
+                          {act.title}
+                        </h3>
+
+                        {/* Specs: Capacity & Safety */}
+                        <div className="flex items-center gap-2 text-xs text-white/75 flex-wrap font-medium">
+                          <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
+                            👥 {capacity}
+                          </span>
+                          <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
+                            🛡️ Safety Gear
+                          </span>
+                        </div>
+
+                        {/* Description */}
+                        <p className="text-white/70 text-xs leading-relaxed line-clamp-2">
+                          {desc}
+                        </p>
+
+                        {/* Frosted Glass Tags / Chips */}
+                        {chips && chips.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            {chips.slice(0, 2).map((chip) => (
+                              <span
+                                key={chip}
+                                className="inline-flex items-center bg-white/10 backdrop-blur-sm text-white/90 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium border border-white/10"
+                              >
+                                {chip}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bottom Pricing & Action Section */}
+                      <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 mt-auto">
+                        <div>
+                          <span className="text-[10px] text-white/50 block font-normal uppercase tracking-wider">
+                            Starts From
+                          </span>
+                          <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight">
+                            ₹{price.toLocaleString('en-IN')}
+                            <span className="text-[11px] text-white/60 font-normal">
+                              {' '}
+                              {unit}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="text-xs text-sky-400 font-semibold group-hover:text-sky-300 flex items-center gap-1.5 shrink-0">
+                          <span>View Activity</span>
+                          <span className="group-hover:translate-x-1 transition-transform">
+                            →
                           </span>
                         </div>
                       </div>
-
-                      <div className="text-xs text-sky-400 font-semibold group-hover:text-sky-300 flex items-center gap-1.5 shrink-0">
-                        <span>View Activity</span>
-                        <span className="group-hover:translate-x-1 transition-transform">
-                          →
-                        </span>
-                      </div>
                     </div>
-                  </div>
-                </Link>
-              </div>
-            );
-          })}
-        </div>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Bottom Button: Explore All Activities */}
         <div className="mt-8 sm:mt-10 flex justify-center">
