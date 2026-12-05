@@ -7,8 +7,8 @@ import WhatsAppIcon from './WhatsAppIcon';
 import { resolveSupportPhone, resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 const navItems = [
-  { id: 'houseboats', label: 'Houseboats', count: 4, href: '#houseboats' },
-  { id: 'activities', label: 'Activities', count: 4, href: '#activities' },
+  { id: 'houseboats', label: 'Houseboats', href: '#houseboats' },
+  { id: 'activities', label: 'Activities', href: '#activities' },
   { id: 'gallery', label: 'Gallery', href: '#gallery' },
   { id: 'reviews', label: 'Reviews', href: '#reviews' },
   { id: 'contact', label: 'Contact', href: '#contact' },
@@ -117,14 +117,6 @@ export default function Navbar({ whatsappNumber, supportPhone }: NavbarProps) {
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
-                  {item.count && (
-                    <span
-                      className={`relative z-10 w-4 h-4 rounded-full text-[10px] font-semibold flex items-center justify-center transition-colors ${isActive ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'
-                        }`}
-                    >
-                      {item.count}
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -179,14 +171,6 @@ export default function Navbar({ whatsappNumber, supportPhone }: NavbarProps) {
                       }`}
                   >
                     <span>{item.label}</span>
-                    {item.count && (
-                      <span
-                        className={`w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center ${isActive ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'
-                          }`}
-                      >
-                        {item.count}
-                      </span>
-                    )}
                   </button>
                 );
               })}
