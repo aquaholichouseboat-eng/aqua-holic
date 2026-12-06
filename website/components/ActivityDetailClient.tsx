@@ -39,9 +39,34 @@ export default function ActivityDetailClient({
   supportPhone,
   footerSettings,
 }: ActivityDetailClientProps) {
-  const [activeImage, setActiveImage] = useState(act.image);
+  const mediaItems = [
+    ...(act.gallery && act.gallery.length > 0
+      ? act.gallery
+      : act.image
+        ? [act.image]
+        : []
+    ).map((img, idx) => ({
+      type: 'image' as const,
+      key: `img-${idx}-${img}`,
+      url: img,
+    })),
+    ...(act.videos || [])
+      .filter((v) => v?.videoFile?.asset?.url || v?.videoUrl)
+      .map((vid, idx) => ({
+        type: 'video' as const,
+        key: vid._key || `vid-${idx}`,
+        fileUrl: vid.videoFile?.asset?.url,
+        extUrl: vid.videoUrl,
+        mimeType: vid.videoFile?.asset?.mimeType || 'video/mp4',
+        poster: urlForImage(vid.posterImage) || undefined,
+        title: vid.title || `Activity Video ${idx + 1}`,
+      })),
+  ];
+
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [bookingOpen, setBookingOpen] = useState(false);
   const waNum = resolveWhatsAppNumber(whatsappNumber);
+  const activeMedia = mediaItems[activeMediaIndex] || mediaItems[0];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 pt-20 sm:pt-24 flex flex-col justify-between w-full max-w-full overflow-x-hidden">
@@ -95,109 +120,111 @@ export default function ActivityDetailClient({
           </div>
         </div>
 
-        {/* Gallery Showcase */}
-        {activeImage && (
+        {/* Gallery Showcase (Images & Videos unified) */}
+        {activeMedia && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-10 w-full min-w-0">
-            <div className="lg:col-span-2 relative h-72 sm:h-96 md:h-[440px] rounded-3xl overflow-hidden shadow-lg border border-slate-200 w-full min-w-0">
-              <Image
-                src={activeImage}
-                alt={act.title}
-                fill
-                priority
-                className="object-cover transition-all duration-500"
-                sizes="(max-width: 1024px) 100vw, 66vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                <span className="text-xs sm:text-sm font-medium bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
-                  {act.duration} · {act.capacity}
-                </span>
-                <span className="text-xs text-white/80">Vembanad Lake & Alleppey Canals</span>
-              </div>
+            <div className="lg:col-span-2 relative h-72 sm:h-96 md:h-[440px] rounded-3xl overflow-hidden shadow-lg border border-slate-200 w-full min-w-0 bg-slate-950">
+              {activeMedia.type === 'image' ? (
+                <>
+                  <Image
+                    src={activeMedia.url}
+                    alt={act.title}
+                    fill
+                    priority
+                    className="object-cover transition-all duration-500"
+                    sizes="(max-width: 1024px) 100vw, 66vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                    <span className="text-xs sm:text-sm font-medium bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/20">
+                      {act.duration} · {act.capacity}
+                    </span>
+                    <span className="text-xs text-white/80">Vembanad Lake & Alleppey Canals</span>
+                  </div>
+                </>
+              ) : activeMedia.fileUrl ? (
+                <video
+                  key={activeMedia.fileUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  poster={activeMedia.poster}
+                  className="w-full h-full object-cover"
+                >
+                  <source src={activeMedia.fileUrl} type={activeMedia.mimeType} />
+                </video>
+              ) : activeMedia.extUrl ? (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white gap-3">
+                  <p className="font-semibold text-base">{activeMedia.title}</p>
+                  <a
+                    href={activeMedia.extUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white px-5 py-2.5 rounded-full text-sm font-semibold"
+                  >
+                    <Play size={15} />
+                    <span>Watch Video</span>
+                  </a>
+                </div>
+              ) : null}
             </div>
 
-            {act.gallery && act.gallery.length > 0 && (
+            {mediaItems.length > 0 && (
               <div className="w-full min-w-0 flex lg:flex-col gap-3 overflow-x-auto pb-2 lg:pb-0 scrollbar-none">
-                {act.gallery.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveImage(img)}
-                    className={`relative flex-none w-32 sm:w-40 lg:w-full h-24 sm:h-28 lg:h-34 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      activeImage === img ? 'border-sky-500 ring-2 ring-sky-300' : 'border-slate-200 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    <Image src={img} alt={`Gallery ${idx + 1}`} fill className="object-cover" sizes="200px" />
-                  </button>
-                ))}
+                {mediaItems.map((item, idx) => {
+                  const isActive = idx === activeMediaIndex;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setActiveMediaIndex(idx)}
+                      className={`relative flex-none w-32 sm:w-40 lg:w-full h-24 sm:h-28 lg:h-34 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer bg-slate-900 ${
+                        isActive
+                          ? 'border-sky-500 ring-2 ring-sky-300'
+                          : 'border-slate-200 opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      {item.type === 'image' ? (
+                        <Image
+                          src={item.url}
+                          alt={`Gallery ${idx + 1}`}
+                          fill
+                          className="object-cover"
+                          sizes="200px"
+                        />
+                      ) : (
+                        <>
+                          {item.poster ? (
+                            <Image
+                              src={item.poster}
+                              alt={item.title}
+                              fill
+                              className="object-cover"
+                              sizes="200px"
+                            />
+                          ) : item.fileUrl ? (
+                            <video
+                              src={item.fileUrl}
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover pointer-events-none"
+                            />
+                          ) : null}
+                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                            <span className="w-9 h-9 rounded-full bg-white/90 text-sky-600 flex items-center justify-center shadow-md">
+                              <Play size={16} className="ml-0.5 fill-sky-600" />
+                            </span>
+                          </div>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
         )}
-
-        {/* Activity Videos (only rendered when videos exist in Sanity) */}
-        {(() => {
-          const videos = (act.videos || []).filter(
-            (v) => v?.videoFile?.asset?.url || v?.videoUrl
-          );
-          if (videos.length === 0) return null;
-          return (
-            <div className="mb-12 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs">
-              <div className="flex items-center gap-2 mb-4">
-                <Play size={18} className="text-sky-600" />
-                <h2 className="font-playfair text-xl font-semibold text-slate-800 leading-[1.2]">
-                  Activity Videos
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {videos.map((vid, idx) => {
-                  const fileUrl = vid.videoFile?.asset?.url;
-                  const extUrl = vid.videoUrl;
-                  const poster = urlForImage(vid.posterImage) || undefined;
-                  return (
-                    <div
-                      key={vid._key || idx}
-                      className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950"
-                    >
-                      {fileUrl ? (
-                        <video
-                          controls
-                          playsInline
-                          poster={poster}
-                          className="w-full h-56 sm:h-64 object-cover"
-                        >
-                          <source
-                            src={fileUrl}
-                            type={vid.videoFile?.asset?.mimeType || 'video/mp4'}
-                          />
-                        </video>
-                      ) : extUrl ? (
-                        <div className="p-5 text-white flex items-center justify-between gap-3">
-                          <div>
-                            <p className="font-semibold text-sm">
-                              {vid.title || `Activity Video ${idx + 1}`}
-                            </p>
-                            <p className="text-xs text-slate-300 mt-1 truncate max-w-xs">
-                              {extUrl}
-                            </p>
-                          </div>
-                          <a
-                            href={extUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shrink-0"
-                          >
-                            <Play size={13} />
-                            <span>Watch Video</span>
-                          </a>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })()}
 
         {/* Quick Specs Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-12 w-full min-w-0">
