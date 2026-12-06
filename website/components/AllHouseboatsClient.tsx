@@ -74,8 +74,8 @@ export default function AllHouseboatsClient({
     const bedrooms = boat.bedrooms || 1;
     const capacity = boat.capacity || '';
     const tag = boat.tag || '';
-    const price = boat.price || 0;
-    const unit = boat.unit || '/ night';
+    const overnightPrice = boat.overnightPrice || boat.price || 0;
+    const dayCruisePrice = boat.dayCruisePrice || 0;
     const desc = boat.desc || '';
     const chips = boat.chips || [];
     const isSelectedBelow = selectedBoat?.slug === boat.slug;
@@ -83,7 +83,7 @@ export default function AllHouseboatsClient({
     return (
       <div key={boat.id || boat.slug} className="flex flex-col">
         <div
-          className={`relative rounded-2xl overflow-hidden bg-white text-slate-800 shadow-xs border transition-all duration-300 flex flex-col h-full group hover:shadow-lg ${
+          className={`relative rounded-3xl overflow-hidden bg-white text-slate-800 shadow-sm border transition-all duration-300 flex flex-col h-full group hover:shadow-xl hover:-translate-y-1 ${
             isSelectedBelow
               ? 'border-sky-600 ring-2 ring-sky-500/20'
               : 'border-slate-200/90 hover:border-sky-300'
@@ -165,30 +165,40 @@ export default function AllHouseboatsClient({
 
             {/* Bottom Pricing & Action Section */}
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
-              <div>
-                <span className="text-[10px] text-slate-400 block font-normal uppercase tracking-wider">
-                  Starts From
+              {(overnightPrice > 0 || dayCruisePrice > 0) ? (
+                <div className="flex flex-wrap items-center gap-3 min-w-0">
+                  {overnightPrice > 0 && (
+                    <div>
+                      <span className="text-[10px] text-slate-400 block font-medium uppercase tracking-wider">
+                        Overnight
+                      </span>
+                      <div className="text-slate-800 font-bold text-base sm:text-lg leading-tight">
+                        ₹{overnightPrice.toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  )}
+                  {dayCruisePrice > 0 && (
+                    <div className={overnightPrice > 0 ? 'pl-3 border-l border-slate-200' : ''}>
+                      <span className="text-[10px] text-slate-400 block font-medium uppercase tracking-wider">
+                        Day Cruise
+                      </span>
+                      <div className="text-sky-700 font-bold text-sm sm:text-base leading-tight">
+                        ₹{dayCruisePrice.toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <span className="text-xs text-slate-500 font-medium">
+                  View Cruise Details
                 </span>
-                {price > 0 ? (
-                  <div className="text-slate-800 font-bold text-base sm:text-lg leading-tight">
-                    ₹{price.toLocaleString('en-IN')}
-                    <span className="text-[11px] text-slate-500 font-normal">
-                      {' '}
-                      {unit}
-                    </span>
-                  </div>
-                ) : (
-                  <span className="text-xs font-bold text-slate-700">
-                    Price on Request
-                  </span>
-                )}
-              </div>
+              )}
 
               <Link
                 href={`/houseboats/${boat.slug}`}
-                className="text-xs text-sky-600 font-semibold hover:underline flex items-center gap-1 shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs text-sky-700 font-semibold bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-full transition-colors shrink-0"
               >
-                <span>View Details</span>
+                <span>View</span>
                 <span className="group-hover:translate-x-0.5 transition-transform">
                   →
                 </span>

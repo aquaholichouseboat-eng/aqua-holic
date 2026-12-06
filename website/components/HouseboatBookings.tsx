@@ -49,8 +49,8 @@ export default function HouseboatBookings({
     const bedrooms = boat.bedrooms || 1;
     const capacity = boat.capacity || '';
     const tag = boat.tag || '';
-    const price = boat.price || 0;
-    const unit = boat.unit || '/ night';
+    const overnightPrice = boat.overnightPrice || boat.price || 0;
+    const dayCruisePrice = boat.dayCruisePrice || 0;
     const desc = boat.desc || '';
     const chips = boat.chips || [];
 
@@ -62,7 +62,7 @@ export default function HouseboatBookings({
         <Link
           href={`/houseboats/${boat.slug}`}
           aria-label={`View details for ${boat.title}`}
-          className="relative rounded-[22px] overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg border border-white/10 hover:border-sky-400/50 flex flex-col h-full group hover:shadow-[0_20px_45px_rgba(14,165,233,0.22)] hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
+          className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-lg shadow-sky-950/15 border border-white/15 hover:border-sky-400/50 flex flex-col h-full group hover:shadow-xl hover:shadow-sky-950/25 hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
         >
           {/* Photo with natural fade into dark card */}
           <div className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
@@ -138,25 +138,38 @@ export default function HouseboatBookings({
 
             {/* Bottom Pricing & Action Section */}
             <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 mt-auto">
-              <div>
-                <span className="text-[10px] text-white/50 block font-normal uppercase tracking-wider">
-                  Starts From
-                </span>
-                <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight">
-                  {price > 0 ? (
-                    <>
-                      ₹{price.toLocaleString('en-IN')}
-                      <span className="text-[11px] text-white/60 font-normal"> {unit}</span>
-                    </>
-                  ) : (
-                    <span className="text-sm">Price on Request</span>
+              {(overnightPrice > 0 || dayCruisePrice > 0) ? (
+                <div className="flex flex-wrap items-center gap-3 min-w-0">
+                  {overnightPrice > 0 && (
+                    <div>
+                      <span className="text-[10px] text-white/50 block font-medium uppercase tracking-wider">
+                        Overnight
+                      </span>
+                      <div className="text-sky-400 font-bold text-base sm:text-lg leading-tight">
+                        ₹{overnightPrice.toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  )}
+                  {dayCruisePrice > 0 && (
+                    <div className={overnightPrice > 0 ? 'pl-3 border-l border-white/10' : ''}>
+                      <span className="text-[10px] text-white/50 block font-medium uppercase tracking-wider">
+                        Day Cruise
+                      </span>
+                      <div className="text-emerald-300 font-bold text-sm sm:text-base leading-tight">
+                        ₹{dayCruisePrice.toLocaleString('en-IN')}
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
+              ) : (
+                <span className="text-xs text-white/60 font-medium">
+                  View Cruise Details
+                </span>
+              )}
 
-              <div className="text-xs text-sky-400 font-semibold group-hover:text-sky-300 flex items-center gap-1.5 shrink-0">
-                <span>View Details</span>
-                <span className="group-hover:translate-x-1 transition-transform">→</span>
+              <div className="inline-flex items-center gap-1.5 text-xs text-sky-300 font-semibold bg-sky-500/15 group-hover:bg-sky-500/25 border border-sky-400/30 px-3 py-1.5 rounded-full transition-colors shrink-0">
+                <span>View</span>
+                <span className="group-hover:translate-x-0.5 transition-transform">→</span>
               </div>
             </div>
           </div>
