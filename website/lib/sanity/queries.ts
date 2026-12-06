@@ -82,9 +82,10 @@ export const homePageQuery = groq`
 
 // 2. Houseboats / Products Queries
 export const houseboatsQuery = groq`
-  *[_type == "product"] | order(order asc, _createdAt asc) {
+  *[_type == "product"] | order(select(defined(order) && order > 0 => order, 9999) asc, _createdAt asc) {
     _id,
     id,
+    order,
     "slug": slug.current,
     title,
     category,

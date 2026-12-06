@@ -6,7 +6,27 @@ export default defineType({
   title: 'Houseboats',
   type: 'document',
   icon: HomeIcon,
+  orderings: [
+    {
+      title: 'Website Display Order (1, 2, 3...)',
+      name: 'displayOrderAsc',
+      by: [
+        { field: 'order', direction: 'asc' },
+        { field: '_createdAt', direction: 'asc' },
+      ],
+    },
+  ],
   fields: [
+    // Website Display Order
+    defineField({
+      name: 'order',
+      title: 'Website Display Order (1, 2, 3, 4, 5...)',
+      type: 'number',
+      description: 'Set display order on the website: 1 shows first, 2 second, 3 third, etc.',
+      initialValue: 1,
+      validation: (Rule) => Rule.min(1).integer(),
+    }),
+
     // 1. Private or Sharing
     defineField({
       name: 'category',
@@ -217,11 +237,11 @@ export default defineType({
     defineField({ name: 'optionalActivities', title: 'Optional Activities', type: 'array', of: [defineArrayMember({ type: 'optionalActivityItem' })], hidden: true }),
     defineField({ name: 'faqs', title: 'FAQs', type: 'array', of: [defineArrayMember({ type: 'houseboatFaq' })], hidden: true }),
     defineField({ name: 'featured', title: 'Featured', type: 'boolean', initialValue: true, hidden: true }),
-    defineField({ name: 'order', title: 'Order', type: 'number', initialValue: 0, hidden: true }),
   ],
   preview: {
     select: {
       title: 'title',
+      order: 'order',
       category: 'category',
       capacity: 'capacity',
       price: 'price',
@@ -229,14 +249,15 @@ export default defineType({
       media: 'image',
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    prepare({ title, category, capacity, price, overnightPrice, media }: any) {
+    prepare({ title, order, category, capacity, price, overnightPrice, media }: any) {
       const catLabel = category === 'sharing' ? 'Sharing Houseboat' : 'Private Houseboat';
+      const orderPrefix = typeof order === 'number' && order > 0 ? `#${order} · ` : '';
       const displayPrice = overnightPrice || price;
       const priceText = displayPrice ? ` · ₹${displayPrice.toLocaleString('en-IN')}` : '';
       const capText = capacity ? ` · ${capacity}` : '';
       return {
         title: title || 'Houseboat',
-        subtitle: `[${catLabel}]${capText}${priceText}`,
+        subtitle: `${orderPrefix}[${catLabel}]${capText}${priceText}`,
         media,
       };
     },

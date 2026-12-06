@@ -36,6 +36,7 @@ export default defineConfig({
               .child(
                 S.documentTypeList('product')
                   .title('Houseboats')
+                  .defaultOrdering([{ field: 'order', direction: 'asc' }])
               ),
 
             S.listItem()
