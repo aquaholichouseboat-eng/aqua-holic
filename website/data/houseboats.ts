@@ -132,6 +132,7 @@ export interface Houseboat {
   overnightTiming?: string | null;
   dayCruisePrice?: number | null;
   dayCruiseTiming?: string | null;
+  fullTimeAcPrice?: number | null;
   unit: string;
   image: string;
   gallery: string[];

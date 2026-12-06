@@ -114,6 +114,13 @@ export default defineType({
       type: 'string',
       description: 'e.g. 11:00 AM – 5:00 PM',
     }),
+    defineField({
+      name: 'fullTimeAcPrice',
+      title: 'Full-Time AC Price (₹)',
+      type: 'number',
+      validation: (Rule) => Rule.min(0),
+      description: 'Extra charge in ₹ added when guest clicks FULL AC on the website.',
+    }),
 
     // 5. Guest Capacity and Bedrooms
     defineField({

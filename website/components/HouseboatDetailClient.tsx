@@ -283,6 +283,11 @@ export default function HouseboatDetailClient({
     [optionalActivities, selectedActivityIds]
   );
 
+  const fullTimeAcCharge =
+    typeof boat.fullTimeAcPrice === 'number' && boat.fullTimeAcPrice > 0
+      ? boat.fullTimeAcPrice
+      : boat.acDetails?.fullTimeAcCharge;
+
   const cardEstimate = useMemo(
     () =>
       calculateBookingEstimate({
@@ -291,7 +296,7 @@ export default function HouseboatDetailClient({
         totalGuests: cardGuests,
         baseGuests: boat.baseGuests,
         fullTimeAcRequested: cardFullTimeAc,
-        fullTimeAcCharge: boat.acDetails?.fullTimeAcCharge,
+        fullTimeAcCharge,
         selectedActivities: selectedActivitiesObjects,
       }),
     [
@@ -300,7 +305,7 @@ export default function HouseboatDetailClient({
       cardGuests,
       boat.baseGuests,
       cardFullTimeAc,
-      boat.acDetails?.fullTimeAcCharge,
+      fullTimeAcCharge,
       selectedActivitiesObjects,
     ]
   );
@@ -687,11 +692,22 @@ export default function HouseboatDetailClient({
                       }`}
                     >
                       <span
-                        className={`text-xs sm:text-sm font-semibold ${
+                        className={`text-xs sm:text-sm font-semibold flex items-center gap-2 ${
                           cardFullTimeAc ? 'text-sky-700' : 'text-slate-800'
                         }`}
                       >
-                        FULL AC
+                        <span>FULL AC</span>
+                        {typeof fullTimeAcCharge === 'number' && fullTimeAcCharge > 0 && (
+                          <span
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                              cardFullTimeAc
+                                ? 'bg-sky-600 text-white'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            +₹{fullTimeAcCharge.toLocaleString('en-IN')}
+                          </span>
+                        )}
                       </span>
                       <span
                         className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center ${

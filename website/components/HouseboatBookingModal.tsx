@@ -222,6 +222,11 @@ export default function HouseboatBookingModal({
     [optionalActivities, selectedActivityIds]
   );
 
+  const fullTimeAcCharge =
+    typeof boat.fullTimeAcPrice === 'number' && boat.fullTimeAcPrice > 0
+      ? boat.fullTimeAcPrice
+      : boat.acDetails?.fullTimeAcCharge;
+
   const estimate = useMemo(
     () =>
       calculateBookingEstimate({
@@ -230,7 +235,7 @@ export default function HouseboatBookingModal({
         totalGuests,
         baseGuests: boat.baseGuests,
         fullTimeAcRequested: fullTimeAc,
-        fullTimeAcCharge: boat.acDetails?.fullTimeAcCharge,
+        fullTimeAcCharge,
         selectedActivities,
       }),
     [
@@ -239,7 +244,7 @@ export default function HouseboatBookingModal({
       totalGuests,
       boat.baseGuests,
       fullTimeAc,
-      boat.acDetails?.fullTimeAcCharge,
+      fullTimeAcCharge,
       selectedActivities,
     ]
   );
@@ -984,8 +989,8 @@ export default function HouseboatBookingModal({
                             Request Full-Time AC
                           </span>
                           <span className="text-[11px] text-slate-500">
-                            {boat.acDetails?.fullTimeAcCharge
-                              ? `+₹${boat.acDetails.fullTimeAcCharge.toLocaleString('en-IN')} / night`
+                            {fullTimeAcCharge
+                              ? `+₹${fullTimeAcCharge.toLocaleString('en-IN')}`
                               : 'Rate confirmed on WhatsApp'}
                           </span>
                         </button>

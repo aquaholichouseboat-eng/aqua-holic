@@ -106,6 +106,7 @@ export const houseboatsQuery = groq`
     overnightTiming,
     dayCruisePrice,
     dayCruiseTiming,
+    fullTimeAcPrice,
     unit,
     acDetails {
       availabilityType,
@@ -304,6 +305,7 @@ export const houseboatBySlugQuery = groq`
     overnightTiming,
     dayCruisePrice,
     dayCruiseTiming,
+    fullTimeAcPrice,
     unit,
     acDetails {
       availabilityType,
