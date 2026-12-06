@@ -98,7 +98,7 @@ export default function Activities({
         {totalCards > 0 && (
           <div
             style={{ touchAction: 'pan-y' }}
-            className="relative mx-auto w-full max-w-4xl h-[420px] sm:h-[460px] flex items-end justify-center overflow-x-clip pt-2 pb-6 select-none"
+            className="relative mx-auto w-full max-w-4xl h-[420px] sm:h-[460px] flex items-end justify-center pt-2 pb-6 select-none"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={(e) => {
@@ -140,7 +140,8 @@ export default function Activities({
               const isSide = Math.abs(offset) === 1;
               const dir = offset < 0 ? -1 : 1;
 
-              const translateX = isCenter ? 0 : dir * SIDE_OFFSET * 100;
+              const activeOffset = isMobile ? 0.34 : SIDE_OFFSET;
+              const translateX = isCenter ? 0 : dir * activeOffset * 100;
               const scale = isCenter ? 1 : isSide ? SIDE_SCALE : 0.75;
               const zIndex = isCenter ? 30 : isSide ? 20 : 10;
               const opacity = isCenter || isSide ? 1 : 0;
@@ -171,7 +172,7 @@ export default function Activities({
                     willChange: 'transform, opacity',
                     pointerEvents: isCenter || isSide ? 'auto' : 'none',
                   }}
-                  className="absolute bottom-6 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[230px] h-[385px] sm:h-[420px]"
+                  className="absolute bottom-6 w-[56vw] sm:w-[30vw] max-w-[320px] min-w-[195px] h-[385px] sm:h-[420px]"
                 >
                   <Link
                     href={`/activities/${act.slug}`}
