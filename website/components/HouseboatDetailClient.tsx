@@ -1114,29 +1114,29 @@ export default function HouseboatDetailClient({
                   return (
                     <div
                       key={course.key}
-                      className={`rounded-2xl border border-slate-200/80 hover:border-sky-200 bg-gradient-to-br from-white to-slate-50/70 p-4 sm:p-5 transition-colors flex flex-col sm:flex-row gap-4 ${
+                      className={`rounded-2xl border border-slate-200/80 hover:border-sky-200 bg-gradient-to-br from-white to-slate-50/70 p-4 sm:p-5 transition-colors flex flex-row items-start gap-3.5 sm:gap-4 ${
                         spanFull ? 'md:col-span-2' : ''
                       }`}
                     >
                       {course.image && (
-                        <div className="relative h-36 sm:h-24 sm:w-28 rounded-xl overflow-hidden shrink-0 border border-slate-200/70">
+                        <div className="relative w-20 h-20 sm:h-24 sm:w-28 rounded-xl overflow-hidden shrink-0 border border-slate-200/70">
                           <Image
                             src={course.image}
                             alt={course.title}
                             fill
                             className="object-cover"
-                            sizes="(max-width: 640px) 100vw, 120px"
+                            sizes="(max-width: 640px) 80px, 120px"
                           />
                         </div>
                       )}
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-1.5">
+                          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                             <span className="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-100 w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
                               {String(course.orderNumber ?? idx + 1).padStart(2, '0')}
                             </span>
-                            <h3 className="font-semibold text-base text-slate-800 truncate">
+                            <h3 className="font-semibold text-sm sm:text-base text-slate-800 leading-snug">
                               {course.title}
                             </h3>
                           </div>
