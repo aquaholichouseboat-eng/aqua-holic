@@ -85,42 +85,48 @@ export default function GalleryPageClient({
         </div>
 
         {/* Gallery Image Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => setSelected(item)}
-              className="group relative h-44 sm:h-56 md:h-64 rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer bg-slate-900 border border-white/80 shadow-md hover:shadow-2xl hover:border-sky-300 transition-all duration-300"
-            >
-              <Image
-                src={item.src}
-                alt={item.alt}
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-108"
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              />
+        {items.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => setSelected(item)}
+                className="group relative h-44 sm:h-56 md:h-64 rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer bg-slate-900 border border-white/80 shadow-md hover:shadow-2xl hover:border-sky-300 transition-all duration-300"
+              >
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-108"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                />
 
-              {/* Smooth Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300" />
+                {/* Smooth Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300" />
 
-              {/* Category Badge top-left */}
-              <div className="absolute top-2.5 left-2.5 bg-black/45 backdrop-blur-md px-2 py-0.5 rounded-full text-white text-[9px] sm:text-[10px] font-medium border border-white/10">
-                {item.categoryLabel}
-              </div>
+                {/* Category Badge top-left */}
+                <div className="absolute top-2.5 left-2.5 bg-black/45 backdrop-blur-md px-2 py-0.5 rounded-full text-white text-[9px] sm:text-[10px] font-medium border border-white/10">
+                  {item.categoryLabel}
+                </div>
 
-              {/* Bottom Overlay Title */}
-              <div className="absolute inset-0 flex flex-col justify-end p-3 sm:p-4 text-white">
-                <p className="font-semibold text-xs sm:text-sm leading-tight text-white drop-shadow-sm">
-                  {item.title}
-                </p>
-                <div className="flex items-center gap-1 text-sky-300 text-[10px] sm:text-xs font-medium mt-1">
-                  <Eye size={12} />
-                  <span>Expand view</span>
+                {/* Bottom Overlay Title */}
+                <div className="absolute inset-0 flex flex-col justify-end p-3 sm:p-4 text-white">
+                  <p className="font-semibold text-xs sm:text-sm leading-tight text-white drop-shadow-sm">
+                    {item.title}
+                  </p>
+                  <div className="flex items-center gap-1 text-sky-300 text-[10px] sm:text-xs font-medium mt-1">
+                    <Eye size={12} />
+                    <span>Expand view</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/80 shadow-xs text-slate-500 text-sm">
+            No gallery photos added yet. Upload photos in Admin CMS under <strong>Gallery Photos</strong> to display them here.
+          </div>
+        )}
 
         {/* Bottom Booking Strip */}
         <div className="mt-14 p-6 sm:p-8 bg-gradient-to-r from-sky-600 to-sky-700 rounded-3xl text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
