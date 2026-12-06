@@ -141,21 +141,35 @@ export default defineType({
       description: 'e.g. 2–3 Guests, 4–6 Guests',
     }),
 
-    // 6. Route (1 to N with numbers / dots)
+    // 6. Overnight Route (1 to N) & Food Details
     defineField({
       name: 'routeSchedule',
-      title: 'Route (1 to N)',
+      title: 'Overnight Route (1 to N)',
       type: 'array',
-      description: 'Add route stops 1 to N. Shown with numbered dots (1, 2, 3...) on the webpage.',
+      description: 'Add route stops 1 to N for Overnight Stay. Shown with numbered dots (1, 2, 3...) when Overnight is selected.',
       of: [defineArrayMember({ type: 'routeStop' })],
     }),
-
-    // 7. Food Details & Timing
     defineField({
       name: 'foodMenuDetailed',
-      title: 'Food Details & Timing',
+      title: 'Overnight Food Details & Timing',
       type: 'array',
-      description: 'Add meal timing and food details.',
+      description: 'Add meal timing and food details for Overnight Stay.',
+      of: [defineArrayMember({ type: 'foodCourse' })],
+    }),
+
+    // 7. Day Cruise Route (1 to N) & Food Details
+    defineField({
+      name: 'dayCruiseRouteSchedule',
+      title: 'Day Cruise Route (1 to N)',
+      type: 'array',
+      description: 'Add route stops 1 to N for Day Cruise. Shown with numbered dots (1, 2, 3...) when Day Cruise is selected.',
+      of: [defineArrayMember({ type: 'routeStop' })],
+    }),
+    defineField({
+      name: 'dayCruiseFoodMenu',
+      title: 'Day Cruise Food Details & Timing',
+      type: 'array',
+      description: 'Add meal timing and food details for Day Cruise.',
       of: [defineArrayMember({ type: 'foodCourse' })],
     }),
 

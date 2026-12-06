@@ -180,6 +180,16 @@ export const houseboatsQuery = groq`
       description,
       applicableCruises
     },
+    dayCruiseRouteSchedule[] {
+      _key,
+      stopNumber,
+      time,
+      title,
+      location,
+      stopType,
+      description,
+      applicableCruises
+    },
     desc,
     longDesc,
     chips,
@@ -195,6 +205,21 @@ export const houseboatsQuery = groq`
     menu,
     foodNotes,
     foodMenuDetailed[] {
+      _key,
+      orderNumber,
+      mealType,
+      title,
+      timing,
+      description,
+      vegItems,
+      nonVegItems,
+      applicableCruises,
+      image {
+        asset->,
+        alt
+      }
+    },
+    dayCruiseFoodMenu[] {
       _key,
       orderNumber,
       mealType,
@@ -353,6 +378,16 @@ export const houseboatBySlugQuery = groq`
       description,
       applicableCruises
     },
+    dayCruiseRouteSchedule[] {
+      _key,
+      stopNumber,
+      time,
+      title,
+      location,
+      stopType,
+      description,
+      applicableCruises
+    },
     desc,
     longDesc,
     chips,
@@ -368,6 +403,21 @@ export const houseboatBySlugQuery = groq`
     menu,
     foodNotes,
     foodMenuDetailed[] {
+      _key,
+      orderNumber,
+      mealType,
+      title,
+      timing,
+      description,
+      vegItems,
+      nonVegItems,
+      applicableCruises,
+      image {
+        asset->,
+        alt
+      }
+    },
+    dayCruiseFoodMenu[] {
       _key,
       orderNumber,
       mealType,

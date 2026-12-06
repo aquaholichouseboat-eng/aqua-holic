@@ -939,9 +939,16 @@ export default function HouseboatDetailClient({
             className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10"
           >
             <div className="mb-5">
-              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
-                Cruise Route & Schedule
-              </h2>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
+                  {activeCruise.title} Route & Schedule
+                </h2>
+                {activeCruise.timingLabel && (
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                    {activeCruise.timingLabel}
+                  </span>
+                )}
+              </div>
               {boat.routeSummary && (
                 <p className="text-slate-600 text-xs sm:text-sm mt-1.5 max-w-3xl leading-relaxed">
                   {boat.routeSummary}
@@ -1029,9 +1036,16 @@ export default function HouseboatDetailClient({
             className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs mb-10"
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-              <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
-                Onboard Kerala Food Menu
-              </h2>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h2 className="font-playfair text-2xl sm:text-3xl font-semibold text-slate-800 leading-[1.2]">
+                  {activeCruise.title} Food Menu
+                </h2>
+                {activeCruise.timingLabel && (
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                    {activeCruise.timingLabel}
+                  </span>
+                )}
+              </div>
 
               {/* Veg / Non-Veg Switcher (shown when structured veg/nonVeg arrays exist) */}
               {foodCourses.some(

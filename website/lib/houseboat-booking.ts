@@ -342,6 +342,30 @@ export function resolveFoodMenuForCruise(
 ): ResolvedFoodCourse[] {
   const allowedMealTypes = MEALS_BY_CRUISE[selectedCruise.cruiseType] || MEALS_BY_CRUISE.overnight;
 
+  if (
+    selectedCruise.cruiseType === 'dayCruise' &&
+    boat.dayCruiseFoodMenu &&
+    boat.dayCruiseFoodMenu.length > 0
+  ) {
+    const sorted = [...boat.dayCruiseFoodMenu].sort((a, b) => {
+      const aNum = typeof a.orderNumber === 'number' ? a.orderNumber : Number.MAX_SAFE_INTEGER;
+      const bNum = typeof b.orderNumber === 'number' ? b.orderNumber : Number.MAX_SAFE_INTEGER;
+      return aNum - bNum;
+    });
+
+    return sorted.map((course, idx) => ({
+      key: course._key || `day-cruise-${course.mealType}-${idx}`,
+      orderNumber: typeof course.orderNumber === 'number' ? course.orderNumber : null,
+      mealType: course.mealType,
+      title: course.title || MEAL_TYPE_TITLES[course.mealType] || 'Course',
+      timing: course.timing,
+      description: course.description,
+      vegItems: course.vegItems || [],
+      nonVegItems: course.nonVegItems || [],
+      image: urlForImage(course.image) || (typeof course.image === 'string' ? course.image : null),
+    }));
+  }
+
   if (boat.foodMenuDetailed && boat.foodMenuDetailed.length > 0) {
     const filtered = boat.foodMenuDetailed.filter((course) => {
       if (course.applicableCruises && course.applicableCruises.length > 0) {
@@ -416,6 +440,18 @@ export function resolveRouteScheduleForCruise(
   boat: Houseboat,
   cruiseType: CruiseTypeKey
 ): RouteStopItem[] {
+  if (
+    cruiseType === 'dayCruise' &&
+    boat.dayCruiseRouteSchedule &&
+    boat.dayCruiseRouteSchedule.length > 0
+  ) {
+    return [...boat.dayCruiseRouteSchedule].sort((a, b) => {
+      const aNum = typeof a.stopNumber === 'number' ? a.stopNumber : Number.MAX_SAFE_INTEGER;
+      const bNum = typeof b.stopNumber === 'number' ? b.stopNumber : Number.MAX_SAFE_INTEGER;
+      return aNum - bNum;
+    });
+  }
+
   if (!boat.routeSchedule || boat.routeSchedule.length === 0) {
     return [];
   }

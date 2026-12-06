@@ -166,8 +166,10 @@ export interface Houseboat {
   returnLocation?: string | null;
   routeSummary?: string | null;
   routeSchedule?: RouteStopItem[] | null;
+  dayCruiseRouteSchedule?: RouteStopItem[] | null;
   foodNotes?: string | null;
   foodMenuDetailed?: FoodCourseItem[] | null;
+  dayCruiseFoodMenu?: FoodCourseItem[] | null;
   optionalActivities?: OptionalActivityItem[] | null;
   policies?: HouseboatPolicies | null;
   faqs?: HouseboatFaqItem[] | null;
