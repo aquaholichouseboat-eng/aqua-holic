@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Bricolage_Grotesque, Instrument_Serif, Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 
 const inter = Inter({
@@ -13,6 +13,21 @@ const playfair = Playfair_Display({
   subsets: ['latin'],
   weight: ['400', '600', '700'],
   variable: '--font-playfair',
+  display: 'swap',
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['800'],
+  variable: '--font-grotesk',
+  display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: ['400'],
+  style: ['italic', 'normal'],
+  variable: '--font-serif-italic',
   display: 'swap',
 });
 
@@ -33,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${playfair.variable} ${bricolage.variable} ${instrumentSerif.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
