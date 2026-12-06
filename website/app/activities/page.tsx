@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Clock, ShieldCheck, Users } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { activities, Activity } from '@/data/activities';
@@ -124,8 +124,8 @@ export default async function AllActivitiesPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#141e1a] via-[#141e1a]/25 to-transparent" />
 
                     {duration && (
-                      <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-emerald-300 shadow-md">
-                        <span>⏱️</span>
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-xs font-semibold text-emerald-300 shadow-md">
+                        <Clock size={12} className="text-emerald-300 shrink-0" />
                         <span>{duration}</span>
                       </div>
                     )}
@@ -145,12 +145,14 @@ export default async function AllActivitiesPage() {
 
                       <div className="flex items-center gap-2 text-xs text-white/75 flex-wrap font-medium">
                         {capacity && (
-                          <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
-                            👥 {capacity}
+                          <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
+                            <Users size={12} className="text-sky-400 shrink-0" />
+                            <span>{capacity}</span>
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
-                          🛡️ Safety Gear
+                        <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
+                          <ShieldCheck size={12} className="text-emerald-400 shrink-0" />
+                          <span>Safety Gear</span>
                         </span>
                       </div>
 

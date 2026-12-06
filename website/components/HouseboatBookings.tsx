@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BedDouble, Users } from 'lucide-react';
 import { houseboats, Houseboat } from '@/data/houseboats';
 import { urlForImage } from '@/lib/sanity/image';
 
@@ -106,11 +106,13 @@ export default function HouseboatBookings({
 
               {/* Specs: Bedrooms & Capacity */}
               <div className="flex items-center gap-2 text-xs text-white/75 flex-wrap font-medium">
-                <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
-                  🛏️ {bedrooms} {bedrooms === 1 ? 'Bed' : 'Beds'}
+                <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
+                  <BedDouble size={12} className="text-sky-400 shrink-0" />
+                  <span>{bedrooms} {bedrooms === 1 ? 'Bed' : 'Beds'}</span>
                 </span>
-                <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
-                  👥 {capacity}
+                <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-2 py-0.5 rounded-md text-[11px]">
+                  <Users size={12} className="text-sky-400 shrink-0" />
+                  <span>{capacity}</span>
                 </span>
               </div>
 
