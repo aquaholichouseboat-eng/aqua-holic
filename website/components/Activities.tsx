@@ -98,7 +98,7 @@ export default function Activities({
         {totalCards > 0 && (
           <div
             style={{ touchAction: 'pan-y' }}
-            className="relative mx-auto w-full max-w-4xl h-[410px] sm:h-[465px] flex items-end justify-center overflow-hidden py-2 select-none"
+            className="relative mx-auto w-full max-w-4xl h-[420px] sm:h-[460px] flex items-end justify-center overflow-x-clip pt-2 pb-6 select-none"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={(e) => {
@@ -171,7 +171,7 @@ export default function Activities({
                     willChange: 'transform, opacity',
                     pointerEvents: isCenter || isSide ? 'auto' : 'none',
                   }}
-                  className="absolute bottom-2 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[230px]"
+                  className="absolute bottom-6 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[230px] h-[385px] sm:h-[420px]"
                 >
                   <Link
                     href={`/activities/${act.slug}`}
@@ -182,7 +182,7 @@ export default function Activities({
                       }
                     }}
                     aria-label={`View details for ${act.title}`}
-                    className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-2xl shadow-black/30 hover:shadow-sky-950/50 transition-all duration-300 flex flex-col h-full border border-white/15 hover:border-sky-400/50 cursor-pointer"
+                    className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-lg shadow-sky-950/15 hover:shadow-xl hover:shadow-sky-950/25 transition-all duration-300 flex flex-col h-full border border-white/15 hover:border-sky-400/50 cursor-pointer"
                   >
                     {/* Photo with natural fade into dark card */}
                     <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
