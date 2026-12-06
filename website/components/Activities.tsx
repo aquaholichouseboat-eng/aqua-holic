@@ -140,7 +140,7 @@ export default function Activities({
               const isSide = Math.abs(offset) === 1;
               const dir = offset < 0 ? -1 : 1;
 
-              const activeOffset = isMobile ? 0.27 : SIDE_OFFSET;
+              const activeOffset = isMobile ? 0.34 : SIDE_OFFSET;
               const translateX = isCenter ? 0 : dir * activeOffset * 100;
               const scale = isCenter ? 1 : isSide ? SIDE_SCALE : 0.75;
               const zIndex = isCenter ? 30 : isSide ? 20 : 10;
@@ -172,7 +172,7 @@ export default function Activities({
                     willChange: 'transform, opacity',
                     pointerEvents: isCenter || isSide ? 'auto' : 'none',
                   }}
-                  className="absolute bottom-6 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[235px] h-[405px] sm:h-[420px]"
+                  className="absolute bottom-6 w-[62vw] sm:w-[30vw] max-w-[320px] min-w-[225px] h-[405px] sm:h-[420px]"
                 >
                   <Link
                     href={`/activities/${act.slug}`}
