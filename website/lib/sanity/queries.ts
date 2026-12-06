@@ -447,6 +447,21 @@ export const servicesQuery = groq`
       asset->,
       alt
     },
+    videos[] {
+      _key,
+      title,
+      videoFile {
+        asset-> {
+          url,
+          mimeType
+        }
+      },
+      videoUrl,
+      posterImage {
+        asset->,
+        alt
+      }
+    },
     desc,
     longDesc,
     chips,
@@ -474,6 +489,21 @@ export const serviceBySlugQuery = groq`
     "gallery": gallery[]{
       asset->,
       alt
+    },
+    videos[] {
+      _key,
+      title,
+      videoFile {
+        asset-> {
+          url,
+          mimeType
+        }
+      },
+      videoUrl,
+      posterImage {
+        asset->,
+        alt
+      }
     },
     desc,
     longDesc,

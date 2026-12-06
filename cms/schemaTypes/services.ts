@@ -1,4 +1,4 @@
-import { defineType, defineField } from 'sanity';
+import { defineType, defineField, defineArrayMember } from 'sanity';
 
 export default defineType({
   name: 'service',
@@ -8,7 +8,7 @@ export default defineType({
     { name: 'basic', title: '1. Basic Information & Rates', options: { collapsible: true, collapsed: false } },
     { name: 'duration', title: '2. Duration & Capacity', options: { collapsible: true, collapsed: false } },
     { name: 'content', title: '3. Description & Detailed Story', options: { collapsible: true, collapsed: false } },
-    { name: 'media', title: '4. Cover Photo & Image Gallery', options: { collapsible: true, collapsed: false } },
+    { name: 'media', title: '4. Images & Video', options: { collapsible: true, collapsed: false } },
     { name: 'features', title: '5. Inclusions & Activity Highlights', options: { collapsible: true, collapsed: false } },
     { name: 'safety', title: '6. Safety Measures & Lifejackets', options: { collapsible: true, collapsed: false } },
     { name: 'meta', title: '7. Admin Order & Settings', options: { collapsible: true, collapsed: true } },
@@ -111,6 +111,14 @@ export default defineType({
           fields: [{ name: 'alt', type: 'string', title: 'Alt text' }],
         },
       ],
+    }),
+    defineField({
+      name: 'videos',
+      title: 'Activity Videos',
+      type: 'array',
+      fieldset: 'media',
+      description: 'Optional walkthrough or action videos of this activity.',
+      of: [defineArrayMember({ type: 'videoItem' })],
     }),
 
     // --- 5. FEATURES & INCLUSIONS ---

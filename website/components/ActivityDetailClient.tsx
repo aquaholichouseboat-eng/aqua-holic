@@ -12,8 +12,10 @@ import {
   ArrowLeft,
   Sparkles,
   LifeBuoy,
+  Play,
 } from 'lucide-react';
 import { Activity, activities } from '@/data/activities';
+import { urlForImage } from '@/lib/sanity/image';
 import Navbar from './Navbar';
 import WhatsAppIcon from './WhatsAppIcon';
 import BookingModal from './BookingModal';
@@ -131,6 +133,71 @@ export default function ActivityDetailClient({
             )}
           </div>
         )}
+
+        {/* Activity Videos (only rendered when videos exist in Sanity) */}
+        {(() => {
+          const videos = (act.videos || []).filter(
+            (v) => v?.videoFile?.asset?.url || v?.videoUrl
+          );
+          if (videos.length === 0) return null;
+          return (
+            <div className="mb-12 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs">
+              <div className="flex items-center gap-2 mb-4">
+                <Play size={18} className="text-sky-600" />
+                <h2 className="font-playfair text-xl font-semibold text-slate-800 leading-[1.2]">
+                  Activity Videos
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {videos.map((vid, idx) => {
+                  const fileUrl = vid.videoFile?.asset?.url;
+                  const extUrl = vid.videoUrl;
+                  const poster = urlForImage(vid.posterImage) || undefined;
+                  return (
+                    <div
+                      key={vid._key || idx}
+                      className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-950"
+                    >
+                      {fileUrl ? (
+                        <video
+                          controls
+                          playsInline
+                          poster={poster}
+                          className="w-full h-56 sm:h-64 object-cover"
+                        >
+                          <source
+                            src={fileUrl}
+                            type={vid.videoFile?.asset?.mimeType || 'video/mp4'}
+                          />
+                        </video>
+                      ) : extUrl ? (
+                        <div className="p-5 text-white flex items-center justify-between gap-3">
+                          <div>
+                            <p className="font-semibold text-sm">
+                              {vid.title || `Activity Video ${idx + 1}`}
+                            </p>
+                            <p className="text-xs text-slate-300 mt-1 truncate max-w-xs">
+                              {extUrl}
+                            </p>
+                          </div>
+                          <a
+                            href={extUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shrink-0"
+                          >
+                            <Play size={13} />
+                            <span>Watch Video</span>
+                          </a>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Quick Specs Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-12 w-full min-w-0">

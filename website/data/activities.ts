@@ -1,3 +1,17 @@
+export interface ActivityVideoItem {
+  _key?: string;
+  title?: string;
+  videoFile?: {
+    asset?: {
+      url?: string;
+      mimeType?: string;
+    };
+  };
+  videoUrl?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  posterImage?: any;
+}
+
 export interface Activity {
   id: number;
   slug: string;
@@ -9,6 +23,7 @@ export interface Activity {
   unit: string;
   image: string;
   gallery: string[];
+  videos?: ActivityVideoItem[];
   desc: string;
   longDesc: string;
   chips: string[];
