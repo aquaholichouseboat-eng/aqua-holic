@@ -75,7 +75,7 @@ export default function Activities({
   return (
     <section
       id="activities"
-      className="relative py-12 sm:py-16 bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 border-t border-slate-100 overflow-hidden"
+      className="relative py-10 sm:py-16 bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 border-t border-slate-100 overflow-hidden"
     >
       {/* Ambient background light spheres */}
       <div className="absolute top-1/4 left-4 sm:left-12 w-72 sm:w-96 h-72 sm:h-96 bg-sky-300/25 rounded-full blur-3xl pointer-events-none" />
@@ -83,7 +83,7 @@ export default function Activities({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-6 sm:mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4 mb-3 sm:mb-6">
           <div>
             <h2 className="font-playfair text-2xl sm:text-4xl md:text-5xl font-semibold text-slate-800 leading-[1.2]">
               {sectionTitle} <span className="text-sky-600">{sectionHighlight}</span>
@@ -98,7 +98,7 @@ export default function Activities({
         {totalCards > 0 && (
           <div
             style={{ touchAction: 'pan-y' }}
-            className="relative mx-auto w-full max-w-4xl h-[475px] sm:h-[500px] flex items-end justify-center overflow-hidden py-4 select-none"
+            className="relative mx-auto w-full max-w-4xl h-[410px] sm:h-[465px] flex items-end justify-center overflow-hidden py-2 select-none"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={(e) => {
@@ -171,7 +171,7 @@ export default function Activities({
                     willChange: 'transform, opacity',
                     pointerEvents: isCenter || isSide ? 'auto' : 'none',
                   }}
-                  className="absolute bottom-4 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[230px]"
+                  className="absolute bottom-2 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[230px]"
                 >
                   <Link
                     href={`/activities/${act.slug}`}
@@ -284,7 +284,7 @@ export default function Activities({
         )}
 
         {/* Bottom Button: Explore All Activities */}
-        <div className="mt-8 sm:mt-10 flex justify-center">
+        <div className="mt-5 sm:mt-8 flex justify-center">
           <Link
             href="/activities"
             className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 hover:-translate-y-0.5 transition-all duration-300 group"
