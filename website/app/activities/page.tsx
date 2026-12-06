@@ -109,7 +109,7 @@ export default async function AllActivitiesPage() {
                   key={act.id || act.slug}
                   href={`/activities/${act.slug}`}
                   aria-label={`View details for ${act.title}`}
-                  className="group relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg shadow-black/15 hover:shadow-2xl hover:shadow-sky-950/35 transition-all duration-300 flex flex-col h-full border border-white/10 hover:border-sky-400/50 hover:-translate-y-1 cursor-pointer"
+                  className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-sky-950/40 transition-all duration-300 flex flex-col h-full border border-white/15 hover:border-sky-400/50 hover:-translate-y-1 cursor-pointer"
                 >
                   <div className="relative h-52 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
                     {act.image && (
@@ -188,9 +188,9 @@ export default async function AllActivitiesPage() {
                         </div>
                       </div>
 
-                      <div className="text-xs text-sky-400 font-semibold group-hover:text-sky-300 flex items-center gap-1.5 shrink-0">
-                        <span>View Activity</span>
-                        <span className="group-hover:translate-x-1 transition-transform">
+                      <div className="inline-flex items-center gap-1.5 text-xs text-sky-300 font-semibold bg-sky-500/15 group-hover:bg-sky-500/25 border border-sky-400/30 px-3 py-1.5 rounded-full transition-colors shrink-0">
+                        <span>View</span>
+                        <span className="group-hover:translate-x-0.5 transition-transform">
                           →
                         </span>
                       </div>

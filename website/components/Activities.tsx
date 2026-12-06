@@ -98,7 +98,7 @@ export default function Activities({
         {totalCards > 0 && (
           <div
             style={{ touchAction: 'pan-y' }}
-            className="relative mx-auto w-full max-w-4xl h-[410px] sm:h-[430px] flex items-end justify-center overflow-hidden py-3 select-none"
+            className="relative mx-auto w-full max-w-4xl h-[475px] sm:h-[500px] flex items-end justify-center overflow-hidden py-4 select-none"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={(e) => {
@@ -171,7 +171,7 @@ export default function Activities({
                     willChange: 'transform, opacity',
                     pointerEvents: isCenter || isSide ? 'auto' : 'none',
                   }}
-                  className="absolute bottom-3 w-[60vw] sm:w-[30vw] max-w-[320px] min-w-[215px]"
+                  className="absolute bottom-4 w-[66vw] sm:w-[30vw] max-w-[320px] min-w-[230px]"
                 >
                   <Link
                     href={`/activities/${act.slug}`}
@@ -182,7 +182,7 @@ export default function Activities({
                       }
                     }}
                     aria-label={`View details for ${act.title}`}
-                    className="group relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#1b2621] via-[#141e1a] to-[#0d1411] text-white shadow-lg shadow-black/20 hover:shadow-2xl hover:shadow-sky-950/40 transition-shadow duration-300 flex flex-col h-full border border-white/10 hover:border-sky-400/50 cursor-pointer"
+                    className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-2xl shadow-black/30 hover:shadow-sky-950/50 transition-all duration-300 flex flex-col h-full border border-white/15 hover:border-sky-400/50 cursor-pointer"
                   >
                     {/* Photo with natural fade into dark card */}
                     <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-gradient-to-br from-[#1b2621] via-[#141e1a] to-[#0d1411]">
@@ -266,9 +266,9 @@ export default function Activities({
                           </div>
                         </div>
 
-                        <div className="text-xs text-sky-400 font-semibold group-hover:text-sky-300 flex items-center gap-1.5 shrink-0">
-                          <span>View Activity</span>
-                          <span className="group-hover:translate-x-1 transition-transform">
+                        <div className="inline-flex items-center gap-1.5 text-xs text-sky-300 font-semibold bg-sky-500/15 group-hover:bg-sky-500/25 border border-sky-400/30 px-3 py-1.5 rounded-full transition-colors shrink-0">
+                          <span>View</span>
+                          <span className="group-hover:translate-x-0.5 transition-transform">
                             →
                           </span>
                         </div>
