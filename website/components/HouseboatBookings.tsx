@@ -201,16 +201,6 @@ export default function HouseboatBookings({
                 <span className="inline sm:hidden">Private</span>
                 <span className="hidden sm:inline">Private Houseboats</span>
               </span>
-              <span
-                className={`text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0 ${
-                  activeCategory === 'private'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200/80 text-slate-600'
-                }`}
-              >
-                {privateBoats.length}
-                <span className="hidden sm:inline"> Vessels</span>
-              </span>
             </button>
 
             <button
@@ -230,16 +220,6 @@ export default function HouseboatBookings({
               <span className="truncate">
                 <span className="inline sm:hidden">Sharing</span>
                 <span className="hidden sm:inline">Sharing Houseboats</span>
-              </span>
-              <span
-                className={`text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0 ${
-                  activeCategory === 'sharing'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200/80 text-slate-600'
-                }`}
-              >
-                {sharingBoats.length}
-                <span className="hidden sm:inline"> Packages</span>
               </span>
             </button>
           </div>
