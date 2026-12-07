@@ -73,7 +73,7 @@ export default function Hero({ data, whatsappNumber, supportPhone }: HeroProps) 
   const callNumber = resolvedPhone.tel;
 
   return (
-    <section id="home" className="relative bg-white pt-20 sm:pt-24 md:pt-24">
+    <section id="home" className="relative bg-white pt-[65px] sm:pt-[77px]">
       {/* 
         Hero Container with Visible Small Curved Shape on Top Two Sides:
         - Starts directly below the fixed navbar so the top curve is 100% visible
