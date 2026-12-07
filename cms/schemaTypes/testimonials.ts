@@ -61,6 +61,7 @@ export default defineType({
       title: 'Optional Customer Photo',
       type: 'image',
       options: { hotspot: true },
+      hidden: true,
     }),
     defineField({
       name: 'order',
@@ -73,7 +74,6 @@ export default defineType({
     select: {
       title: 'name',
       subtitle: 'boat',
-      media: 'avatarImage',
     },
   },
 });
