@@ -6,15 +6,25 @@ import { resolveSupportPhone, resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 interface ContactProps {
   data?: {
-    phone?: string;
-    phoneRaw?: string;
+    sectionTitle?: string;
+    sectionHighlight?: string;
+    sectionSubtitle?: string;
+    whatsappTag?: string;
+    whatsappHeading?: string;
+    whatsappDesc?: string;
     whatsappNumber?: string;
     whatsappRaw?: string;
-    email?: string;
+    phoneTag?: string;
+    phoneHeading?: string;
+    phoneDesc?: string;
+    phone?: string;
+    phoneRaw?: string;
+    workingHours?: string;
+    locationTag?: string;
     addressTitle?: string;
     addressLine1?: string;
     addressLine2?: string;
-    workingHours?: string;
+    email?: string;
     googleMapsUrl?: string;
   };
   whatsappNumber?: string | null;
@@ -30,16 +40,36 @@ export default function Contact({
   supportEmail,
   googleMapsUrl,
 }: ContactProps) {
-  const resolvedPhone = resolveSupportPhone(supportPhone || data?.phone || data?.phoneRaw);
-  const phone = resolvedPhone.display;
+  const resolvedPhone = resolveSupportPhone(data?.phone || data?.phoneRaw || supportPhone);
+  const phone = data?.phone || resolvedPhone.display;
   const phoneRaw = resolvedPhone.tel;
-  const waRaw = resolveWhatsAppNumber(whatsappNumber || data?.whatsappRaw);
-  const waNumber = resolveSupportPhone(whatsappNumber || data?.whatsappNumber || waRaw).display;
-  const email = supportEmail || data?.email || 'booking@aquaholic.in';
+  const waRaw = resolveWhatsAppNumber(data?.whatsappRaw || data?.whatsappNumber || whatsappNumber);
+  const waNumber = data?.whatsappNumber || resolveSupportPhone(waRaw).display;
+  const email = (data?.email || supportEmail || 'aquaholichouseboat@gmail.com').trim();
   const addressTitle = data?.addressTitle || 'Punnamada Jetty';
   const addressLine1 = data?.addressLine1 || 'Finishing Point Road, Punnamada,';
   const addressLine2 = data?.addressLine2 || 'Alleppey (Alappuzha), Kerala 688013';
   const workingHours = data?.workingHours || '6:00 AM – 10:00 PM Daily';
+  const sectionTitle = data?.sectionTitle || 'Get in Touch with';
+  const sectionHighlight = data?.sectionHighlight || 'AquaHolic';
+  const sectionSubtitle =
+    data?.sectionSubtitle ||
+    'No login required. Reach us directly via WhatsApp, direct call, or email for instant houseboat quotes and availability.';
+  const whatsappTag = data?.whatsappTag || 'Fastest Response';
+  const whatsappHeading = data?.whatsappHeading || 'Chat on WhatsApp';
+  const whatsappDesc =
+    data?.whatsappDesc ||
+    'Receive live houseboat photos, customized itineraries, and instant quotes directly on WhatsApp.';
+  const phoneTag = data?.phoneTag || 'Call Our Coordinator';
+  const phoneHeading = data?.phoneHeading || 'Direct Phone Call';
+  const phoneDesc =
+    data?.phoneDesc ||
+    'Speak directly with our Alleppey cruise manager for same-day bookings and special dietary requests.';
+  const locationTag = data?.locationTag || 'Boarding Jetty & Email';
+  const resolvedMapsUrl =
+    data?.googleMapsUrl ||
+    googleMapsUrl ||
+    `https://maps.google.com/?q=${encodeURIComponent(addressTitle + ' ' + addressLine1 + ' ' + addressLine2)}`;
 
   return (
     <section id="contact" className="py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/30 to-slate-50 border-t border-slate-100">
@@ -47,10 +77,10 @@ export default function Contact({
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-[15px]">
           <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-semibold text-slate-800 leading-[1.2]">
-            Get in Touch with <span className="text-sky-600">AquaHolic</span>
+            {sectionTitle} <span className="text-sky-600">{sectionHighlight}</span>
           </h2>
           <p className="text-slate-500 text-[15px] sm:text-base mt-2 leading-[1.7]">
-            No login required. Reach us directly via WhatsApp, direct call, or email for instant houseboat quotes and availability.
+            {sectionSubtitle}
           </p>
         </div>
 
@@ -63,13 +93,13 @@ export default function Contact({
                 <WhatsAppIcon size={24} />
               </div>
               <span className="text-[#25D366] text-xs font-semibold uppercase tracking-wider block mb-1">
-                Fastest Response
+                {whatsappTag}
               </span>
               <h3 className="font-playfair text-xl font-semibold text-slate-800 mb-2 leading-[1.2]">
-                Chat on WhatsApp
+                {whatsappHeading}
               </h3>
               <p className="text-slate-500 text-xs sm:text-sm leading-[1.7] mb-6">
-                Receive live houseboat photos, customized itineraries, and instant quotes directly on WhatsApp.
+                {whatsappDesc}
               </p>
             </div>
             <a
@@ -90,13 +120,13 @@ export default function Contact({
                 <Phone size={24} />
               </div>
               <span className="text-sky-600 text-xs font-semibold uppercase tracking-wider block mb-1">
-                Call Our Coordinator
+                {phoneTag}
               </span>
               <h3 className="font-playfair text-xl font-semibold text-slate-800 mb-2 leading-[1.2]">
-                Direct Phone Call
+                {phoneHeading}
               </h3>
               <p className="text-slate-500 text-xs sm:text-sm leading-[1.7] mb-2">
-                Speak directly with our Alleppey cruise manager for same-day bookings and special dietary requests.
+                {phoneDesc}
               </p>
               <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-6">
                 <Clock size={13} className="text-sky-500" />
@@ -119,7 +149,7 @@ export default function Contact({
                 <MapPin size={24} />
               </div>
               <span className="text-amber-600 text-xs font-semibold uppercase tracking-wider block mb-1">
-                Boarding Jetty &amp; Email
+                {locationTag}
               </span>
               <h3 className="font-playfair text-xl font-semibold text-slate-800 mb-2 leading-[1.2]">
                 {addressTitle}
@@ -139,7 +169,7 @@ export default function Contact({
             </div>
             <div className="flex items-center gap-2">
               <a
-                href={googleMapsUrl || data?.googleMapsUrl || `https://maps.google.com/?q=${encodeURIComponent(addressTitle + ' ' + addressLine1 + ' ' + addressLine2)}`}
+                href={resolvedMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-semibold text-xs text-center transition-colors shadow-sm"

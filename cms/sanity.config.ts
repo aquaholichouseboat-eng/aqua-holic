@@ -64,6 +64,18 @@ export default defineConfig({
                 S.documentTypeList('galleryItem')
                   .title('Gallery Photos')
               ),
+
+            S.divider(),
+
+            S.listItem()
+              .title('Contact Section')
+              .id('contactInfoItem')
+              .child(
+                S.document()
+                  .schemaType('contactInfo')
+                  .documentId('contactInfo')
+                  .title('Contact Section')
+              ),
           ]),
     }),
   ],

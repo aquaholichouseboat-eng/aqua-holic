@@ -2,87 +2,179 @@ import { defineType, defineField } from 'sanity';
 
 export default defineType({
   name: 'contactInfo',
-  title: 'Contact Information',
+  title: 'Contact Section',
   type: 'document',
+  fieldsets: [
+    { name: 'header', title: '1. Section Header', options: { collapsible: true, collapsed: false } },
+    { name: 'whatsapp', title: '2. WhatsApp Card', options: { collapsible: true, collapsed: false } },
+    { name: 'phoneCard', title: '3. Direct Phone Call Card', options: { collapsible: true, collapsed: false } },
+    { name: 'locationCard', title: '4. Boarding Jetty, Email & Google Maps', options: { collapsible: true, collapsed: false } },
+  ],
   fields: [
+    // 1. Section Header
     defineField({
-      name: 'phone',
-      title: 'Display Phone Number',
+      name: 'sectionTitle',
+      title: 'Section Heading',
       type: 'string',
-      initialValue: '+91 98765 43210',
+      fieldset: 'header',
+      initialValue: 'Get in Touch with',
     }),
     defineField({
-      name: 'phoneRaw',
-      title: 'Direct Dial Phone Number (e.g. +919876543210)',
+      name: 'sectionHighlight',
+      title: 'Heading Highlight',
       type: 'string',
-      initialValue: '+919876543210',
+      fieldset: 'header',
+      initialValue: 'AquaHolic',
+    }),
+    defineField({
+      name: 'sectionSubtitle',
+      title: 'Section Subtitle',
+      type: 'text',
+      rows: 2,
+      fieldset: 'header',
+      initialValue:
+        'No login required. Reach us directly via WhatsApp, direct call, or email for instant houseboat quotes and availability.',
+    }),
+
+    // 2. WhatsApp Card
+    defineField({
+      name: 'whatsappTag',
+      title: 'WhatsApp Card Label',
+      type: 'string',
+      fieldset: 'whatsapp',
+      initialValue: 'Fastest Response',
+    }),
+    defineField({
+      name: 'whatsappHeading',
+      title: 'WhatsApp Card Heading',
+      type: 'string',
+      fieldset: 'whatsapp',
+      initialValue: 'Chat on WhatsApp',
+    }),
+    defineField({
+      name: 'whatsappDesc',
+      title: 'WhatsApp Card Description',
+      type: 'text',
+      rows: 2,
+      fieldset: 'whatsapp',
+      initialValue:
+        'Receive live houseboat photos, customized itineraries, and instant quotes directly on WhatsApp.',
     }),
     defineField({
       name: 'whatsappNumber',
       title: 'Display WhatsApp Number',
       type: 'string',
-      initialValue: '+91 98765 43210',
+      fieldset: 'whatsapp',
+      initialValue: '9747362645',
     }),
     defineField({
       name: 'whatsappRaw',
-      title: 'WhatsApp Digits with Country Code (e.g. 919876543210)',
+      title: 'WhatsApp Digits with Country Code (e.g. 919747362645)',
       type: 'string',
-      initialValue: '919876543210',
+      fieldset: 'whatsapp',
+      initialValue: '919747362645',
+    }),
+
+    // 3. Direct Phone Call Card
+    defineField({
+      name: 'phoneTag',
+      title: 'Phone Card Label',
+      type: 'string',
+      fieldset: 'phoneCard',
+      initialValue: 'Call Our Coordinator',
     }),
     defineField({
-      name: 'email',
-      title: 'Official Email Address',
+      name: 'phoneHeading',
+      title: 'Phone Card Heading',
       type: 'string',
-      initialValue: 'booking@aquaholic.in',
+      fieldset: 'phoneCard',
+      initialValue: 'Direct Phone Call',
+    }),
+    defineField({
+      name: 'phoneDesc',
+      title: 'Phone Card Description',
+      type: 'text',
+      rows: 2,
+      fieldset: 'phoneCard',
+      initialValue:
+        'Speak directly with our Alleppey cruise manager for same-day bookings and special dietary requests.',
+    }),
+    defineField({
+      name: 'workingHours',
+      title: 'Operating Hours',
+      type: 'string',
+      fieldset: 'phoneCard',
+      initialValue: '6:00 AM – 10:00 PM Daily',
+    }),
+    defineField({
+      name: 'phone',
+      title: 'Display Phone Number (e.g. +91 9747362645)',
+      type: 'string',
+      fieldset: 'phoneCard',
+      initialValue: '+91 9747362645',
+    }),
+    defineField({
+      name: 'phoneRaw',
+      title: 'Direct Dial Phone Number (e.g. +919747362645)',
+      type: 'string',
+      fieldset: 'phoneCard',
+      initialValue: '+919747362645',
+    }),
+
+    // 4. Boarding Jetty, Email & Google Maps
+    defineField({
+      name: 'locationTag',
+      title: 'Location Card Label',
+      type: 'string',
+      fieldset: 'locationCard',
+      initialValue: 'Boarding Jetty & Email',
     }),
     defineField({
       name: 'addressTitle',
       title: 'Boarding Jetty Title',
       type: 'string',
+      fieldset: 'locationCard',
       initialValue: 'Punnamada Jetty',
     }),
     defineField({
       name: 'addressLine1',
       title: 'Address Line 1',
       type: 'string',
+      fieldset: 'locationCard',
       initialValue: 'Finishing Point Road, Punnamada,',
     }),
     defineField({
       name: 'addressLine2',
       title: 'Address Line 2 (City & Pin)',
       type: 'string',
+      fieldset: 'locationCard',
       initialValue: 'Alleppey (Alappuzha), Kerala 688013',
     }),
     defineField({
-      name: 'workingHours',
-      title: 'Operating Hours',
+      name: 'email',
+      title: 'Official Email Address',
       type: 'string',
-      initialValue: '6:00 AM – 10:00 PM Daily',
+      fieldset: 'locationCard',
+      initialValue: 'aquaholichouseboat@gmail.com',
     }),
     defineField({
       name: 'googleMapsUrl',
       title: 'Google Maps Link',
       type: 'url',
-    }),
-    defineField({
-      name: 'socialLinks',
-      title: 'Social Media Profiles',
-      type: 'array',
-      of: [
-        {
-          type: 'object',
-          fields: [
-            { name: 'platform', type: 'string', title: 'Platform (Instagram, Facebook, YouTube)' },
-            { name: 'url', type: 'url', title: 'Profile URL' },
-          ],
-        },
-      ],
+      fieldset: 'locationCard',
+      initialValue: 'https://maps.google.com/?q=Punnamada+Finishing+Point+Alleppey',
     }),
   ],
   preview: {
     select: {
-      title: 'phone',
+      title: 'addressTitle',
       subtitle: 'email',
+    },
+    prepare({ title, subtitle }) {
+      return {
+        title: title || 'Contact Section',
+        subtitle: subtitle || 'WhatsApp, Call, Location & Email',
+      };
     },
   },
 });

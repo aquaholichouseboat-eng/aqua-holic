@@ -631,16 +631,26 @@ export const aboutQuery = groq`
 
 // 8. Contact Info Query
 export const contactQuery = groq`
-  *[_type == "contactInfo"][0] {
-    phone,
-    phoneRaw,
+  *[_type == "contactInfo"] | order(_updatedAt desc)[0] {
+    sectionTitle,
+    sectionHighlight,
+    sectionSubtitle,
+    whatsappTag,
+    whatsappHeading,
+    whatsappDesc,
     whatsappNumber,
     whatsappRaw,
-    email,
+    phoneTag,
+    phoneHeading,
+    phoneDesc,
+    phone,
+    phoneRaw,
+    workingHours,
+    locationTag,
     addressTitle,
     addressLine1,
     addressLine2,
-    workingHours,
+    email,
     googleMapsUrl,
     socialLinks
   }
