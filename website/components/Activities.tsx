@@ -1,10 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from 'lucide-react';
 import { activities, Activity } from '@/data/activities';
 import { urlForImage } from '@/lib/sanity/image';
@@ -16,120 +14,183 @@ interface ActivitiesProps {
   subtitle?: string;
 }
 
+type CardPosition = 'active' | 'prev' | 'next' | 'hidden-left' | 'hidden-right';
+
+const AUTOPLAY_MS = 2500;
+const TRANSITION_MS = 650;
+const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const DRAG_THRESHOLD_PX = 50;
+
 export default function Activities({
   items,
   title,
   highlight,
   subtitle,
 }: ActivitiesProps) {
-  const displayActivities = items && items.length > 0 ? items : activities;
+  const sourceActivities = items && items.length > 0 ? items : activities;
+
+  // Ensure at least 3 virtual cards so the 3-slot coverflow loop always works
+  const displayActivities = useMemo(() => {
+    if (sourceActivities.length === 0) return [];
+    if (sourceActivities.length >= 3) return sourceActivities;
+    const expanded: Activity[] = [];
+    while (expanded.length < 3) {
+      expanded.push(...sourceActivities);
+    }
+    return expanded;
+  }, [sourceActivities]);
+
   const totalCards = displayActivities.length;
 
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const resumeTimerRef = useRef<number | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didDragRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileMq = window.matchMedia('(max-width: 639px)');
 
-  const autoplayPlugin = useRef(
-    Autoplay({
-      delay: 1800,
-      stopOnInteraction: true,
-      stopOnMouseEnter: false,
-    })
-  );
+    setPrefersReducedMotion(reducedMq.matches);
+    setIsMobile(mobileMq.matches);
 
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    {
-      loop: totalCards > 1,
-      align: 'center',
-      duration: 28,
-      skipSnaps: false,
-    },
-    prefersReducedMotion ? [] : [autoplayPlugin.current]
-  );
+    const onReducedChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    const onMobileChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
 
-  const clearResumeTimer = useCallback(() => {
-    if (resumeTimerRef.current !== null) {
-      window.clearTimeout(resumeTimerRef.current);
-      resumeTimerRef.current = null;
-    }
-  }, []);
-
-  const pauseAutoplay = useCallback(() => {
-    clearResumeTimer();
-    if (prefersReducedMotion) return;
-    autoplayPlugin.current?.stop();
-  }, [clearResumeTimer, prefersReducedMotion]);
-
-  const scheduleResumeAutoplay = useCallback(() => {
-    clearResumeTimer();
-    if (prefersReducedMotion || totalCards <= 1) return;
-    resumeTimerRef.current = window.setTimeout(() => {
-      autoplayPlugin.current?.play();
-    }, 2000);
-  }, [clearResumeTimer, prefersReducedMotion, totalCards]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-
-    const onSelect = () => {
-      setSelectedIndex(emblaApi.selectedScrollSnap());
-    };
-    const onPointerDown = () => {
-      pauseAutoplay();
-    };
-    const onSettle = () => {
-      scheduleResumeAutoplay();
-    };
-
-    onSelect();
-    emblaApi.on('select', onSelect);
-    emblaApi.on('pointerDown', onPointerDown);
-    emblaApi.on('settle', onSettle);
-
+    reducedMq.addEventListener('change', onReducedChange);
+    mobileMq.addEventListener('change', onMobileChange);
     return () => {
-      emblaApi.off('select', onSelect);
-      emblaApi.off('pointerDown', onPointerDown);
-      emblaApi.off('settle', onSettle);
+      reducedMq.removeEventListener('change', onReducedChange);
+      mobileMq.removeEventListener('change', onMobileChange);
     };
-  }, [emblaApi, pauseAutoplay, scheduleResumeAutoplay]);
+  }, []);
 
   useEffect(() => {
-    return () => clearResumeTimer();
-  }, [clearResumeTimer]);
+    if (prefersReducedMotion || isPaused || totalCards <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % totalCards);
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, isPaused, totalCards]);
 
-  const scrollPrev = useCallback(() => {
-    pauseAutoplay();
-    emblaApi?.scrollPrev();
-    scheduleResumeAutoplay();
-  }, [emblaApi, pauseAutoplay, scheduleResumeAutoplay]);
+  const goPrev = useCallback(() => {
+    if (totalCards <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + totalCards) % totalCards);
+  }, [totalCards]);
 
-  const scrollNext = useCallback(() => {
-    pauseAutoplay();
-    emblaApi?.scrollNext();
-    scheduleResumeAutoplay();
-  }, [emblaApi, pauseAutoplay, scheduleResumeAutoplay]);
+  const goNext = useCallback(() => {
+    if (totalCards <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % totalCards);
+  }, [totalCards]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        scrollPrev();
+        goPrev();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        scrollNext();
+        goNext();
       }
     },
-    [scrollPrev, scrollNext]
+    [goPrev, goNext]
   );
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    setIsPaused(true);
+    didDragRef.current = false;
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    if (start) {
+      const deltaX = e.clientX - start.x;
+      const deltaY = e.clientY - start.y;
+      if (Math.abs(deltaX) >= DRAG_THRESHOLD_PX && Math.abs(deltaX) > Math.abs(deltaY)) {
+        didDragRef.current = true;
+        if (deltaX < 0) {
+          goNext();
+        } else {
+          goPrev();
+        }
+      }
+    }
+    setIsPaused(false);
+  };
+
+  const getPositionForIndex = (index: number): CardPosition => {
+    let offset = (index - activeIndex) % totalCards;
+    if (offset < -totalCards / 2) offset += totalCards;
+    if (offset > totalCards / 2) offset -= totalCards;
+
+    if (offset === 0) return 'active';
+    if (offset === -1) return 'prev';
+    if (offset === 1) return 'next';
+    return offset < 0 ? 'hidden-left' : 'hidden-right';
+  };
+
+  const getSlotStyles = (pos: CardPosition): React.CSSProperties => {
+    const sideX = isMobile ? 26 : 62;
+    const hiddenX = isMobile ? 48 : 92;
+
+    const transition = prefersReducedMotion
+      ? 'opacity 150ms linear'
+      : `transform ${TRANSITION_MS}ms ${EASING}, opacity ${TRANSITION_MS}ms ${EASING}`;
+
+    switch (pos) {
+      case 'active':
+        return {
+          transform: 'translateX(0%) scale(1)',
+          opacity: 1,
+          zIndex: 30,
+          pointerEvents: 'auto',
+          willChange: 'transform',
+          transition,
+        };
+      case 'prev':
+        return {
+          transform: `translateX(-${sideX}%) scale(0.83)`,
+          opacity: 1,
+          zIndex: 20,
+          pointerEvents: 'auto',
+          willChange: 'transform',
+          transition,
+        };
+      case 'next':
+        return {
+          transform: `translateX(${sideX}%) scale(0.83)`,
+          opacity: 1,
+          zIndex: 20,
+          pointerEvents: 'auto',
+          willChange: 'transform',
+          transition,
+        };
+      case 'hidden-left':
+        return {
+          transform: `translateX(-${hiddenX}%) scale(0.7)`,
+          opacity: 0,
+          zIndex: 10,
+          pointerEvents: 'none',
+          willChange: 'transform',
+          transition,
+        };
+      case 'hidden-right':
+        return {
+          transform: `translateX(${hiddenX}%) scale(0.7)`,
+          opacity: 0,
+          zIndex: 10,
+          pointerEvents: 'none',
+          willChange: 'transform',
+          transition,
+        };
+    }
+  };
 
   const sectionTitle = title || 'Backwater';
   const sectionHighlight = highlight || 'Activities';
@@ -140,7 +201,7 @@ export default function Activities({
   return (
     <section
       id="activities"
-      className="relative py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 border-t border-slate-100 overflow-hidden"
+      className="relative py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 border-t border-slate-100 overflow-x-clip"
     >
       {/* Section Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 mb-8 sm:mb-10">
@@ -156,7 +217,7 @@ export default function Activities({
         </div>
       </div>
 
-      {/* Story-Cards Carousel */}
+      {/* Stacked Coverflow Carousel */}
       {totalCards > 0 && (
         <div
           role="region"
@@ -164,148 +225,152 @@ export default function Activities({
           aria-label="Backwater Activities"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          onMouseEnter={pauseAutoplay}
-          onMouseLeave={scheduleResumeAutoplay}
-          onFocusCapture={pauseAutoplay}
-          onBlurCapture={scheduleResumeAutoplay}
-          onTouchStart={pauseAutoplay}
-          onTouchEnd={scheduleResumeAutoplay}
-          className="relative w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            dragStartRef.current = null;
+            setIsPaused(false);
+          }}
+          style={{ touchAction: 'pan-y' }}
+          className="relative w-full h-[460px] sm:h-[508px] flex items-center justify-center overflow-visible select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
         >
-          {/* Prev / Next Controls (Desktop & Tablet) */}
+          {/* Minimal Round Prev / Next Arrow Buttons at Far Left / Right Edges */}
           {totalCards > 1 && (
             <>
               <button
                 type="button"
-                onClick={scrollPrev}
+                onClick={goPrev}
                 aria-label="Previous activity"
-                className="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:text-sky-600 hover:border-sky-300 transition-colors absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100/90 hover:bg-slate-200 border border-slate-200 text-slate-600 transition-colors absolute left-2 sm:left-4 lg:left-8 top-1/2 -translate-y-1/2 z-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={16} />
               </button>
               <button
                 type="button"
-                onClick={scrollNext}
+                onClick={goNext}
                 aria-label="Next activity"
-                className="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-white/95 border border-slate-200 text-slate-700 hover:text-sky-600 hover:border-sky-300 transition-colors absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100/90 hover:bg-slate-200 border border-slate-200 text-slate-600 transition-colors absolute right-2 sm:right-4 lg:right-8 top-1/2 -translate-y-1/2 z-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
-                <ChevronRight size={20} />
+                <ChevronRight size={16} />
               </button>
             </>
           )}
 
-          {/* Embla Viewport (or Snap Scroll on reduced-motion) */}
-          <div
-            ref={prefersReducedMotion ? undefined : emblaRef}
-            className={
-              prefersReducedMotion
-                ? 'w-full overflow-x-auto snap-x snap-mandatory scrollbar-none px-6'
-                : 'w-full overflow-hidden'
-            }
-          >
-            <div
-              className={
-                prefersReducedMotion
-                  ? 'flex items-center gap-10 sm:gap-14 py-2'
-                  : 'flex items-center select-none'
-              }
-            >
-              {displayActivities.map((act, idx) => {
-                const isActive = idx === selectedIndex;
-                const imgSrc =
-                  urlForImage(act.image) ||
-                  (typeof act.image === 'string' ? act.image : '');
-                const price = act.price || 0;
-                const unit = act.unit || '/ boat';
-                const duration = act.duration || 'Backwater Tour';
-                const tag = act.tag || '';
-                const capacity = act.capacity || '';
+          {/* Overlapping Card Stack */}
+          {displayActivities.map((act, idx) => {
+            const pos = getPositionForIndex(idx);
+            const isActive = pos === 'active';
+            const slotStyle = getSlotStyles(pos);
+            const imgSrc =
+              urlForImage(act.image) ||
+              (typeof act.image === 'string' ? act.image : '');
+            const price = act.price || 0;
+            const unit = act.unit || '/ boat';
+            const duration = act.duration || 'Backwater Tour';
+            const tag = act.tag || '';
+            const capacity = act.capacity || '';
 
-                return (
-                  <div
-                    key={act.id || act.slug || idx}
-                    className={`flex-none w-[74vw] max-w-[287px] sm:w-[287px] mx-[18px] sm:mx-[28px] ${
-                      prefersReducedMotion ? 'snap-center' : ''
-                    }`}
-                  >
-                    <Link
-                      href={`/activities/${act.slug}`}
-                      aria-label={`${act.title} — ₹${price.toLocaleString('en-IN')} ${unit}`}
-                      className={`group block relative w-full h-[460px] sm:h-[508px] rounded-[18px] overflow-hidden border border-white/15 transition-opacity duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
-                        prefersReducedMotion || isActive
-                          ? 'opacity-100'
-                          : 'opacity-75'
-                      }`}
-                    >
-                      <div className="relative w-full h-full bg-[#0a1b17] text-white flex flex-col justify-between">
-                        {imgSrc && (
-                          <Image
-                            src={imgSrc}
-                            alt={act.title}
-                            fill
-                            priority={idx === 0}
-                            sizes="(max-width: 640px) 74vw, 287px"
-                            className="object-cover"
-                          />
-                        )}
-                        {/* Top & Bottom Gradients */}
-                        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
-                        <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#071512] via-[#071512]/80 to-transparent pointer-events-none" />
+            return (
+              <div
+                key={`${act.id || act.slug || idx}-${idx}`}
+                data-position={pos}
+                aria-hidden={!isActive}
+                style={{
+                  ...slotStyle,
+                  transformOrigin: 'center center',
+                }}
+                className="absolute w-[72vw] max-w-[287px] sm:w-[287px]"
+              >
+                <Link
+                  href={`/activities/${act.slug}`}
+                  tabIndex={isActive ? 0 : -1}
+                  draggable={false}
+                  onClick={(e) => {
+                    if (didDragRef.current) {
+                      e.preventDefault();
+                      return;
+                    }
+                    if (!isActive) {
+                      e.preventDefault();
+                      setActiveIndex(idx);
+                    }
+                  }}
+                  aria-label={`${act.title} — ₹${price.toLocaleString('en-IN')} ${unit}`}
+                  className="group block relative w-full h-[460px] sm:h-[508px] rounded-[18px] overflow-hidden border border-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                >
+                  <div className="relative w-full h-full bg-[#0a1b17] text-white flex flex-col justify-between">
+                    {imgSrc && (
+                      <Image
+                        src={imgSrc}
+                        alt={act.title}
+                        fill
+                        priority={idx === 0}
+                        sizes="(max-width: 640px) 72vw, 287px"
+                        className="object-cover"
+                      />
+                    )}
+                    {/* Top & Bottom Gradients */}
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#071512] via-[#071512]/80 to-transparent pointer-events-none" />
 
-                        {/* Top Frosted Pills */}
-                        <div className="relative z-10 flex items-center justify-between gap-2 p-4">
-                          <span className="inline-flex items-center gap-1.5 bg-black/45 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-300">
-                            <Clock size={11} className="shrink-0" />
-                            <span>{duration}</span>
+                    {/* Top Frosted Pills */}
+                    <div className="relative z-10 flex items-center justify-between gap-2 p-4">
+                      <span className="inline-flex items-center gap-1.5 bg-black/45 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-300">
+                        <Clock size={11} className="shrink-0" />
+                        <span>{duration}</span>
+                      </span>
+                      {tag && (
+                        <span className="bg-sky-500/85 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white truncate max-w-[130px]">
+                          {tag}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Bottom Content */}
+                    <div className="relative z-10 p-5 flex flex-col gap-2.5">
+                      <h3 className="font-playfair font-semibold text-2xl sm:text-[26px] leading-tight text-white">
+                        {act.title}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-white/85">
+                        {capacity && (
+                          <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 rounded-full">
+                            <Users size={11} className="text-sky-300 shrink-0" />
+                            <span>{capacity}</span>
                           </span>
-                          {tag && (
-                            <span className="bg-sky-500/85 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white truncate max-w-[130px]">
-                              {tag}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Bottom Content */}
-                        <div className="relative z-10 p-5 flex flex-col gap-2.5">
-                          <h3 className="font-playfair font-semibold text-2xl sm:text-[26px] leading-tight text-white">
-                            {act.title}
-                          </h3>
-
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-white/85">
-                            {capacity && (
-                              <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 rounded-full">
-                                <Users size={11} className="text-sky-300 shrink-0" />
-                                <span>{capacity}</span>
-                              </span>
-                            )}
-                            <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 rounded-full">
-                              <ShieldCheck size={11} className="text-emerald-300 shrink-0" />
-                              <span>Safety Gear</span>
-                            </span>
-                          </div>
-
-                          <div className="pt-3 mt-0.5 border-t border-white/15 flex items-center justify-between gap-2">
-                            <div>
-                              <span className="text-xl font-bold text-white">
-                                ₹{price.toLocaleString('en-IN')}
-                              </span>
-                              <span className="text-[11px] text-white/70 ml-1">
-                                {unit}
-                              </span>
-                            </div>
-                            <span className="inline-flex items-center gap-1 bg-white text-slate-900 group-hover:bg-sky-500 group-hover:text-white font-semibold text-xs px-4 py-1.5 rounded-full transition-colors">
-                              <span>View</span>
-                              <span className="group-hover:translate-x-0.5 transition-transform">→</span>
-                            </span>
-                          </div>
-                        </div>
+                        )}
+                        <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 rounded-full">
+                          <ShieldCheck size={11} className="text-emerald-300 shrink-0" />
+                          <span>Safety Gear</span>
+                        </span>
                       </div>
-                    </Link>
+
+                      <div className="pt-3 mt-0.5 border-t border-white/15 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-xl font-bold text-white">
+                            ₹{price.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[11px] text-white/70 ml-1">
+                            {unit}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 bg-white text-slate-900 group-hover:bg-sky-500 group-hover:text-white font-semibold text-xs px-4 py-1.5 rounded-full transition-colors">
+                          <span>View</span>
+                          <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                </Link>
+              </div>
+            );
+          })}
         </div>
       )}
 
