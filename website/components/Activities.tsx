@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from 'lucide-react';
 import { activities, Activity } from '@/data/activities';
 import { urlForImage } from '@/lib/sanity/image';
 
@@ -14,18 +14,6 @@ interface ActivitiesProps {
   title?: string;
   highlight?: string;
   subtitle?: string;
-}
-
-function splitHeadline(title: string): { firstWord: string; rest: string } {
-  const trimmed = (title || 'Activity').trim();
-  const spaceIdx = trimmed.indexOf(' ');
-  if (spaceIdx === -1) {
-    return { firstWord: trimmed, rest: '' };
-  }
-  return {
-    firstWord: trimmed.slice(0, spaceIdx),
-    rest: trimmed.slice(spaceIdx + 1),
-  };
 }
 
 export default function Activities({
@@ -239,8 +227,9 @@ export default function Activities({
                 const price = act.price || 0;
                 const unit = act.unit || '/ boat';
                 const duration = act.duration || 'Backwater Tour';
+                const tag = act.tag || '';
+                const capacity = act.capacity || '';
                 const desc = act.desc || '';
-                const { firstWord, rest } = splitHeadline(act.title);
 
                 return (
                   <div
@@ -252,13 +241,13 @@ export default function Activities({
                     <Link
                       href={`/activities/${act.slug}`}
                       aria-label={`${act.title} — ₹${price.toLocaleString('en-IN')} ${unit}`}
-                      className={`group block relative w-full h-[460px] sm:h-[508px] rounded-[18px] overflow-hidden transition-opacity duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
+                      className={`group block relative w-full h-[460px] sm:h-[508px] rounded-[18px] overflow-hidden border border-white/15 transition-opacity duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
                         prefersReducedMotion || isActive
                           ? 'opacity-100'
                           : 'opacity-75'
                       }`}
                     >
-                      <div className="relative w-full h-full bg-[#0b2520] text-white flex flex-col justify-between">
+                      <div className="relative w-full h-full bg-[#0a1b17] text-white flex flex-col justify-between">
                         {imgSrc && (
                           <Image
                             src={imgSrc}
@@ -269,49 +258,60 @@ export default function Activities({
                             className="object-cover"
                           />
                         )}
-                        {/* Bottom Dark Gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#061814] via-[#061814]/55 to-transparent pointer-events-none" />
+                        {/* Top & Bottom Gradients */}
+                        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
+                        <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#071512] via-[#071512]/80 to-transparent pointer-events-none" />
 
-                        {/* Top Accent Bar */}
-                        <div className="relative z-10 flex items-center justify-between px-4 py-2.5 bg-sky-500 text-slate-950">
-                          <span className="font-grotesk text-[11px] font-extrabold uppercase tracking-wider">
-                            AquaHolic
+                        {/* Top Frosted Pills */}
+                        <div className="relative z-10 flex items-center justify-between gap-2 p-4">
+                          <span className="inline-flex items-center gap-1.5 bg-black/45 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-300">
+                            <Clock size={11} className="shrink-0" />
+                            <span>{duration}</span>
                           </span>
-                          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider bg-slate-950/15 px-2 py-0.5 rounded">
-                            {duration}
-                          </span>
+                          {tag && (
+                            <span className="bg-sky-500/85 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white truncate max-w-[130px]">
+                              {tag}
+                            </span>
+                          )}
                         </div>
 
                         {/* Bottom Content */}
-                        <div className="relative z-10 p-5 flex flex-col gap-3">
-                          <h3 className="text-[28px] sm:text-[30px] leading-[1.02] tracking-tight text-white">
-                            <span className="font-serif-italic font-normal block text-[32px] sm:text-[34px] text-sky-300">
-                              {firstWord}
-                            </span>
-                            {rest && (
-                              <span className="font-grotesk font-extrabold uppercase block">
-                                {rest}
-                              </span>
-                            )}
+                        <div className="relative z-10 p-5 flex flex-col gap-2.5">
+                          <h3 className="font-playfair font-semibold text-2xl sm:text-[26px] leading-tight text-white">
+                            {act.title}
                           </h3>
 
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-white/85">
+                            {capacity && (
+                              <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 rounded-full">
+                                <Users size={11} className="text-sky-300 shrink-0" />
+                                <span>{capacity}</span>
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 rounded-full">
+                              <ShieldCheck size={11} className="text-emerald-300 shrink-0" />
+                              <span>Safety Gear</span>
+                            </span>
+                          </div>
+
                           {desc && (
-                            <p className="text-xs text-white/85 leading-relaxed line-clamp-3">
+                            <p className="text-xs text-white/80 leading-relaxed line-clamp-2">
                               {desc}
                             </p>
                           )}
 
-                          <div className="pt-2 border-t border-white/20 flex items-center justify-between gap-2">
+                          <div className="pt-3 mt-0.5 border-t border-white/15 flex items-center justify-between gap-2">
                             <div>
-                              <span className="font-grotesk text-xl font-extrabold text-white">
+                              <span className="text-xl font-bold text-white">
                                 ₹{price.toLocaleString('en-IN')}
                               </span>
-                              <span className="font-mono text-[10px] text-white/75 ml-1">
+                              <span className="text-[11px] text-white/70 ml-1">
                                 {unit}
                               </span>
                             </div>
-                            <span className="inline-flex items-center gap-1 bg-sky-500 text-slate-950 font-grotesk font-extrabold text-xs px-3.5 py-1.5 rounded-full">
-                              View →
+                            <span className="inline-flex items-center gap-1 bg-white text-slate-900 group-hover:bg-sky-500 group-hover:text-white font-semibold text-xs px-4 py-1.5 rounded-full transition-colors">
+                              <span>View</span>
+                              <span className="group-hover:translate-x-0.5 transition-transform">→</span>
                             </span>
                           </div>
                         </div>
