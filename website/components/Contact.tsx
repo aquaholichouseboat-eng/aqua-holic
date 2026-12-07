@@ -72,8 +72,18 @@ export default function Contact({
     data?.googleMapsUrl ||
     googleMapsUrl ||
     `https://maps.google.com/?q=${encodeURIComponent(addressTitle + ' ' + addressLine1 + ' ' + addressLine2)}`;
-  const instagramUrl = data?.instagramUrl || 'https://www.instagram.com/';
-  const facebookUrl = data?.facebookUrl || 'https://www.facebook.com/';
+  const rawInsta = (data?.instagramUrl || '').trim();
+  const rawFb = (data?.facebookUrl || '').trim();
+  const instagramUrl = rawInsta
+    ? /^https?:\/\//i.test(rawInsta)
+      ? rawInsta
+      : `https://${rawInsta}`
+    : 'https://www.instagram.com/';
+  const facebookUrl = rawFb
+    ? /^https?:\/\//i.test(rawFb)
+      ? rawFb
+      : `https://${rawFb}`
+    : 'https://www.facebook.com/';
 
   return (
     <section id="contact" className="py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/30 to-slate-50 border-t border-slate-100">

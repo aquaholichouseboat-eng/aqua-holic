@@ -5,14 +5,30 @@ export default defineType({
   title: 'Contact Section',
   type: 'document',
   fieldsets: [
-    { name: 'header', title: '1. Section Header', options: { collapsible: true, collapsed: false } },
-    { name: 'whatsapp', title: '2. WhatsApp Card', options: { collapsible: true, collapsed: false } },
-    { name: 'phoneCard', title: '3. Direct Phone Call Card', options: { collapsible: true, collapsed: false } },
-    { name: 'locationCard', title: '4. Boarding Jetty, Email & Google Maps', options: { collapsible: true, collapsed: false } },
-    { name: 'social', title: '5. Instagram & Facebook Links', options: { collapsible: true, collapsed: false } },
+    { name: 'social', title: '1. Instagram & Facebook Links', options: { collapsible: false } },
+    { name: 'header', title: '2. Section Header', options: { collapsible: true, collapsed: false } },
+    { name: 'whatsapp', title: '3. WhatsApp Card', options: { collapsible: true, collapsed: false } },
+    { name: 'phoneCard', title: '4. Direct Phone Call Card', options: { collapsible: true, collapsed: false } },
+    { name: 'locationCard', title: '5. Boarding Jetty, Email & Google Maps', options: { collapsible: true, collapsed: false } },
   ],
   fields: [
-    // 1. Section Header
+    // 1. Instagram & Facebook Links
+    defineField({
+      name: 'instagramUrl',
+      title: 'Instagram Link',
+      type: 'string',
+      fieldset: 'social',
+      description: 'Paste your Instagram page URL (e.g. https://www.instagram.com/yourpage)',
+    }),
+    defineField({
+      name: 'facebookUrl',
+      title: 'Facebook Link',
+      type: 'string',
+      fieldset: 'social',
+      description: 'Paste your Facebook page URL (e.g. https://www.facebook.com/yourpage)',
+    }),
+
+    // 2. Section Header
     defineField({
       name: 'sectionTitle',
       title: 'Section Heading',
@@ -164,22 +180,6 @@ export default defineType({
       type: 'url',
       fieldset: 'locationCard',
       initialValue: 'https://maps.google.com/?q=Punnamada+Finishing+Point+Alleppey',
-    }),
-
-    // 5. Instagram & Facebook Links
-    defineField({
-      name: 'instagramUrl',
-      title: 'Instagram Link',
-      type: 'url',
-      fieldset: 'social',
-      description: 'e.g. https://www.instagram.com/yourpage',
-    }),
-    defineField({
-      name: 'facebookUrl',
-      title: 'Facebook Link',
-      type: 'url',
-      fieldset: 'social',
-      description: 'e.g. https://www.facebook.com/yourpage',
     }),
   ],
   preview: {
