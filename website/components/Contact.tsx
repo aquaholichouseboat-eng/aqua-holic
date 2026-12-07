@@ -26,6 +26,8 @@ interface ContactProps {
     addressLine2?: string;
     email?: string;
     googleMapsUrl?: string;
+    instagramUrl?: string;
+    facebookUrl?: string;
   };
   whatsappNumber?: string | null;
   supportPhone?: string | null;
@@ -70,6 +72,8 @@ export default function Contact({
     data?.googleMapsUrl ||
     googleMapsUrl ||
     `https://maps.google.com/?q=${encodeURIComponent(addressTitle + ' ' + addressLine1 + ' ' + addressLine2)}`;
+  const instagramUrl = data?.instagramUrl || 'https://www.instagram.com/';
+  const facebookUrl = data?.facebookUrl || 'https://www.facebook.com/';
 
   return (
     <section id="contact" className="py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/30 to-slate-50 border-t border-slate-100">
@@ -184,6 +188,37 @@ export default function Contact({
               </a>
             </div>
           </div>
+        </div>
+
+        {/* Social Media Icons (Instagram & Facebook) */}
+        <div className="mt-6 flex items-center justify-center gap-3">
+          <a
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/80 backdrop-blur-md border border-slate-200/90 text-slate-700 hover:text-pink-600 hover:border-pink-300 shadow-xs transition-all text-xs sm:text-sm font-semibold"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            <span>Instagram</span>
+          </a>
+
+          <a
+            href={facebookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/80 backdrop-blur-md border border-slate-200/90 text-slate-700 hover:text-blue-600 hover:border-blue-300 shadow-xs transition-all text-xs sm:text-sm font-semibold"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+            </svg>
+            <span>Facebook</span>
+          </a>
         </div>
       </div>
     </section>

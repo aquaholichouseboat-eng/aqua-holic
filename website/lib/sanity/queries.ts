@@ -652,6 +652,8 @@ export const contactQuery = groq`
     addressLine2,
     email,
     googleMapsUrl,
+    instagramUrl,
+    facebookUrl,
     socialLinks
   }
 `;

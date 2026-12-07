@@ -9,6 +9,7 @@ export default defineType({
     { name: 'whatsapp', title: '2. WhatsApp Card', options: { collapsible: true, collapsed: false } },
     { name: 'phoneCard', title: '3. Direct Phone Call Card', options: { collapsible: true, collapsed: false } },
     { name: 'locationCard', title: '4. Boarding Jetty, Email & Google Maps', options: { collapsible: true, collapsed: false } },
+    { name: 'social', title: '5. Instagram & Facebook Links', options: { collapsible: true, collapsed: false } },
   ],
   fields: [
     // 1. Section Header
@@ -163,6 +164,22 @@ export default defineType({
       type: 'url',
       fieldset: 'locationCard',
       initialValue: 'https://maps.google.com/?q=Punnamada+Finishing+Point+Alleppey',
+    }),
+
+    // 5. Instagram & Facebook Links
+    defineField({
+      name: 'instagramUrl',
+      title: 'Instagram Link',
+      type: 'url',
+      fieldset: 'social',
+      description: 'e.g. https://www.instagram.com/yourpage',
+    }),
+    defineField({
+      name: 'facebookUrl',
+      title: 'Facebook Link',
+      type: 'url',
+      fieldset: 'social',
+      description: 'e.g. https://www.facebook.com/yourpage',
     }),
   ],
   preview: {
