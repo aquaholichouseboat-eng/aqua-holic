@@ -88,8 +88,110 @@ export default function Contact({
           </p>
         </div>
 
-        {/* Direct Contact Glassmorphism Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 max-w-5xl mx-auto">
+        {/* Mobile Compact Quick-Connect Card */}
+        <div className="md:hidden bg-white/90 backdrop-blur-xl rounded-3xl p-4 border border-slate-200/80 shadow-lg shadow-sky-950/5 space-y-3.5">
+          {/* 2-Column Primary Actions: WhatsApp + Direct Call */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <a
+              href={`https://wa.me/${waRaw}?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col justify-between p-3.5 rounded-2xl bg-[#25D366] text-white shadow-sm active:scale-98 transition-transform"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <WhatsAppIcon size={20} className="text-white fill-white" />
+                <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+                  WhatsApp
+                </span>
+              </div>
+              <div>
+                <p className="font-semibold text-sm leading-tight">Message</p>
+                <p className="text-[11px] text-white/90 mt-0.5 truncate">{waNumber}</p>
+              </div>
+            </a>
+
+            <a
+              href={`tel:${phoneRaw}`}
+              className="flex flex-col justify-between p-3.5 rounded-2xl bg-sky-600 text-white shadow-sm active:scale-98 transition-transform"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <Phone size={18} />
+                <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+                  Call
+                </span>
+              </div>
+              <div>
+                <p className="font-semibold text-sm leading-tight">Direct Call</p>
+                <p className="text-[11px] text-white/90 mt-0.5 truncate">{phone}</p>
+              </div>
+            </a>
+          </div>
+
+          {/* Operating Hours + Boarding Jetty Row */}
+          <div className="rounded-2xl bg-slate-50/90 border border-slate-200/70 p-3.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 uppercase tracking-wider">
+                <MapPin size={12} className="shrink-0" />
+                <span className="truncate">{addressTitle}</span>
+              </div>
+              <p className="text-xs text-slate-600 mt-0.5 leading-snug">
+                {addressLine1} {addressLine2}
+              </p>
+              <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-1">
+                <Clock size={11} className="text-sky-500 shrink-0" />
+                <span>{workingHours}</span>
+              </div>
+            </div>
+            <a
+              href={resolvedMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold shrink-0"
+            >
+              Maps
+            </a>
+          </div>
+
+          {/* Email + Social Icons Row */}
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <a
+              href={`mailto:${email}`}
+              className="flex-1 min-w-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold truncate"
+            >
+              <Mail size={14} className="text-amber-600 shrink-0" />
+              <span className="truncate">{email}</span>
+            </a>
+
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 hover:text-pink-600 flex items-center justify-center shrink-0"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
+            </a>
+
+            <a
+              href={facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center shrink-0"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        {/* Desktop Direct Contact Glassmorphism Cards Grid */}
+        <div className="hidden md:grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {/* Card 1: WhatsApp Instant Booking */}
           <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 sm:p-7 border border-white/90 shadow-lg shadow-slate-200/50 hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
             <div>
@@ -190,8 +292,8 @@ export default function Contact({
           </div>
         </div>
 
-        {/* Social Media Icons (Instagram & Facebook) */}
-        <div className="mt-6 flex items-center justify-center gap-3">
+        {/* Desktop Social Media Icons (Instagram & Facebook) */}
+        <div className="hidden md:flex mt-6 items-center justify-center gap-3">
           <a
             href={instagramUrl}
             target="_blank"
