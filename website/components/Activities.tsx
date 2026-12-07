@@ -118,15 +118,6 @@ export default function Activities({
     scheduleResumeAutoplay();
   }, [emblaApi, pauseAutoplay, scheduleResumeAutoplay]);
 
-  const scrollTo = useCallback(
-    (index: number) => {
-      pauseAutoplay();
-      emblaApi?.scrollTo(index);
-      scheduleResumeAutoplay();
-    },
-    [emblaApi, pauseAutoplay, scheduleResumeAutoplay]
-  );
-
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.key === 'ArrowLeft') {
@@ -322,48 +313,6 @@ export default function Activities({
               })}
             </div>
           </div>
-
-          {/* Mobile Prev/Next + Dots Pagination */}
-          {totalCards > 1 && (
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={scrollPrev}
-                aria-label="Previous activity"
-                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-sky-600 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-              >
-                <ChevronLeft size={17} />
-              </button>
-
-              <div className="flex items-center gap-2" role="tablist" aria-label="Activity slides">
-                {displayActivities.map((act, idx) => {
-                  const isActive = idx === selectedIndex;
-                  return (
-                    <button
-                      key={act.id || act.slug || idx}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Go to ${act.title}`}
-                      onClick={() => scrollTo(idx)}
-                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                        isActive ? 'w-7 bg-sky-600' : 'w-2 bg-slate-300 hover:bg-slate-400'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={scrollNext}
-                aria-label="Next activity"
-                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-sky-600 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-              >
-                <ChevronRight size={17} />
-              </button>
-            </div>
-          )}
         </div>
       )}
 
