@@ -47,7 +47,7 @@ export default function Gallery({
     'A glimpse into the magical houseboats, tranquil waterways, and authentic experiences of God\'s Own Country.';
 
   return (
-    <section id="gallery" className="py-12 sm:py-16 bg-gradient-to-b from-slate-50 via-sky-50/20 to-slate-50 border-t border-slate-100">
+    <section id="gallery" className="py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/20 to-slate-50 border-t border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">

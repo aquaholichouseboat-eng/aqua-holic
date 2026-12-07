@@ -179,7 +179,7 @@ export default function HouseboatBookings({
   };
 
   return (
-    <section id="houseboats" className="relative py-12 sm:py-16 bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 overflow-hidden">
+    <section id="houseboats" className="relative py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/40 to-slate-50 overflow-hidden">
       {/* Ambient background light spheres */}
       <div className="absolute top-1/4 right-4 sm:right-12 w-72 sm:w-96 h-72 sm:h-96 bg-blue-300/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 left-4 sm:left-12 w-72 sm:w-96 h-72 sm:h-96 bg-sky-300/25 rounded-full blur-3xl pointer-events-none" />
