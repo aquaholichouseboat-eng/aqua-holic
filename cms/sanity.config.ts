@@ -28,6 +28,16 @@ export default defineConfig({
                   .title('Site Settings')
               ),
 
+            S.listItem()
+              .title('Hero Section')
+              .id('heroSectionItem')
+              .child(
+                S.document()
+                  .schemaType('homePage')
+                  .documentId('homePage')
+                  .title('Hero Section')
+              ),
+
             S.divider(),
 
             S.listItem()

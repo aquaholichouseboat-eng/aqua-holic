@@ -40,7 +40,7 @@ export interface HomePageData {
 
 // 1. Homepage & Section Headers Query
 export const homePageQuery = groq`
-  *[_type == "homePage"][0] {
+  *[_type == "homePage"] | order(_updatedAt desc)[0] {
     heroHeading,
     heroHeadingHighlight,
     heroSubtitle,
