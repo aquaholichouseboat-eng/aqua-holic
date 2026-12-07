@@ -88,33 +88,21 @@ export default function Contact({
           </p>
         </div>
 
-        {/* Mobile View: Warm Cream Card with 3 Side-by-Side Tiles */}
-        <div className="md:hidden relative overflow-hidden rounded-3xl bg-[#faf6ef] border border-[#e7dfd1] px-3.5 py-5 shadow-md">
-          {/* Subtle Top-Left Palm Leaf Accent */}
-          <svg
-            viewBox="0 0 120 120"
-            className="absolute -top-3 -left-3 w-24 h-24 text-slate-400/20 pointer-events-none"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M12 108 C22 72, 46 44, 96 18 C70 46, 52 72, 42 108 Z" />
-            <path d="M6 88 C18 58, 42 36, 86 14 C60 40, 40 62, 26 92 Z" />
-            <path d="M26 112 C38 78, 60 54, 108 30 C82 56, 66 80, 56 112 Z" />
-          </svg>
-
+        {/* Mobile View: Website Sky/White Glassmorphism Card with 2+1 Tiles */}
+        <div className="md:hidden relative overflow-hidden rounded-3xl bg-white/80 backdrop-blur-xl border border-slate-200/80 px-3.5 py-5 shadow-lg shadow-sky-950/5">
           {/* Card Header */}
           <div className="relative z-10 text-center mb-4">
             <div className="flex items-center justify-center gap-2 mb-1.5">
               <span className="h-[1px] w-7 bg-sky-500/60" />
-              <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#0f2544]">
+              <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-slate-600">
                 Contact Us
               </span>
               <span className="h-[1px] w-7 bg-sky-500/60" />
             </div>
-            <h2 className="font-playfair text-[24px] font-bold text-[#0f2544] leading-tight">
+            <h2 className="font-playfair text-[24px] font-bold text-slate-800 leading-tight">
               {sectionTitle} <span className="text-sky-600">{sectionHighlight}</span>
             </h2>
-            <p className="text-[11px] text-slate-600 mt-1 leading-snug max-w-xs mx-auto">
+            <p className="text-[11px] text-slate-500 mt-1 leading-snug max-w-xs mx-auto">
               {sectionSubtitle}
             </p>
           </div>
@@ -193,17 +181,17 @@ export default function Contact({
           </a>
 
           {/* Bottom Strip: Working Hours, Email & Social Icons */}
-          <div className="relative z-10 mt-3.5 pt-3 border-t border-[#e7dfd1] flex items-center justify-between gap-2">
+          <div className="relative z-10 mt-3.5 pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
             <div className="flex flex-col gap-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-[10.5px] text-[#0f2544] font-medium">
-                <Clock size={12} className="text-[#0a2342] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[10.5px] text-slate-700 font-medium">
+                <Clock size={12} className="text-sky-600 shrink-0" />
                 <span className="truncate">{workingHours}</span>
               </div>
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-1.5 text-[10.5px] text-[#0f2544] font-medium truncate"
+                className="flex items-center gap-1.5 text-[10.5px] text-slate-700 font-medium truncate"
               >
-                <Mail size={12} className="text-[#0a2342] shrink-0" />
+                <Mail size={12} className="text-sky-600 shrink-0" />
                 <span className="truncate">{email}</span>
               </a>
             </div>
