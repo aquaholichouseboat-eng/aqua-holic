@@ -77,9 +77,9 @@ export default function Contact({
 
   return (
     <section id="contact" className="py-[15px] bg-gradient-to-b from-slate-50 via-sky-50/30 to-slate-50 border-t border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-[15px]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 md:px-8">
+        {/* Desktop Header */}
+        <div className="hidden md:block text-center max-w-2xl mx-auto mb-[15px]">
           <h2 className="font-playfair text-3xl sm:text-4xl md:text-5xl font-semibold text-slate-800 leading-[1.2]">
             {sectionTitle} <span className="text-sky-600">{sectionHighlight}</span>
           </h2>
@@ -88,105 +88,150 @@ export default function Contact({
           </p>
         </div>
 
-        {/* Mobile Compact Quick-Connect Card */}
-        <div className="md:hidden bg-white/90 backdrop-blur-xl rounded-3xl p-4 border border-slate-200/80 shadow-lg shadow-sky-950/5 space-y-3.5">
-          {/* 2-Column Primary Actions: WhatsApp + Direct Call */}
-          <div className="grid grid-cols-2 gap-2.5">
+        {/* Mobile View: Warm Cream Card with 3 Side-by-Side Tiles */}
+        <div className="md:hidden relative overflow-hidden rounded-3xl bg-[#faf6ef] border border-[#e7dfd1] px-3.5 py-5 shadow-md">
+          {/* Subtle Top-Left Palm Leaf Accent */}
+          <svg
+            viewBox="0 0 120 120"
+            className="absolute -top-3 -left-3 w-24 h-24 text-slate-400/20 pointer-events-none"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 108 C22 72, 46 44, 96 18 C70 46, 52 72, 42 108 Z" />
+            <path d="M6 88 C18 58, 42 36, 86 14 C60 40, 40 62, 26 92 Z" />
+            <path d="M26 112 C38 78, 60 54, 108 30 C82 56, 66 80, 56 112 Z" />
+          </svg>
+
+          {/* Card Header */}
+          <div className="relative z-10 text-center mb-4">
+            <div className="flex items-center justify-center gap-2 mb-1.5">
+              <span className="h-[1px] w-7 bg-sky-500/60" />
+              <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#0f2544]">
+                Contact Us
+              </span>
+              <span className="h-[1px] w-7 bg-sky-500/60" />
+            </div>
+            <h2 className="font-playfair text-[24px] font-bold text-[#0f2544] leading-tight">
+              {sectionTitle} <span className="text-sky-600">{sectionHighlight}</span>
+            </h2>
+            <p className="text-[11px] text-slate-600 mt-1 leading-snug max-w-xs mx-auto">
+              {sectionSubtitle}
+            </p>
+          </div>
+
+          {/* 3-Column White Action Tiles */}
+          <div className="relative z-10 grid grid-cols-3 gap-2">
+            {/* Tile 1: WhatsApp */}
             <a
               href={`https://wa.me/${waRaw}?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col justify-between p-3.5 rounded-2xl bg-[#25D366] text-white shadow-sm active:scale-98 transition-transform"
+              className="bg-white rounded-2xl p-2.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[146px] active:scale-98 transition-transform"
             >
-              <div className="flex items-center justify-between mb-2">
-                <WhatsAppIcon size={20} className="text-white fill-white" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
-                  WhatsApp
-                </span>
+              <span className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xs">
+                <WhatsAppIcon size={17} className="text-white fill-white" />
+              </span>
+              <div className="my-1.5 min-w-0 w-full">
+                <p className="font-bold text-[12px] text-[#0f2544] leading-tight">
+                  Message
+                </p>
+                <p className="text-[9.5px] text-slate-600 mt-0.5 break-all leading-tight">
+                  {waNumber}
+                </p>
               </div>
-              <div>
-                <p className="font-semibold text-sm leading-tight">Message</p>
-                <p className="text-[11px] text-white/90 mt-0.5 truncate">{waNumber}</p>
-              </div>
+              <span className="w-7 h-7 rounded-full bg-[#0a2342] text-white flex items-center justify-center text-xs font-bold">
+                →
+              </span>
             </a>
 
+            {/* Tile 2: Direct Call */}
             <a
               href={`tel:${phoneRaw}`}
-              className="flex flex-col justify-between p-3.5 rounded-2xl bg-sky-600 text-white shadow-sm active:scale-98 transition-transform"
+              className="bg-white rounded-2xl p-2.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[146px] active:scale-98 transition-transform"
             >
-              <div className="flex items-center justify-between mb-2">
-                <Phone size={18} />
-                <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
-                  Call
-                </span>
+              <span className="w-8 h-8 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-xs">
+                <Phone size={15} />
+              </span>
+              <div className="my-1.5 min-w-0 w-full">
+                <p className="font-bold text-[12px] text-[#0f2544] leading-tight">
+                  Direct Call
+                </p>
+                <p className="text-[9.5px] text-slate-600 mt-0.5 break-all leading-tight">
+                  {phone}
+                </p>
               </div>
-              <div>
-                <p className="font-semibold text-sm leading-tight">Direct Call</p>
-                <p className="text-[11px] text-white/90 mt-0.5 truncate">{phone}</p>
-              </div>
+              <span className="w-7 h-7 rounded-full bg-[#0a2342] text-white flex items-center justify-center text-xs font-bold">
+                →
+              </span>
             </a>
-          </div>
 
-          {/* Operating Hours + Boarding Jetty Row */}
-          <div className="rounded-2xl bg-slate-50/90 border border-slate-200/70 p-3.5 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 uppercase tracking-wider">
-                <MapPin size={12} className="shrink-0" />
-                <span className="truncate">{addressTitle}</span>
-              </div>
-              <p className="text-xs text-slate-600 mt-0.5 leading-snug">
-                {addressLine1} {addressLine2}
-              </p>
-              <div className="flex items-center gap-1 text-[11px] text-slate-400 mt-1">
-                <Clock size={11} className="text-sky-500 shrink-0" />
-                <span>{workingHours}</span>
-              </div>
-            </div>
+            {/* Tile 3: Location & View Maps */}
             <a
               href={resolvedMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold shrink-0"
+              className="bg-white rounded-2xl p-2.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[146px] active:scale-98 transition-transform"
             >
-              Maps
+              <span className="w-7 h-7 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center">
+                <MapPin size={16} />
+              </span>
+              <div className="my-1 min-w-0 w-full">
+                <p className="font-bold text-[9.5px] uppercase tracking-wide text-amber-800 leading-tight line-clamp-1">
+                  {addressTitle}
+                </p>
+                <p className="text-[8.5px] text-slate-600 mt-0.5 leading-tight line-clamp-3">
+                  {addressLine1} {addressLine2}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-[#0f2544] text-[9px] font-bold px-2 py-1 rounded-full shrink-0">
+                <MapPin size={9} className="text-[#0a2342]" />
+                <span>View Maps</span>
+              </span>
             </a>
           </div>
 
-          {/* Email + Social Icons Row */}
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <a
-              href={`mailto:${email}`}
-              className="flex-1 min-w-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-semibold truncate"
-            >
-              <Mail size={14} className="text-amber-600 shrink-0" />
-              <span className="truncate">{email}</span>
-            </a>
+          {/* Bottom Strip: Working Hours, Email & Social Icons */}
+          <div className="relative z-10 mt-3.5 pt-3 border-t border-[#e7dfd1] flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex items-center gap-1.5 text-[10.5px] text-[#0f2544] font-medium">
+                <Clock size={12} className="text-[#0a2342] shrink-0" />
+                <span className="truncate">{workingHours}</span>
+              </div>
+              <a
+                href={`mailto:${email}`}
+                className="flex items-center gap-1.5 text-[10.5px] text-[#0f2544] font-medium truncate"
+              >
+                <Mail size={12} className="text-[#0a2342] shrink-0" />
+                <span className="truncate">{email}</span>
+              </a>
+            </div>
 
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 hover:text-pink-600 flex items-center justify-center shrink-0"
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-              </svg>
-            </a>
-
-            <a
-              href={facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-              className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 hover:text-blue-600 flex items-center justify-center shrink-0"
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-              </svg>
-            </a>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="w-8 h-8 rounded-full bg-white border border-slate-200 text-[#0f2544] hover:text-pink-600 flex items-center justify-center shadow-xs"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="w-8 h-8 rounded-full bg-white border border-slate-200 text-[#0f2544] hover:text-blue-600 flex items-center justify-center shadow-xs"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
 
