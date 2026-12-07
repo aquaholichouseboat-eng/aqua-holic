@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, Clock, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, Clock, ShieldCheck, Users } from 'lucide-react';
 import { activities, Activity } from '@/data/activities';
 import { urlForImage } from '@/lib/sanity/image';
 
@@ -240,28 +240,6 @@ export default function Activities({
           style={{ touchAction: 'pan-y' }}
           className="relative w-full h-[460px] sm:h-[508px] flex items-center justify-center overflow-visible select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
         >
-          {/* Minimal Round Prev / Next Arrow Buttons at Far Left / Right Edges */}
-          {totalCards > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label="Previous activity"
-                className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100/90 hover:bg-slate-200 border border-slate-200 text-slate-600 transition-colors absolute left-2 sm:left-4 lg:left-8 top-1/2 -translate-y-1/2 z-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label="Next activity"
-                className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100/90 hover:bg-slate-200 border border-slate-200 text-slate-600 transition-colors absolute right-2 sm:right-4 lg:right-8 top-1/2 -translate-y-1/2 z-40 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </>
-          )}
-
           {/* Overlapping Card Stack */}
           {displayActivities.map((act, idx) => {
             const pos = getPositionForIndex(idx);
