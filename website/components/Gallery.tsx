@@ -36,7 +36,7 @@ export default function Gallery({
       span: idx === 0 ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1',
     }))
     .filter((img) => Boolean(img.src))
-    .slice(0, 6);
+    .slice(0, 5);
 
   const [selected, setSelected] = useState<null | GalleryImageCard>(null);
 

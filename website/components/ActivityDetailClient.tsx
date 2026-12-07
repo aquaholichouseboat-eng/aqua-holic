@@ -24,6 +24,7 @@ import { resolveWhatsAppNumber } from '@/lib/whatsapp';
 
 interface ActivityDetailClientProps {
   act: Activity;
+  otherActivities?: Activity[];
   whatsappNumber?: string | null;
   supportPhone?: string | null;
   footerSettings?: {
@@ -35,6 +36,7 @@ interface ActivityDetailClientProps {
 
 export default function ActivityDetailClient({
   act,
+  otherActivities,
   whatsappNumber,
   supportPhone,
   footerSettings,
@@ -320,19 +322,19 @@ export default function ActivityDetailClient({
             <h2 className="font-playfair text-2xl font-semibold text-slate-800 leading-[1.2]">
               Explore More Water Activities
             </h2>
-            <Link href="/#activities" className="text-xs sm:text-sm font-semibold text-sky-600 hover:underline">
+            <Link href="/activities" className="text-xs sm:text-sm font-semibold text-sky-600 hover:underline">
               View All Activities →
             </Link>
           </div>
 
           {/* Other Activities Grid: 2 columns on mobile side by side, 3 columns on tablet/desktop */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 md:gap-5">
-            {activities
+            {(otherActivities && otherActivities.length > 0 ? otherActivities : activities)
               .filter((a) => a.slug !== act.slug)
               .slice(0, 3)
               .map((other) => (
                 <Link
-                  key={other.id}
+                  key={other.id || other.slug}
                   href={`/activities/${other.slug}`}
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col h-full"
                 >

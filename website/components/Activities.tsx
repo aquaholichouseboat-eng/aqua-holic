@@ -220,7 +220,6 @@ export default function Activities({
                 const duration = act.duration || 'Backwater Tour';
                 const tag = act.tag || '';
                 const capacity = act.capacity || '';
-                const desc = act.desc || '';
 
                 return (
                   <div
@@ -284,12 +283,6 @@ export default function Activities({
                               <span>Safety Gear</span>
                             </span>
                           </div>
-
-                          {desc && (
-                            <p className="text-xs text-white/80 leading-relaxed line-clamp-2">
-                              {desc}
-                            </p>
-                          )}
 
                           <div className="pt-3 mt-0.5 border-t border-white/15 flex items-center justify-between gap-2">
                             <div>

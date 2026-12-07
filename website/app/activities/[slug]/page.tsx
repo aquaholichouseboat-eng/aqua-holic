@@ -48,11 +48,15 @@ export default async function ActivityPage({
 }) {
   const { slug } = await params;
   const localAct = activities.find((a) => a.slug === slug);
-  const [act, settingsData] = await Promise.all([
+  const [act, cmsActivities, settingsData] = await Promise.all([
     sanityFetch<Activity | null>({
       query: serviceBySlugQuery,
       params: { slug },
       fallback: localAct || null,
+    }),
+    sanityFetch<Activity[]>({
+      query: servicesQuery,
+      fallback: activities,
     }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     sanityFetch<any | null>({
@@ -98,9 +102,19 @@ export default async function ActivityPage({
         : [],
   };
 
+  const normalizedAllActivities: Activity[] = (
+    cmsActivities && cmsActivities.length > 0 ? cmsActivities : activities
+  ).map((item) => ({
+    ...item,
+    image:
+      urlForImage(item.image) ||
+      (typeof item.image === 'string' ? item.image : ''),
+  }));
+
   return (
     <ActivityDetailClient
       act={normalizedAct}
+      otherActivities={normalizedAllActivities}
       whatsappNumber={settingsData?.primaryWhatsApp}
       supportPhone={settingsData?.supportPhone}
       footerSettings={settingsData || undefined}
