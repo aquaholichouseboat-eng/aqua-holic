@@ -119,23 +119,23 @@ export default function Contact({
             </p>
           </div>
 
-          {/* 3-Column White Action Tiles */}
-          <div className="relative z-10 grid grid-cols-3 gap-2">
+          {/* 2-Column Top Row: WhatsApp + Direct Call */}
+          <div className="relative z-10 grid grid-cols-2 gap-2.5">
             {/* Tile 1: WhatsApp */}
             <a
               href={`https://wa.me/${waRaw}?text=Hello%20Aquaholic,%20I%20would%20like%20to%20enquire%20about%20houseboat%20booking`}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-white rounded-2xl p-2.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[146px] active:scale-98 transition-transform"
+              className="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[138px] active:scale-98 transition-transform"
             >
-              <span className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xs">
-                <WhatsAppIcon size={17} className="text-white fill-white" />
+              <span className="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xs">
+                <WhatsAppIcon size={18} className="text-white fill-white" />
               </span>
               <div className="my-1.5 min-w-0 w-full">
-                <p className="font-bold text-[12px] text-[#0f2544] leading-tight">
+                <p className="font-bold text-sm text-[#0f2544] leading-tight">
                   Message
                 </p>
-                <p className="text-[9.5px] text-slate-600 mt-0.5 break-all leading-tight">
+                <p className="text-[11px] text-slate-600 mt-0.5 truncate">
                   {waNumber}
                 </p>
               </div>
@@ -147,16 +147,16 @@ export default function Contact({
             {/* Tile 2: Direct Call */}
             <a
               href={`tel:${phoneRaw}`}
-              className="bg-white rounded-2xl p-2.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[146px] active:scale-98 transition-transform"
+              className="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[138px] active:scale-98 transition-transform"
             >
-              <span className="w-8 h-8 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-xs">
-                <Phone size={15} />
+              <span className="w-9 h-9 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-xs">
+                <Phone size={16} />
               </span>
               <div className="my-1.5 min-w-0 w-full">
-                <p className="font-bold text-[12px] text-[#0f2544] leading-tight">
+                <p className="font-bold text-sm text-[#0f2544] leading-tight">
                   Direct Call
                 </p>
-                <p className="text-[9.5px] text-slate-600 mt-0.5 break-all leading-tight">
+                <p className="text-[11px] text-slate-600 mt-0.5 truncate">
                   {phone}
                 </p>
               </div>
@@ -164,31 +164,33 @@ export default function Contact({
                 →
               </span>
             </a>
+          </div>
 
-            {/* Tile 3: Location & View Maps */}
-            <a
-              href={resolvedMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white rounded-2xl p-2.5 border border-slate-200/70 shadow-xs flex flex-col items-center justify-between text-center min-h-[146px] active:scale-98 transition-transform"
-            >
-              <span className="w-7 h-7 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center">
-                <MapPin size={16} />
+          {/* Full-Width Straight Row Below: Location & View Maps */}
+          <a
+            href={resolvedMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-10 mt-2.5 bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-xs flex items-center justify-between gap-3 active:scale-99 transition-transform"
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 mt-0.5">
+                <MapPin size={17} />
               </span>
-              <div className="my-1 min-w-0 w-full">
-                <p className="font-bold text-[9.5px] uppercase tracking-wide text-amber-800 leading-tight line-clamp-1">
+              <div className="min-w-0">
+                <p className="font-bold text-[11px] uppercase tracking-wide text-amber-800 leading-tight">
                   {addressTitle}
                 </p>
-                <p className="text-[8.5px] text-slate-600 mt-0.5 leading-tight line-clamp-3">
+                <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
                   {addressLine1} {addressLine2}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-[#0f2544] text-[9px] font-bold px-2 py-1 rounded-full shrink-0">
-                <MapPin size={9} className="text-[#0a2342]" />
-                <span>View Maps</span>
-              </span>
-            </a>
-          </div>
+            </div>
+            <span className="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 text-[#0f2544] text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">
+              <MapPin size={11} className="text-[#0a2342]" />
+              <span>View Maps</span>
+            </span>
+          </a>
 
           {/* Bottom Strip: Working Hours, Email & Social Icons */}
           <div className="relative z-10 mt-3.5 pt-3 border-t border-[#e7dfd1] flex items-center justify-between gap-2">
