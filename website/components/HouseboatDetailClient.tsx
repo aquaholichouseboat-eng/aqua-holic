@@ -866,17 +866,6 @@ export default function HouseboatDetailClient({
                   <span>Book on WhatsApp</span>
                 </a>
               </div>
-
-              {/* Optional Detailed Form Link */}
-              <div className="mt-3 text-center">
-                <button
-                  type="button"
-                  onClick={() => openBookingForCruise(activeCruise.cruiseType, 2)}
-                  className="text-[11px] font-semibold text-sky-600 hover:underline cursor-pointer"
-                >
-                  Custom dates & guest details →
-                </button>
-              </div>
             </div>
           </div>
 
