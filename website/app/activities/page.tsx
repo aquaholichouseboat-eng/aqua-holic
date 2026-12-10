@@ -13,6 +13,7 @@ import {
   websiteSettingsQuery,
 } from '@/lib/sanity/queries';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
 
 export const metadata: Metadata = {
   title: 'All Backwater Activities | AquaHolic Alleppey',
@@ -107,7 +108,7 @@ export default async function AllActivitiesPage() {
               return (
                 <Link
                   key={act.id || act.slug}
-                  href={`/activities/${act.slug}`}
+                  href={`/activities/${normalizeSlug(act.slug)}`}
                   aria-label={`View details for ${act.title}`}
                   className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-xl shadow-black/20 hover:shadow-2xl hover:shadow-sky-950/40 transition-all duration-300 flex flex-col h-full border border-white/15 hover:border-sky-400/50 hover:-translate-y-1 cursor-pointer"
                 >

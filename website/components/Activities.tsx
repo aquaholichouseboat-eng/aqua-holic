@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowRight, Clock, ShieldCheck, Users } from 'lucide-react';
 import { activities, Activity } from '@/data/activities';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
 
 interface ActivitiesProps {
   items?: Activity[];
@@ -266,7 +267,7 @@ export default function Activities({
                 className="absolute w-[72vw] max-w-[287px] sm:w-[287px]"
               >
                 <Link
-                  href={`/activities/${act.slug}`}
+                  href={`/activities/${normalizeSlug(act.slug)}`}
                   tabIndex={isActive ? 0 : -1}
                   draggable={false}
                   onClick={(e) => {

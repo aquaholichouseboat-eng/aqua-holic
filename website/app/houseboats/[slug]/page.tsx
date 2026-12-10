@@ -12,6 +12,22 @@ import {
   websiteSettingsQuery,
 } from '@/lib/sanity/queries';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
+
+export const dynamicParams = true;
+export const revalidate = 30;
+
+function matchHouseboatBySlug(list: Houseboat[], rawSlug: string): Houseboat | null {
+  const targetNorm = normalizeSlug(rawSlug);
+  return (
+    list.find(
+      (b) =>
+        b.slug === rawSlug ||
+        (b.slug && normalizeSlug(b.slug) === targetNorm) ||
+        (b.title && normalizeSlug(b.title) === targetNorm)
+    ) || null
+  );
+}
 
 export async function generateStaticParams() {
   const fallbackParams = houseboats.map((b) => ({ slug: b.slug }));
@@ -20,9 +36,14 @@ export async function generateStaticParams() {
       query: houseboatsQuery,
       fallback: houseboats,
     });
-    return (cmsBoats && cmsBoats.length > 0 ? cmsBoats : houseboats).map((b) => ({
-      slug: b.slug,
-    }));
+    const list = cmsBoats && cmsBoats.length > 0 ? cmsBoats : houseboats;
+    const slugSet = new Set<string>();
+    list.forEach((b) => {
+      const clean = normalizeSlug(b.slug || b.title);
+      if (clean) slugSet.add(clean);
+      if (b.slug && !/\s/.test(b.slug)) slugSet.add(b.slug);
+    });
+    return Array.from(slugSet).map((slug) => ({ slug }));
   } catch {
     return fallbackParams;
   }
@@ -35,11 +56,20 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const localBoat = houseboats.find((b) => b.slug === slug);
-  const boat = await sanityFetch<Houseboat | null>({
+  const directBoat = await sanityFetch<Houseboat | null>({
     query: houseboatBySlugQuery,
     params: { slug },
     fallback: localBoat || null,
   });
+
+  let boat = directBoat;
+  if (!boat) {
+    const allBoats = await sanityFetch<Houseboat[]>({
+      query: houseboatsQuery,
+      fallback: houseboats,
+    });
+    boat = matchHouseboatBySlug(allBoats, slug);
+  }
 
   if (!boat) return { title: 'Houseboat Not Found - Aquaholic' };
 
@@ -59,7 +89,7 @@ export default async function HouseboatPage({
   const { slug } = await params;
   const localBoat = houseboats.find((b) => b.slug === slug);
 
-  const [boat, cmsAllBoats, cmsServices, cmsGlobalFaqs, settingsData, contactData] =
+  const [directBoat, cmsAllBoats, cmsServices, cmsGlobalFaqs, settingsData, contactData] =
     await Promise.all([
       sanityFetch<Houseboat | null>({
         query: houseboatBySlugQuery,
@@ -90,6 +120,9 @@ export default async function HouseboatPage({
         fallback: null,
       }),
     ]);
+
+  const boat =
+    directBoat || matchHouseboatBySlug(cmsAllBoats || [], slug) || localBoat || null;
 
   if (!boat) {
     notFound();

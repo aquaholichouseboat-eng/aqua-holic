@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowRight, BedDouble, Users } from 'lucide-react';
 import { houseboats, Houseboat } from '@/data/houseboats';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
 
 interface HouseboatBookingsProps {
   boats?: Houseboat[];
@@ -60,7 +61,7 @@ export default function HouseboatBookings({
         className="flex-none w-[80vw] max-w-[310px] sm:w-[280px] md:w-auto snap-start flex flex-col first:ml-4 sm:first:ml-6 md:first:ml-0 last:mr-4 sm:last:mr-6 md:last:mr-0"
       >
         <Link
-          href={`/houseboats/${boat.slug}`}
+          href={`/houseboats/${normalizeSlug(boat.slug)}`}
           aria-label={`View details for ${boat.title}`}
           className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#1c2923] via-[#131d19] to-[#0b120f] text-white shadow-lg shadow-sky-950/15 border border-white/15 hover:border-sky-400/50 flex flex-col h-full group hover:shadow-xl hover:shadow-sky-950/25 hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
         >

@@ -47,6 +47,7 @@ import {
   resolveRouteScheduleForCruise,
 } from '@/lib/houseboat-booking';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
 import {
   buildHouseboatWhatsAppMessage,
   buildWhatsAppUrl,
@@ -1329,7 +1330,7 @@ export default function HouseboatDetailClient({
               {similarBoats.map((other) => (
                 <Link
                   key={other.slug || other.id}
-                  href={`/houseboats/${other.slug}`}
+                  href={`/houseboats/${normalizeSlug(other.slug)}`}
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-lg hover:border-sky-400 transition-all flex flex-col justify-between"
                 >
                   <div>

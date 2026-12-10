@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, BedDouble, Users } from 'lucide-react';
 import { houseboats, Houseboat, HouseboatFaqItem } from '@/data/houseboats';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
 import HouseboatDetailClient from './HouseboatDetailClient';
 
 interface AllHouseboatsClientProps {
@@ -91,7 +92,7 @@ export default function AllHouseboatsClient({
         >
           {/* Photo links directly to full boat page */}
           <Link
-            href={`/houseboats/${boat.slug}`}
+            href={`/houseboats/${normalizeSlug(boat.slug)}`}
             aria-label={`View details for ${boat.title}`}
             className="relative h-48 sm:h-52 md:h-44 lg:h-48 w-full overflow-hidden block bg-gradient-to-br from-slate-100 via-sky-50 to-slate-100"
           >
@@ -128,7 +129,7 @@ export default function AllHouseboatsClient({
           {/* Card Body */}
           <div className="p-4 flex flex-col flex-1 justify-between gap-3">
             <div className="space-y-2">
-              <Link href={`/houseboats/${boat.slug}`} className="block">
+              <Link href={`/houseboats/${normalizeSlug(boat.slug)}`} className="block">
                 <h3 className="font-semibold text-base sm:text-lg text-slate-800 group-hover:text-sky-600 transition-colors leading-snug line-clamp-1">
                   {boat.title}
                 </h3>
@@ -195,7 +196,7 @@ export default function AllHouseboatsClient({
               )}
 
               <Link
-                href={`/houseboats/${boat.slug}`}
+                href={`/houseboats/${normalizeSlug(boat.slug)}`}
                 className="inline-flex items-center gap-1.5 text-xs text-sky-700 font-semibold bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-full transition-colors shrink-0"
               >
                 <span>View</span>

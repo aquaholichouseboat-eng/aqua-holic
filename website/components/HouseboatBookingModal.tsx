@@ -37,6 +37,7 @@ import {
   buildWhatsAppUrl,
   resolveWhatsAppNumber,
 } from '@/lib/whatsapp';
+import { normalizeSlug } from '@/lib/slug';
 import WhatsAppIcon from './WhatsAppIcon';
 
 export interface HouseboatBookingModalProps {
@@ -352,8 +353,8 @@ export default function HouseboatBookingModal({
   const buildPayloadAndUrl = () => {
     const houseboatUrl =
       typeof window !== 'undefined'
-        ? `${window.location.origin}/houseboats/${boat.slug}`
-        : `/houseboats/${boat.slug}`;
+        ? `${window.location.origin}/houseboats/${normalizeSlug(boat.slug)}`
+        : `/houseboats/${normalizeSlug(boat.slug)}`;
 
     const message = buildHouseboatWhatsAppMessage({
       houseboatName: boat.title,

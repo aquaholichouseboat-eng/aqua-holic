@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { groq } from 'next-sanity';
 import { client, isSanityConfigured } from '@/lib/sanity/client';
+import { normalizeSlug } from '@/lib/slug';
 
 export const revalidate = 3600;
 
@@ -59,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const houseboatRoutes: MetadataRoute.Sitemap = (data?.houseboats || [])
       .filter((item) => Boolean(item?.slug))
       .map((item) => ({
-        url: `${BASE_URL}/houseboats/${item.slug}`,
+        url: `${BASE_URL}/houseboats/${normalizeSlug(item.slug)}`,
         lastModified: item._updatedAt ? new Date(item._updatedAt) : undefined,
         changeFrequency: 'weekly',
         priority: 0.8,
@@ -68,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const activityRoutes: MetadataRoute.Sitemap = (data?.activities || [])
       .filter((item) => Boolean(item?.slug))
       .map((item) => ({
-        url: `${BASE_URL}/activities/${item.slug}`,
+        url: `${BASE_URL}/activities/${normalizeSlug(item.slug)}`,
         lastModified: item._updatedAt ? new Date(item._updatedAt) : undefined,
         changeFrequency: 'weekly',
         priority: 0.8,

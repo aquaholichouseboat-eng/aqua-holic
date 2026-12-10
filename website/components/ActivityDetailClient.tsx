@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Activity, activities } from '@/data/activities';
 import { urlForImage } from '@/lib/sanity/image';
+import { normalizeSlug } from '@/lib/slug';
 import Navbar from './Navbar';
 import WhatsAppIcon from './WhatsAppIcon';
 import BookingModal from './BookingModal';
@@ -335,7 +336,7 @@ export default function ActivityDetailClient({
               .map((other) => (
                 <Link
                   key={other.id || other.slug}
-                  href={`/activities/${other.slug}`}
+                  href={`/activities/${normalizeSlug(other.slug)}`}
                   className="group bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition-all flex flex-col h-full"
                 >
                   <div className="relative h-28 sm:h-36 md:h-44 w-full overflow-hidden bg-slate-100">
